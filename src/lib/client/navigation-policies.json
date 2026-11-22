@@ -1,0 +1,252 @@
+{
+  "resources": {
+    "purchase-returns": "purchases.view",
+    "supplier-credits": "purchases.view",
+    "bank-reconciliations": "accounting.view",
+    "loyalty-programs": "customers.view",
+    "loyalty-accounts": "customers.view",
+    "loyalty-movements": "customers.view",
+    "loyalty-rewards": "customers.view",
+    "reward-coupons": "customers.view",
+    "gift-cards": "customers.view",
+    "campaigns": "customers.view",
+    "campaign-messages": "customers.view",
+    "restaurant-modifiers": "restaurant.recipes",
+    "inventory-batches": "inventory.view",
+    "recipes": "restaurant.recipes",
+    "recipe-items": "restaurant.recipes",
+    "barcodes": "products.view",
+    "stock-counts": "inventory.view",
+    "stock-reservations": "inventory.view",
+    "label-batches": "products.view",
+    "applicants": "hr.view",
+    "interviews": "hr.view",
+    "goals": "hr.view",
+    "reviews": "hr.view",
+    "contracts": "hr.view",
+    "reservations": "restaurant.tables",
+    "branches": "dashboard.view",
+    "warehouses": "inventory.view",
+    "units": "products.view",
+    "conversions": "products.view",
+    "categories": "products.view",
+    "suppliers": "suppliers.view",
+    "customers": "customers.view",
+    "accounts": "accounting.view",
+    "analytical": "accounting.view",
+    "taxes": "accounting.view",
+    "banks": "accounting.view",
+    "assets": "accounting.view",
+    "budgets": "accounting.view",
+    "employees": "hr.view",
+    "tables": "restaurant.tables",
+    "pricing": "products.view",
+    "audit": "audit.view",
+    "balances": "inventory.view",
+    "receipts": "purchases.view",
+    "attendance": "hr.view",
+    "leave": "hr.view",
+    "payroll": "hr.view",
+    "journals": "accounting.view",
+    "customer-invoices": "accounting.view",
+    "supplier-invoices": "purchases.view"
+  },
+  "actions": {
+    "purchase-return": "purchases.receive",
+    "supplier-credit-refund": "purchases.pay",
+    "bank-reconcile": "accounting.reconcile",
+    "reward-redeem": "customers.manage",
+    "reward-cancel": "customers.manage",
+    "gift-issue": "customers.manage",
+    "gift-toggle": "customers.manage",
+    "batch-enable": "inventory.adjust",
+    "batch-receive": "inventory.receive",
+    "batch-expiry": "inventory.adjust",
+    "campaign-queue": "customers.manage",
+    "payroll-pay": "hr.manage",
+    "stock-count": "inventory.count",
+    "stock-reserve": "inventory.adjust",
+    "stock-release": "inventory.adjust",
+    "reservation-create": "restaurant.tables",
+    "reservation-cancel": "restaurant.tables",
+    "hr-checkin": "hr.manage",
+    "hr-checkout": "hr.manage",
+    "leave-request": "hr.manage",
+    "leave-decision": "hr.manage",
+    "payroll-run": "hr.manage",
+    "payroll-approve": "hr.manage",
+    "journal": "accounting.journal",
+    "expense": "accounting.journal",
+    "income": "accounting.journal",
+    "customer-payment": "cash.move",
+    "supplier-payment": "purchases.pay",
+    "supplier-invoice": "purchases.create"
+  },
+  "workflows": {
+    "dashboard": {
+      "any": [
+        "dashboard.view"
+      ]
+    },
+    "products": {
+      "any": [
+        "products.view"
+      ]
+    },
+    "purchases": {
+      "any": [
+        "purchases.view"
+      ]
+    },
+    "inventory-control": {
+      "any": [
+        "inventory.view"
+      ]
+    },
+    "inventory": {
+      "any": [
+        "inventory.view"
+      ]
+    },
+    "low-stock": {
+      "any": [
+        "inventory.view"
+      ]
+    },
+    "transfers": {
+      "any": [
+        "inventory.transfer",
+        "transfers.create",
+        "transfers.approve",
+        "transfers.dispatch",
+        "transfers.receive"
+      ]
+    },
+    "sales": {
+      "any": [
+        "sales.view"
+      ]
+    },
+    "users": {
+      "any": [
+        "users.view",
+        "users.manage"
+      ],
+      "all": [
+        "backend.users"
+      ]
+    },
+    "account": {
+      "authenticated": true
+    },
+    "notifications": {
+      "any": [
+        "notifications.view",
+        "support.view",
+        "support.create",
+        "support.reply",
+        "support.manage",
+        "support.approve",
+        "support.assign"
+      ]
+    },
+    "wallet-payments": {
+      "any": [
+        "cash.view",
+        "accounting.view",
+        "accounting.reconcile",
+        "online.finance"
+      ]
+    },
+    "restaurant": {
+      "any": [
+        "restaurant.orders",
+        "restaurant.kitchen",
+        "restaurant.tables",
+        "restaurant.delivery"
+      ]
+    },
+    "kitchen-stages": {
+      "any": [
+        "restaurant.orders",
+        "restaurant.kitchen"
+      ]
+    },
+    "recipes": {
+      "any": [
+        "restaurant.recipes"
+      ]
+    },
+    "branch-sales": {
+      "any": [
+        "reports.view"
+      ]
+    },
+    "cash-balances": {
+      "any": [
+        "cash.view"
+      ]
+    },
+    "shifts": {
+      "any": [
+        "cash.view"
+      ]
+    },
+    "finance-summary": {
+      "any": [
+        "accounting.view"
+      ]
+    },
+    "product-import": {
+      "any": [
+        "products.create"
+      ]
+    },
+    "labels": {
+      "any": [
+        "products.view"
+      ]
+    },
+    "backup": {
+      "any": [
+        "backend.backup"
+      ]
+    },
+    "online": {
+      "all": [
+        "online.view"
+      ]
+    },
+    "loyalty": {
+      "any": [
+        "customers.view"
+      ]
+    },
+    "rewards": {
+      "any": [
+        "customers.view"
+      ]
+    },
+    "giftcards": {
+      "any": [
+        "customers.view"
+      ]
+    },
+    "campaigns": {
+      "any": [
+        "customers.view"
+      ]
+    },
+    "batches": {
+      "any": [
+        "inventory.view"
+      ]
+    },
+    "supplier-returns": {
+      "any": [
+        "purchases.receive",
+        "purchases.view"
+      ]
+    }
+  }
+}

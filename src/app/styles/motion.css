@@ -1,0 +1,53 @@
+/* ==========================================================================
+   3D Interactive Cards & Micro-Transitions
+   ========================================================================== */
+.card-3d-interactive {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, border-color 0.2s ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.card-3d-interactive:hover {
+  transform: translateY(-4px) scale3d(1.015, 1.015, 1.015);
+  box-shadow: 0 16px 32px rgba(16, 75, 96, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
+  border-color: rgba(31, 100, 122, 0.28);
+}
+html[data-theme='dark'] .card-3d-interactive:hover {
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45), 0 0 16px rgba(102, 190, 214, 0.15);
+  border-color: rgba(102, 190, 214, 0.35);
+}
+.feature-card,
+.stat-card,
+.summary-card {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease !important;
+}
+.feature-card:hover,
+.stat-card:hover,
+.summary-card:hover {
+  transform: translateY(-3px) scale(1.018);
+  box-shadow: 0 12px 26px rgba(16, 75, 96, 0.10) !important;
+}
+/* 3D Button Press Tactile Feedback */
+.btn-3d-interactive,
+.primary.auth-button,
+button.primary {
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease !important;
+}
+.btn-3d-interactive:active,
+.primary.auth-button:active,
+button.primary:active {
+  transform: scale(0.97) translateY(1px) !important;
+}
+/* Smooth Page Transitions */
+.page-transition-enter {
+  animation: pageEnterFadeScale 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes pageEnterFadeScale {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.995);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

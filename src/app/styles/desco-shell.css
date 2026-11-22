@@ -1,0 +1,1340 @@
+/* The retail workspace shell. Loaded after Tavola so account colors remain the
+   source of truth while the navigation and surfaces share one visual rhythm. */
+html[data-shell='desco'] {
+  --desco-line: color-mix(in srgb, var(--text, #f5f5fa) 11%, transparent);
+  --desco-muted: color-mix(in srgb, var(--text, #f5f5fa) 64%, transparent);
+  --desco-soft: color-mix(in srgb, var(--text, #f5f5fa) 5%, transparent);
+  --desco-hover: color-mix(in srgb, var(--text, #f5f5fa) 8%, transparent);
+  --desco-primary-soft: color-mix(in srgb, var(--primary, #9bbcff) 12%, transparent);
+  --desco-mint-soft: color-mix(in srgb, var(--accent, #b5dfd1) 12%, transparent);
+  --desco-shadow: 0 12px 36px rgba(0, 0, 0, .08);
+  --desco-radius: 28px;
+  background-color: var(--bg, #090d16) !important;
+}
+
+html[data-shell='desco'] body {
+  background-color: #090d16 !important;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(67, 56, 202, 0.12) 0%, transparent 50%),
+    radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.10) 0%, transparent 45%),
+    radial-gradient(circle at 50% 55%, rgba(30, 41, 59, 0.35) 0%, transparent 60%),
+    radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--primary) 8%, transparent) 0%, transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(79, 70, 229, 0.10) 0%, transparent 50%) !important;
+  background-attachment: fixed !important;
+  color: var(--text, #f3f4f6) !important;
+}
+
+html[data-shell='desco'][data-theme='light'] body {
+  background-color: #f6f8fc !important;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.12) 0%, transparent 50%),
+    radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.09) 0%, transparent 50%),
+    radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--primary) 10%, transparent) 0%, transparent 55%),
+    radial-gradient(circle at 85% 85%, rgba(112, 155, 214, 0.10) 0%, transparent 50%) !important;
+  background-attachment: fixed !important;
+}
+
+html[data-shell='desco'] .desco-shell.app {
+  display: block !important;
+  min-height: 100dvh;
+  padding: 126px 24px 0 112px;
+  background: transparent !important;
+  color: var(--text) !important;
+}
+
+html[data-shell='desco'] .desco-shell :is(.content, .workspace, .page) {
+  min-width: 0;
+  width: 100%;
+  background: transparent !important;
+  color: var(--text) !important;
+}
+
+html[data-shell='desco'] .desco-shell .content { direction: rtl; }
+html[data-shell='desco'][lang='en'] .desco-shell .content { direction: ltr; }
+html[data-shell='desco'] .desco-shell .workspace {
+  max-width: var(--content-max-width, 1750px);
+  margin: 0 auto;
+  padding: 0 0 24px;
+}
+html[data-shell='desco'] .desco-shell .page { padding: 0; margin: 0; }
+html[data-shell='desco'] .desco-shell footer {
+  padding: 24px 12px;
+  border-top: 1px solid var(--desco-line);
+  color: var(--desco-muted) !important;
+  font-size: 11px;
+  text-align: center;
+  background: transparent;
+}
+
+/* A full-width top bar and a separate left dock keep both language layouts
+   anchored to the same geometry. Page content keeps its own reading direction. */
+html[data-shell='desco'] .desco-shell .header.desco-header {
+  position: fixed;
+  inset: 24px 24px auto;
+  z-index: 100;
+  height: 76px;
+  min-height: 76px;
+  margin: 0;
+  padding: 12px 20px;
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, auto) max-content;
+  align-items: center;
+  gap: 20px;
+  direction: ltr;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(15, 17, 23, 0.52) !important;
+  color: var(--sidebar-foreground, var(--text)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 26px !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.25), 0 20px 50px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+}
+
+html[data-shell='desco'] .desco-shell .desco-brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+html[data-shell='desco'] .desco-shell .desco-brand-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0;
+  min-width: 0;
+  color: var(--sidebar-foreground, var(--text)) !important;
+  text-align: start;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-shell='desco'] .desco-shell .desco-brand-symbol {
+  display: grid;
+  place-items: center;
+  flex: 0 0 37px;
+  width: 37px;
+  height: 37px;
+  border-radius: 12px;
+  background: var(--primary, #9bbcff);
+  color: var(--primary-foreground, #101b33) !important;
+}
+html[data-shell='desco'] .desco-shell .desco-brand-button :is(b, strong, em) {
+  color: inherit !important;
+  font-size: 21px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -.6px;
+}
+html[data-shell='desco'] .desco-shell .desco-brand-button > :last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-shell='desco'] .desco-shell .desco-current-location {
+  display: block;
+  margin-top: 1px;
+  font-size: 10px;
+  line-height: 1.3;
+  font-weight: 400;
+  color: inherit !important;
+  opacity: .6;
+  letter-spacing: 0;
+}
+html[data-shell='desco'] .desco-shell .desco-header-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 999px !important;
+  background: rgba(0, 0, 0, 0.22) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+}
+html[data-shell='desco'] .desco-shell .desco-topnav-link {
+  min-height: 36px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--sidebar-foreground, var(--text)) !important;
+  font-size: 12px;
+  font-weight: 500;
+  background: transparent !important;
+  transition: all .2s ease;
+}
+html[data-shell='desco'] .desco-shell .desco-topnav-link:hover { background: rgba(255, 255, 255, 0.08) !important; }
+html[data-shell='desco'] .desco-shell .desco-topnav-link.active {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 95%, transparent), color-mix(in srgb, var(--primary) 82%, transparent)) !important;
+  color: var(--primary-foreground, #101b33) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 4px 12px color-mix(in srgb, var(--primary) 30%, transparent) !important;
+}
+html[data-shell='desco'] .desco-shell .head-actions.desco-header-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  direction: ltr;
+}
+html[data-shell='desco'] .desco-shell .desco-header-actions :is(select, .lang-switch, .icon-btn, .header-user-btn),
+html[data-shell='desco'] .desco-shell .desco-brand .mobile-menu {
+  min-height: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 999px !important;
+  color: var(--sidebar-foreground, var(--text)) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  font-size: 11px !important;
+  transform: none !important;
+  transition: background .2s ease, border-color .2s ease;
+}
+html[data-shell='desco'] .desco-shell .desco-header-actions :is(select, .lang-switch, .icon-btn, .header-user-btn):hover,
+html[data-shell='desco'] .desco-shell .desco-brand .mobile-menu:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+html[data-shell='desco'] .desco-shell .desco-header-actions select { width: auto; max-width: 150px; padding: 7px 12px; }
+html[data-shell='desco'] .desco-shell .desco-header-actions :is(.icon-btn, .mobile-menu) { width: 38px; padding: 0; }
+html[data-shell='desco'] .desco-shell .desco-header-actions .lang-switch { padding: 7px 11px; gap: 6px; }
+html[data-shell='desco'] .desco-shell .desco-header-actions .header-user-btn {
+  height: auto;
+  min-height: 40px;
+  padding: 3px 10px 3px 3px;
+  gap: 8px;
+  text-align: start;
+}
+html[data-shell='desco'] .desco-shell .desco-header-actions .avatar {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  background: var(--primary, #9bbcff) !important;
+  color: var(--primary-foreground, #101b33) !important;
+  font-size: 11px;
+  box-shadow: none;
+}
+html[data-shell='desco'] .desco-shell .desco-header-actions .header-user-name { color: inherit !important; font-size: 11px; font-weight: 600; }
+html[data-shell='desco'] .desco-shell .desco-header-actions .header-user-handle { color: inherit !important; opacity: .55; font-size: 9px; }
+html[data-shell='desco'] .desco-shell .notification-count { background: var(--primary) !important; color: var(--primary-foreground, #101b33) !important; }
+html[data-shell='desco'] .desco-shell .notification-panel {
+  position: fixed !important;
+  z-index: 1200;
+  top: 108px;
+  left: auto;
+  right: 24px;
+  width: min(380px, calc(100vw - 24px));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(15, 17, 23, 0.65) !important;
+  color: var(--sidebar-foreground, var(--text)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 24px !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.22), 0 24px 64px rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+}
+html[data-shell='desco'] .desco-shell .notification-panel :is(strong, span, small, p) { color: inherit !important; }
+html[data-shell='desco'] .desco-shell .notification-preview { border-color: rgba(255, 255, 255, 0.1) !important; background: transparent !important; }
+html[data-shell='desco'] .desco-shell .notification-preview:hover { background: rgba(255, 255, 255, 0.07) !important; }
+html[data-shell='desco'] .desco-shell .notification-view-all { color: var(--primary) !important; background: transparent !important; }
+
+html[data-shell='desco'] .desco-shell .sidebar.desco-sidebar {
+  position: fixed !important;
+  inset: 122px auto 24px 24px !important;
+  z-index: 90;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  width: 68px !important;
+  min-width: 68px;
+  max-width: 68px;
+  height: auto !important;
+  padding: 12px 8px;
+  margin: 0;
+  direction: ltr;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 27px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(15, 17, 23, 0.52) !important;
+  color: var(--sidebar-foreground, var(--text)) !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.25), 0 24px 60px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+  transform: none !important;
+  transition: none !important;
+}
+html[data-shell='desco'] .desco-shell :is(.desco-sidebar-top, .desco-sidebar-bottom, .desco-rail-nav) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+}
+html[data-shell='desco'] .desco-shell .desco-sidebar-top { padding-bottom: 13px; border-bottom: 1px solid var(--desco-line); }
+html[data-shell='desco'] .desco-shell .desco-rail-nav { flex: 1; min-height: 0; overflow: auto; margin: 14px 0; scrollbar-width: none; }
+html[data-shell='desco'] .desco-shell .desco-rail-nav::-webkit-scrollbar { display: none; }
+html[data-shell='desco'] .desco-shell .desco-sidebar-bottom { padding-top: 12px; border-top: 1px solid var(--desco-line); }
+html[data-shell='desco'] .desco-shell .desco-rail-button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid transparent !important;
+  border-radius: 17px !important;
+  color: var(--sidebar-foreground, var(--text)) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  opacity: .7;
+  transition: background .18s ease, opacity .18s ease;
+}
+html[data-shell='desco'] .desco-shell .desco-rail-button:hover { background: var(--desco-hover) !important; opacity: 1; }
+html[data-shell='desco'] .desco-shell .desco-rail-button:is(.active, .selected) {
+  opacity: 1;
+  background: linear-gradient(180deg, var(--primary) 0%, var(--primary, #9bbcff) 100%) !important;
+  color: var(--primary-foreground, #101b33) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 4px 14px color-mix(in srgb, var(--primary) 35%, transparent) !important;
+}
+html[data-shell='desco'] .desco-shell .desco-dock-home { opacity: 1; background: var(--desco-mint-soft) !important; }
+html[data-shell='desco'] .desco-shell .desco-dock-home img { width: 31px; height: 31px; object-fit: contain; border-radius: 8px; }
+html[data-shell='desco'] .desco-shell .desco-dock-monogram { font-size: 14px; font-weight: 700; color: inherit; }
+html[data-shell='desco'] .desco-shell .desco-logout:hover { color: #ef9f9f !important; }
+html[data-shell='desco'] .desco-shell .desco-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: rgba(5, 7, 12, .50);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: default;
+}
+html[data-shell='desco'] .desco-shell .desco-nav-drawer {
+  position: fixed;
+  inset: 122px auto 24px 106px;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  width: min(336px, calc(100vw - 130px));
+  max-height: calc(100dvh - 146px);
+  padding: 20px 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 27px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(15, 17, 23, 0.65) !important;
+  color: var(--sidebar-foreground, var(--text)) !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.25), 0 24px 70px rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: blur(32px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(160%) !important;
+}
+html[data-shell='desco'] .desco-shell .desco-nav-drawer[hidden] { display: none; }
+html[data-shell='desco'] .desco-shell .desco-drawer-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px; }
+html[data-shell='desco'] .desco-shell .desco-drawer-heading :is(h2, small) { color: inherit !important; margin: 0; }
+html[data-shell='desco'] .desco-shell .desco-drawer-heading h2 { font-size: 19px; font-weight: 600; }
+html[data-shell='desco'] .desco-shell .desco-drawer-heading small { opacity: .6; font-size: 10px; }
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .side-search {
+  margin: 18px 4px 12px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  border-radius: 16px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: blur(12px) !important;
+}
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .side-search input { padding: 4px; background: transparent !important; border: 0 !important; color: inherit !important; box-shadow: none !important; }
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .nav-scroll { padding: 0 5px 8px; }
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .nav-row {
+  min-height: 44px;
+  border: 1px solid transparent !important;
+  border-radius: 15px !important;
+  color: inherit !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: all .18s ease !important;
+}
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .nav-row:hover { background: rgba(255, 255, 255, 0.07) !important; }
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .nav-row.active {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 95%, transparent), color-mix(in srgb, var(--primary) 85%, transparent)) !important;
+  color: var(--primary-foreground, #101b33) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 4px 14px color-mix(in srgb, var(--primary) 30%, transparent) !important;
+}
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .nav-label { color: inherit !important; text-align: start; font-size: 12px; }
+html[data-shell='desco'] .desco-shell .desco-nav-row-wrap { display: flex; align-items: center; gap: 4px; }
+html[data-shell='desco'] .desco-shell .desco-nav-row-wrap > .nav-row { flex: 1; min-width: 0; width: auto !important; }
+html[data-shell='desco'] .desco-shell .desco-submenu-toggle {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--desco-line, rgba(255, 255, 255, 0.16)) !important;
+  background: var(--desco-soft, rgba(255, 255, 255, 0.08)) !important;
+  color: var(--sidebar-foreground, var(--text)) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+  cursor: pointer !important;
+  transition: all .2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+html[data-shell='desco'] .desco-shell .desco-submenu-toggle:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: var(--primary, #3b82f6) !important;
+  color: var(--primary, #3b82f6) !important;
+  transform: scale(1.08) !important;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25) !important;
+}
+html[data-shell='desco'] .desco-shell .desco-nav-row-wrap:has(.nav-row.active) .desco-submenu-toggle,
+html[data-shell='desco'] .desco-shell .desco-nav-row-wrap > .nav-row.active + .desco-submenu-toggle,
+html[data-shell='desco'] .desco-shell .desco-submenu-toggle.active {
+  background: linear-gradient(135deg, var(--primary, #2563eb), color-mix(in srgb, var(--primary, #2563eb) 80%, black)) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary, #2563eb) 35%, transparent), 0 4px 14px color-mix(in srgb, var(--primary, #2563eb) 45%, transparent) !important;
+}
+html[data-shell='desco'] .desco-shell .desco-submenu-toggle[aria-expanded='true'],
+html[data-shell='desco'] .desco-shell .desco-submenu-toggle.is-expanded {
+  background: color-mix(in srgb, var(--primary, #2563eb) 22%, transparent) !important;
+  border-color: var(--primary, #2563eb) !important;
+  color: var(--primary, #2563eb) !important;
+}
+html[data-shell='desco'] .desco-shell .desco-submenu-toggle svg {
+  display: block !important;
+  margin: 0 !important;
+}
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .nav-group { font-weight: 600; margin-top: 9px; }
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .submenu { border-color: rgba(255, 255, 255, 0.1) !important; }
+html[data-shell='desco'] .desco-shell .desco-nav-drawer[dir='ltr'] .submenu { border-right: 0; border-left: 1px solid rgba(255, 255, 255, 0.1); margin-right: 0; margin-left: 18px; padding-right: 0; padding-left: 5px; }
+html[data-shell='desco'] .desco-shell .desco-nav-drawer[dir='ltr'] .nav-row[class*='depth-'] { padding-right: 10px; padding-left: 14px; }
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .nav-empty-state { padding: 28px 12px; opacity: .6; text-align: center; }
+
+/* Typography and panels share the account's saved foreground and surfaces. */
+html[data-shell='desco'] .desco-shell :is(h1, h2, h3, h4, h5, h6, strong, b, th, .title, .heading, .card-title, .modal-title) { color: var(--text) !important; }
+html[data-shell='desco'] .desco-shell :is(h1, h2, h3, h4) { font-weight: 600; letter-spacing: -.35px; }
+html[data-shell='desco'] .desco-shell :is(p, li, td, label, .field, .field-label, .text-body) { color: var(--text) !important; }
+html[data-shell='desco'] .desco-shell :is(small, .muted, .help, .description, .eyebrow, .checked-at, .product-help) { color: var(--desco-muted) !important; font-weight: 400; }
+
+html[data-theme='dark'] .desco-shell :is(h1, h2, h3, h4, h5, h6, strong, b, th, .title, .heading, .card-title, .modal-title) { color: #f3f4f6 !important; }
+html[data-theme='dark'] .desco-shell :is(.page-title p, .hero p, .dashboard-section-heading p, .dashboard-hero p, small, .muted, .help, .description, .eyebrow) { color: #9ca3af !important; }
+html[data-theme='dark'] .desco-shell .dashboard-kpis .kpi-top > span { color: #9ca3af !important; }
+html[data-theme='dark'] .desco-shell .dashboard-kpis .kpi strong { color: #f3f4f6 !important; }
+html[data-theme='dark'] .desco-shell .dashboard-kpis .kpi small { color: #9ca3af !important; }
+html[data-theme='dark'] .desco-shell .dashboard-shortcut b { color: #f3f4f6 !important; }
+html[data-theme='dark'] .desco-shell .dashboard-shortcut small { color: #9ca3af !important; }
+html[data-theme='dark'] .desco-shell .dashboard-daily-row > span { color: #9ca3af !important; }
+html[data-theme='dark'] .desco-shell .dashboard-daily-row > b { color: #f3f4f6 !important; }
+html[data-shell='desco'] .desco-shell :is(.card, .hero, .kpi, .feature-card, .dashboard-panel, .table-card, .stat-card, .operations-form, .product-section, .restaurant-summary-card, .restaurant-order-card, .restaurant-cart, .restaurant-kitchen-column, .state-panel) {
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  border-radius: var(--desco-radius) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(18, 20, 26, 0.46) !important;
+  color: var(--text) !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.22), 0 20px 48px -10px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, transform .18s ease !important;
+}
+html[data-shell='desco'] .desco-shell :is(.card, .hero, .kpi, .feature-card, .dashboard-panel):hover {
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%), rgba(22, 26, 34, 0.52) !important;
+  box-shadow: inset 0 1px 2px 0 rgba(255, 255, 255, 0.30), 0 24px 56px -8px rgba(0, 0, 0, 0.55) !important;
+  transform: translateY(-2px) !important;
+}
+html[data-shell='desco'] .desco-shell :is(.page-title, .section-header) { margin-bottom: 24px; gap: 16px; }
+html[data-shell='desco'] .desco-shell :is(.page-title h1, .hero h1) { font-size: clamp(22px, 2vw, 28px); line-height: 1.45; }
+html[data-shell='desco'] .desco-shell .page-title h2 { font-size: 23px; }
+html[data-shell='desco'] .desco-shell :is(.hero, .card-head) { padding: 24px; }
+html[data-shell='desco'] .desco-shell :is(.page-title p, .hero p) { color: var(--desco-muted) !important; font-size: 12px; line-height: 1.8; }
+html[data-shell='desco'] .desco-shell .dashboard-page { display: grid; gap: 24px; }
+
+/* Dashboard entrance cascade drop & smooth springs */
+@keyframes dashboardCascadeDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.96);
+    filter: blur(5px);
+  }
+  60% {
+    opacity: 0.98;
+    transform: translateY(3px) scale(1.008);
+    filter: blur(0px);
+  }
+  85% {
+    transform: translateY(-1px) scale(0.999);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes kpiShineSweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(250%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.dashboard-cascade-item {
+  animation: dashboardCascadeDrop 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--cascade-index, 0) * 65ms + 40ms);
+  will-change: transform, opacity;
+}
+
+.tabular-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  display: inline-block;
+}
+
+html[data-shell='desco'] .desco-shell .dashboard-hero {
+  padding: 24px;
+  margin: 0;
+  min-height: 120px;
+  gap: 20px;
+  overflow: hidden;
+}
+html[data-shell='desco'] .desco-shell .dashboard-hero h1 { margin: 0 0 7px; }
+html[data-shell='desco'] .desco-shell .dashboard-hero p { margin: 0; }
+html[data-shell='desco'] .desco-shell .dashboard-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin: 0; }
+html[data-shell='desco'] .desco-shell .dashboard-kpis .dashboard-kpi {
+  padding: 23px 24px;
+  min-height: 157px;
+  text-align: start;
+  position: relative;
+  overflow: hidden;
+}
+html[data-shell='desco'] .desco-shell .dashboard-kpis .dashboard-kpi::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 80%
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  animation: kpiShineSweep 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--cascade-index, 1) * 70ms + 300ms);
+}
+html[data-shell='desco'] .desco-shell .kpi::before { display: none !important; }
+html[data-shell='desco'] .desco-shell .dashboard-kpis .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 15px; }
+html[data-shell='desco'] .desco-shell .dashboard-kpis .kpi-top > span { font-size: 13px !important; font-weight: 400; color: var(--desco-muted) !important; }
+html[data-shell='desco'] .desco-shell .dashboard-kpis .kpi-top > svg { width: 38px; height: 38px; padding: 9px; border-radius: 14px; background: rgba(181, 223, 209, 0.12) !important; border: 1px solid rgba(181, 223, 209, 0.22) !important; color: var(--accent) !important; box-shadow: none !important; transform: none !important; }
+html[data-shell='desco'] .desco-shell .dashboard-kpis .dashboard-kpi:nth-child(2n) .kpi-top > svg { background: color-mix(in srgb, var(--primary) 12%, transparent) !important; border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent) !important; color: var(--primary) !important; box-shadow: none !important; }
+html[data-shell='desco'] .desco-shell .dashboard-kpis .kpi strong { display: block; font-size: clamp(20px, 1.65vw, 28px) !important; line-height: 1.25; font-weight: 500 !important; letter-spacing: -.8px; }
+html[data-shell='desco'] .desco-shell .dashboard-kpis .kpi small { margin-top: 9px; font-size: 12px; }
+html[data-shell='desco'] .desco-shell .dashboard-kpis .dashboard-kpi:not(:disabled):hover { border-color: color-mix(in srgb, var(--primary) 45%, transparent) !important; }
+html[data-shell='desco'] .desco-shell .dashboard-shortcuts { margin: 0; }
+html[data-shell='desco'] .desco-shell .dashboard-section-heading { margin-bottom: 20px; gap: 16px; align-items: center; }
+html[data-shell='desco'] .desco-shell .dashboard-section-heading h2 { margin: 0 0 3px; font-size: 17px; font-weight: 500; }
+html[data-shell='desco'] .desco-shell .dashboard-section-heading p { margin: 0; color: var(--desco-muted) !important; font-size: 12px; }
+html[data-shell='desco'] .desco-shell .dashboard-shortcut-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+html[data-shell='desco'] .desco-shell .dashboard-shortcut {
+  min-height: 90px;
+  padding: 18px;
+  gap: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  border-radius: 24px !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(18, 20, 26, 0.44) !important;
+  color: var(--text) !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.18), 0 12px 30px -6px rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  transform: none !important;
+  transition: all .2s ease !important;
+}
+html[data-shell='desco'] .desco-shell .dashboard-shortcut:hover {
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%), rgba(22, 26, 34, 0.52) !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.28), 0 18px 40px -4px rgba(0, 0, 0, 0.5) !important;
+  transform: translateY(-2px) !important;
+}
+html[data-shell='desco'] .desco-shell .dashboard-shortcut-icon { width: 44px; height: 44px; min-width: 44px; background: rgba(181, 223, 209, 0.12) !important; border: 1px solid rgba(181, 223, 209, 0.22) !important; color: var(--accent) !important; border-radius: 15px !important; }
+html[data-shell='desco'] .desco-shell .dashboard-shortcut b { font-size: 13px; font-weight: 500; }
+html[data-shell='desco'] .desco-shell .dashboard-shortcut small { font-size: 12px; margin-top: 3px; }
+html[data-shell='desco'] .desco-shell .dashboard-shortcut-arrow { color: var(--desco-muted) !important; }
+html[data-shell='desco'] .desco-shell .dashboard-panels { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; }
+html[data-shell='desco'] .desco-shell .dashboard-panel { padding: 26px; margin: 0; }
+html[data-shell='desco'] .desco-shell .dashboard-daily-list { gap: 22px; padding-top: 7px; }
+html[data-shell='desco'] .desco-shell .dashboard-branch-list { gap: 21px; padding-top: 7px; }
+html[data-shell='desco'] .desco-shell .dashboard-daily-row > span { color: var(--desco-muted) !important; font-size: 12px; }
+html[data-shell='desco'] .desco-shell .dashboard-daily-row > b { color: var(--text) !important; font-size: 12px; font-weight: 500; }
+html[data-shell='desco'] .desco-shell .dashboard-bar-track { height: 7px; background: var(--desco-hover) !important; border-radius: 999px; overflow: hidden; }
+html[data-shell='desco'] .desco-shell .dashboard-bar-track i {
+  background: var(--accent, #b5dfd1) !important;
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 1.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: width;
+}
+html[data-shell='desco'] .desco-shell .dashboard-branch .dashboard-bar-track i { background: var(--primary, #9bbcff) !important; }
+html[data-shell='desco'] .desco-shell .dashboard-branch-meta b { font-size: 12px; font-weight: 500; }
+html[data-shell='desco'] .desco-shell .dashboard-branch-meta span { color: var(--desco-muted) !important; font-size: 12px; }
+html[data-shell='desco'] .desco-shell .dashboard-branch-totals strong { font-size: 13px; font-weight: 500; }
+html[data-shell='desco'] .desco-shell .dashboard-empty { padding: 38px 12px; text-align: center; color: var(--desco-muted) !important; font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-cascade-item {
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  html[data-shell='desco'] .desco-shell .dashboard-kpi::after {
+    display: none !important;
+  }
+  html[data-shell='desco'] .desco-shell .dashboard-bar-track i {
+    transition: none !important;
+  }
+}
+
+html.no-animations .dashboard-cascade-item {
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+html.no-animations[data-shell='desco'] .desco-shell .dashboard-kpi::after {
+  display: none !important;
+}
+html.no-animations[data-shell='desco'] .desco-shell .dashboard-bar-track i {
+  transition: none !important;
+}
+
+/* Pill controls and primary actions also cover the connected operation screens. */
+html[data-shell='desco'] .desco-shell .workspace :is(input:not([type='checkbox']):not([type='radio']):not([type='color']), select, textarea) {
+  min-height: 43px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  color: var(--text) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 15px !important;
+  font-size: 12px !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25) !important;
+  transition: all .2s ease !important;
+}
+html[data-shell='desco'] .desco-shell :is(input, textarea)::placeholder { color: var(--desco-muted) !important; opacity: 1; }
+html[data-shell='desco'] .desco-shell :is(input, select, textarea):focus { border-color: color-mix(in srgb, var(--primary) 80%, transparent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent), inset 0 1px 2px rgba(0, 0, 0, 0.2) !important; }
+html[data-shell='desco'] .desco-shell select option { background: #12141a !important; color: var(--text) !important; }
+html[data-shell='desco'] .desco-shell :is(.page-actions, .hero-actions, .toolbar) { gap: 9px; }
+html[data-shell='desco'] .desco-shell :is(.hero-actions button, .page-actions button, .toolbar button, .filter-select, .operations-tabs button, .sales-portal-summary button, .dashboard-section-heading > button, .pos-bottom button:not(.primary), .icon-btn, .restaurant-heading-actions button, .restaurant-order-actions button):where(:not(.primary):not(.btn-primary):not(.page-action-link-primary)) {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 999px !important;
+  color: var(--text) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(22, 24, 30, 0.45) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  font-size: 12px;
+  font-weight: 500;
+  transform: none !important;
+  transition: all .2s ease !important;
+}
+html[data-shell='desco'] .desco-shell :is(.hero-actions button, .page-actions button, .toolbar button, .operations-tabs button, .dashboard-section-heading > button, .icon-btn):where(:not(.primary):not(.btn-primary):not(.page-action-link-primary)):hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(32, 36, 46, 0.6) !important;
+  border-color: rgba(255, 255, 255, 0.26) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.32), 0 6px 16px rgba(0, 0, 0, 0.3) !important;
+}
+html[data-shell='desco'] .desco-shell :is(.primary, button.primary, .btn-primary, .backend-primary, .page-action-link-primary),
+html[data-shell='desco'] .desco-shell :is(.primary, button.primary, .btn-primary, .backend-primary, .page-action-link-primary):hover {
+  min-height: 42px;
+  padding: 10px 20px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary, #9bbcff) 50%, var(--primary) 100%) !important;
+  color: var(--primary-foreground, #101b33) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 8px 24px color-mix(in srgb, var(--primary) 35%, transparent) !important;
+  font-weight: 600 !important;
+  font-size: 12px;
+  transform: none !important;
+  transition: all .2s ease !important;
+}
+html[data-shell='desco'] .desco-shell .primary :is(span, strong, b) { color: inherit !important; }
+html[data-shell='desco'] .desco-shell :is(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--primary) !important; outline-offset: 3px; }
+html[data-shell='desco'] .desco-shell :is(.operations-tabs, .restaurant-order-filters) { padding: 6px; gap: 6px; background: var(--desco-soft) !important; border: 1px solid var(--desco-line) !important; border-radius: 999px !important; width: fit-content; max-width: 100%; }
+html[data-shell='desco'] .desco-shell :is(.operations-tabs button.selected, .sales-portal-summary button.selected, .restaurant-order-filters button.selected) { background: var(--primary) !important; color: var(--primary-foreground, #101b33) !important; border-color: transparent !important; box-shadow: none !important; }
+html[data-shell='desco'] .desco-shell :is(.online-filters, .product-catalog-toolbar, .filter-bar) { background: transparent !important; border-color: var(--desco-line) !important; gap: 14px; }
+html[data-shell='desco'] .desco-shell :is(.online-filters, .product-catalog-toolbar, .filter-bar) :is(input, select) { border-radius: 999px !important; }
+html[data-shell='desco'] .desco-shell .table-wrap { overflow-x: auto; border-color: var(--desco-line) !important; background: transparent !important; }
+html[data-shell='desco'] .desco-shell table { width: 100%; background: transparent !important; color: var(--text) !important; }
+html[data-shell='desco'] .desco-shell th { padding: 15px 16px; font-size: 11px !important; font-weight: 500 !important; color: var(--desco-muted) !important; background: var(--desco-soft) !important; border-color: var(--desco-line) !important; }
+html[data-shell='desco'] .desco-shell td { padding: 16px; border-color: var(--desco-line) !important; background: transparent !important; font-size: 12px; }
+html[data-shell='desco'] .desco-shell tbody tr:hover { background: var(--desco-soft) !important; }
+html[data-shell='desco'] .desco-shell :is(.badge, .status-badge, .state-badge) { border-radius: 999px; font-size: 10px; font-weight: 500; }
+html[data-shell='desco'] .desco-shell :is(a:not(.primary):not(.btn-primary):not(.page-action-link-primary), .text-link) { color: var(--accent) !important; }
+html[data-shell='desco'] .desco-shell .account-appearance-disclosure { border-color: var(--desco-line) !important; border-radius: 22px; background: var(--card) !important; }
+html[data-shell='desco'] .desco-shell .active-shifts-banner {
+  display: grid;
+  grid-template-columns: 20px auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  margin-bottom: 24px !important;
+  padding: 12px 18px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(18, 20, 26, 0.46) !important;
+  color: var(--text) !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.25), 0 12px 30px rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+}
+html[data-shell='desco'] .desco-shell .active-shifts-heading { display: contents; color: var(--text) !important; }
+html[data-shell='desco'] .desco-shell .active-shifts-heading > svg { grid-column: 1; grid-row: 1; color: var(--accent) !important; filter: none; }
+html[data-shell='desco'] .desco-shell .active-shifts-heading > strong { grid-column: 2; grid-row: 1; font-size: 13px !important; font-weight: 500 !important; color: var(--text) !important; }
+html[data-shell='desco'] .desco-shell .active-shifts-heading > button,
+html[data-shell='desco'] .desco-shell .active-shifts-heading > button:hover,
+html[data-shell='desco'] .desco-shell .active-shifts-actions button {
+  margin: 0;
+  padding: 8px 15px !important;
+  border: 1px solid var(--desco-line) !important;
+  border-radius: 999px !important;
+  background: var(--desco-soft) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+  font-size: 12px;
+  font-weight: 500 !important;
+  transform: none !important;
+}
+html[data-shell='desco'] .desco-shell .active-shifts-actions {
+  grid-column: 4;
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+html[data-shell='desco'] .desco-shell .active-shifts-list { grid-column: 3; grid-row: 1; justify-content: flex-end; gap: 8px; margin: 0; color: var(--desco-muted) !important; font-size: 12px; }
+html[data-shell='desco'] .desco-shell .active-shift-person { gap: 10px; padding: 7px 12px !important; min-width: 0; border: 1px solid var(--desco-line) !important; border-radius: 14px !important; background: var(--desco-soft) !important; color: var(--text) !important; box-shadow: none !important; }
+html[data-shell='desco'] .desco-shell .active-shift-person > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; }
+html[data-shell='desco'] .desco-shell .active-shift-person b { font-size: 12px; font-weight: 500 !important; color: var(--text) !important; }
+html[data-shell='desco'] .desco-shell .active-shift-person small { margin: 0; color: var(--desco-muted) !important; font-size: 11px; }
+html[data-shell='desco'] .desco-shell .shift-live-dot { background: var(--accent) !important; box-shadow: 0 0 0 3px var(--desco-mint-soft) !important; }
+
+/* Shell controls use the navigation's calculated foreground, including when a
+   light-theme account chooses a dark navigation color. */
+html[data-shell='desco'] .desco-shell .header.desco-header .desco-header-actions :is(.icon-btn, .lang-switch, .header-user-btn, select),
+html[data-shell='desco'] .desco-shell .desco-brand .mobile-menu {
+  color: var(--sidebar-foreground, var(--text)) !important;
+  background: var(--desco-soft) !important;
+  height: 38px;
+  min-height: 38px;
+  font-size: 12px !important;
+}
+
+/* Header Action Controls - Organized & Properly Spaced */
+html[data-shell='desco'] .desco-shell .desco-header-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-shell='desco'] .desco-shell .desco-header-actions select.desco-branch-select {
+  width: auto !important;
+  min-width: 110px !important;
+  max-width: 175px !important;
+  height: 38px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--desco-line, rgba(255, 255, 255, 0.14)) !important;
+}
+
+html[data-shell='desco'] .desco-shell .desco-header-actions .lang-switch {
+  width: auto !important;
+  height: 38px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  border: 1px solid var(--desco-line, rgba(255, 255, 255, 0.14)) !important;
+}
+
+html[data-shell='desco'] .desco-shell .desco-header-actions .icon-btn,
+html[data-shell='desco'] .desco-shell .header.desco-header .desco-header-actions .icon-btn {
+  width: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  border: 1px solid var(--desco-line, rgba(255, 255, 255, 0.14)) !important;
+}
+
+html[data-shell='desco'] .desco-shell .desco-header-actions .icon-btn svg {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  flex: 0 0 18px !important;
+  display: block !important;
+  margin: auto !important;
+}
+
+@media (min-width: 1101px) {
+  html[data-shell='desco'] .desco-shell .desco-header-actions .header-user-btn {
+    width: auto !important;
+    min-width: unset !important;
+    max-width: 230px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 3px 14px 3px 4px !important;
+    border-radius: 999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    border: 1px solid var(--desco-line, rgba(255, 255, 255, 0.14)) !important;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-header-actions .header-user-btn .avatar {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 30px !important;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-header-actions .header-user-btn .header-user-meta {
+    display: flex !important;
+    flex-direction: column !important;
+    text-align: start !important;
+    min-width: 0 !important;
+    line-height: 1.2 !important;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-header-actions .header-user-btn .header-user-name {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 140px !important;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-header-actions .header-user-btn .header-user-handle {
+    font-size: 10px !important;
+    opacity: 0.65 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 140px !important;
+  }
+}
+
+@media (max-width: 1100px) {
+  html[data-shell='desco'] .desco-shell .desco-header-actions .header-user-btn {
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    border-radius: 50% !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    border: 1px solid var(--desco-line, rgba(255, 255, 255, 0.14)) !important;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-header-actions .header-user-btn .header-user-meta {
+    display: none !important;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-header-actions .header-user-btn .avatar {
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 28px !important;
+  }
+}
+
+/* Standalone Drawer Close Button — strictly scoped inside the drawer only */
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .desco-drawer-close,
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .icon-btn {
+  width: 36px !important;
+  min-width: 36px !important;
+  max-width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--desco-line, rgba(255, 255, 255, 0.16)) !important;
+  background: var(--desco-soft, rgba(255, 255, 255, 0.08)) !important;
+  color: var(--sidebar-foreground, var(--text)) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  cursor: pointer !important;
+  flex: 0 0 36px !important;
+  box-sizing: border-box !important;
+  transition: all .2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .desco-drawer-close:hover,
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .icon-btn:hover {
+  background: rgba(239, 68, 68, 0.15) !important;
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  color: #ef4444 !important;
+  transform: rotate(90deg) scale(1.08) !important;
+}
+
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .desco-drawer-close svg,
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .icon-btn svg {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  display: block !important;
+  margin: auto !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .side-search input { min-height: 30px; padding: 4px; color: var(--sidebar-foreground, var(--text)) !important; background: transparent !important; border: 0 !important; }
+html[data-shell='desco'] .desco-shell .desco-nav-drawer .side-search input::placeholder { color: inherit !important; opacity: .55; }
+
+html[data-shell='desco'] .ai-chatbot-fab,
+html[data-shell='desco'] .ai-chatbot-fab:hover {
+  background: var(--primary, #9bbcff) !important;
+  color: var(--primary-foreground, #101b33) !important;
+  border: 1px solid var(--desco-line) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .16) !important;
+  transform: none !important;
+}
+html[data-shell='desco'] .ai-chatbot-fab .ai-chatbot-fab-icon { background: rgba(0, 0, 0, .06) !important; color: inherit !important; }
+html[data-shell='desco'] .ai-chatbot-fab .ai-chatbot-fab-label { color: inherit !important; font-size: 12px !important; font-weight: 600 !important; }
+html[data-shell='desco'] .ai-chatbot-online-pulse { background: var(--accent) !important; box-shadow: 0 0 0 2px rgba(0, 0, 0, .08) !important; }
+html[data-shell='desco'] body:has(.desco-nav-drawer) .ai-chatbot-fab { visibility: hidden; pointer-events: none; }
+
+/* Portals live outside the shell. Style their chrome without recoloring the
+   invoice print host, whose paper and ink must remain suitable for printing. */
+html[data-shell='desco'] .invoice-modal-backdrop {
+  background: rgba(6, 8, 14, .65) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+html[data-shell='desco'] .invoice-modal-backdrop :is(.invoice-modal-container, .server-record-form),
+html[data-shell='desco'] :is(.desco-shell .modal, .overlay > .modal) {
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 28px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(15, 17, 23, 0.88) !important;
+  backdrop-filter: blur(32px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(160%) !important;
+  color: var(--text) !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.25), 0 32px 100px rgba(0, 0, 0, .55) !important;
+}
+html[data-shell='desco'] .invoice-modal-backdrop .invoice-modal-toolbar { background: rgba(255, 255, 255, 0.04) !important; color: var(--text) !important; border-color: rgba(255, 255, 255, 0.12) !important; padding: 20px 24px; }
+html[data-shell='desco'] .invoice-modal-backdrop .server-record-form :is(h2, h3, p, label, strong, small) { color: var(--text) !important; }
+html[data-shell='desco'] .invoice-modal-backdrop .server-record-form :is(input, select, textarea) { background: rgba(255, 255, 255, 0.05) !important; color: var(--text) !important; border-color: rgba(255, 255, 255, 0.15) !important; border-radius: 14px !important; }
+html[data-shell='desco'] .invoice-modal-backdrop :is(.primary, button.primary) { background: var(--primary) !important; color: var(--primary-foreground, #101b33) !important; box-shadow: none !important; }
+html[data-shell='desco'] :is(.desco-shell .overlay, .overlay) { background: rgba(6, 8, 14, .72); backdrop-filter: blur(16px); }
+
+/* Center Product Specs & Details Modal */
+.pos-specs-modal-backdrop,
+html[data-shell='desco'] .pos-specs-modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 12000 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(6, 10, 18, 0.78) !important;
+  backdrop-filter: blur(16px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  padding: 16px !important;
+  box-sizing: border-box !important;
+}
+
+.pos-specs-dialog,
+html[data-shell='desco'] .pos-specs-dialog {
+  position: relative !important;
+  width: min(620px, calc(100vw - 32px)) !important;
+  max-height: calc(100dvh - 48px) !important;
+  margin: auto !important;
+  border-radius: 24px !important;
+  overflow-y: auto !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(15, 17, 23, 0.96) !important;
+  backdrop-filter: blur(32px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(160%) !important;
+  color: var(--text) !important;
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+}
+
+.pos-specs-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--desco-line, var(--line));
+  background: var(--desco-soft, rgba(255, 255, 255, 0.04));
+}
+.pos-specs-price-block,
+.pos-specs-stock-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pos-specs-stock-block {
+  align-items: flex-end;
+}
+.pos-specs-summary-label {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.pos-specs-summary-price {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--primary);
+}
+.pos-specs-stock-badge {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
+}
+.pos-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .pos-specs-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pos-specs-grid .phone-stat-card {
+  gap: 5px;
+  min-width: 0;
+}
+.pos-specs-grid .phone-stat-card > span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.pos-specs-grid .phone-stat-card > strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.pos-ident-list {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pos-ident-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--desco-line, var(--line));
+  background: var(--desco-soft, rgba(255, 255, 255, 0.05));
+  font-size: 12px;
+  line-height: 1.4;
+}
+.pos-ident-chip b {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 1560px) and (min-width: 761px) {
+  html[data-shell='desco'] .desco-shell.app {
+    padding: 114px 20px 0 98px;
+  }
+  html[data-shell='desco'] .desco-shell .workspace {
+    max-width: var(--content-max-width, 1840px);
+  }
+}
+
+@media (max-width: 1340px) {
+  html[data-shell='desco'] .desco-shell .header.desco-header { gap: 12px; padding-inline: 16px; grid-template-columns: minmax(120px, 1fr) minmax(0, auto) max-content; }
+  html[data-shell='desco'] .desco-shell .desco-topnav-link { padding-inline: 13px; }
+  html[data-shell='desco'] .desco-shell .header-user-meta { display: none; }
+  html[data-shell='desco'] .desco-shell .desco-header-actions .header-user-btn { padding: 3px; width: 40px; }
+  html[data-shell='desco'] .desco-shell .desco-header-actions select { max-width: 130px; }
+  html[data-shell='desco'] .desco-shell .dashboard-kpis .dashboard-kpi { padding: 20px; }
+}
+
+@media (max-width: 1100px) {
+  html[data-shell='desco'] .desco-shell .header.desco-header { grid-template-columns: minmax(125px, 1fr) auto; height: 122px; padding-block: 12px; gap: 10px 16px; }
+  html[data-shell='desco'] .desco-shell .desco-header-tabs { grid-row: 2; grid-column: 1 / -1; justify-self: center; }
+  html[data-shell='desco'] .desco-shell .desco-header-actions { grid-column: 2; grid-row: 1; }
+  html[data-shell='desco'] .desco-shell.app { padding-top: 170px; }
+  html[data-shell='desco'] .desco-shell .sidebar.desco-sidebar { top: 170px !important; }
+  html[data-shell='desco'] .desco-shell .desco-nav-drawer { top: 170px; max-height: calc(100dvh - 194px); }
+  html[data-shell='desco'] .desco-shell .dashboard-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-shell='desco'] .desco-shell .dashboard-panels { grid-template-columns: minmax(0, 1fr); }
+  html[data-shell='desco'] .desco-shell .dashboard-shortcut-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  html[data-shell='desco'] .desco-shell.app { padding: 154px 12px 0 !important; }
+  html[data-shell='desco'] .desco-shell .header.desco-header {
+    inset: 10px 12px auto;
+    height: auto !important;
+    min-height: 124px;
+    padding: 10px 12px;
+    border-radius: 22px !important;
+    gap: 8px;
+    z-index: 130;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  html[data-shell='desco'] .desco-shell .desco-brand .mobile-menu { display: grid; place-items: center; width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 0; }
+  html[data-shell='desco'] .desco-shell .desco-brand { gap: 6px; }
+  html[data-shell='desco'] .desco-shell .desco-brand-symbol { display: none; }
+  html[data-shell='desco'] .desco-shell .desco-brand-button :is(b, strong, em) { font-size: 17px; }
+  html[data-shell='desco'] .desco-shell .desco-current-location { display: none; }
+  html[data-shell='desco'] .desco-shell .desco-header-tabs {
+    width: 100% !important;
+    overflow-x: auto !important;
+    justify-content: flex-start !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 3px 5px !important;
+    gap: 4px !important;
+  }
+  html[data-shell='desco'] .desco-shell .desco-header-tabs::-webkit-scrollbar { display: none !important; }
+  html[data-shell='desco'] .desco-shell .desco-topnav-link { flex: 0 0 auto !important; min-height: 32px !important; padding: 6px 14px !important; font-size: 11px !important; }
+  html[data-shell='desco'] .desco-shell .desco-header-actions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  html[data-shell='desco'] .desco-shell .desco-header-actions .header-user-btn .header-user-meta { display: none !important; }
+  html[data-shell='desco'] .desco-shell .desco-header-actions :is(.icon-btn, .lang-switch, .header-user-btn) {
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+  html[data-shell='desco'] .desco-shell .desco-header-actions .lang-switch { font-size: 0 !important; gap: 0; }
+  html[data-shell='desco'] .desco-shell .desco-header-actions .desco-action-label { display: none !important; }
+  html[data-shell='desco'] .desco-shell .desco-header-actions select.desco-branch-select {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 80px !important;
+    max-width: 140px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 8px !important;
+    font-size: 11px !important;
+    border-radius: 10px !important;
+    text-overflow: ellipsis !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+  html[data-shell='desco'] .desco-shell .desco-header-actions .avatar { width: 28px !important; min-width: 28px !important; height: 28px !important; }
+  html[data-shell='desco'] .desco-shell .sidebar.desco-sidebar { display: none !important; }
+  html[data-shell='desco'] .desco-shell .sidebar.desco-sidebar.mobile-open { display: flex !important; inset: 154px auto 16px 12px !important; z-index: 120; }
+  html[data-shell='desco'] .desco-shell .desco-nav-drawer { inset: 154px 12px 16px 90px; width: auto; max-height: calc(100dvh - 170px); border-radius: 24px; }
+  html[data-shell='desco'] .desco-shell .notification-panel { position: fixed; top: 144px; inset-inline-end: 16px; max-width: min(420px, calc(100vw - 32px)); }
+  html[data-shell='desco'] .desco-shell .dashboard-page { gap: 20px; }
+  html[data-shell='desco'] .desco-shell .dashboard-hero { align-items: flex-start; gap: 18px; padding: 20px; }
+  html[data-shell='desco'] .desco-shell .dashboard-kpis { gap: 12px; }
+  html[data-shell='desco'] .desco-shell .dashboard-kpis .dashboard-kpi { min-height: 146px; padding: 18px; border-radius: 23px !important; }
+  html[data-shell='desco'] .desco-shell .dashboard-kpis .kpi strong { font-size: 25px !important; }
+  html[data-shell='desco'] .desco-shell .dashboard-panel { padding: 20px; }
+  html[data-shell='desco'] .desco-shell .dashboard-section-heading { align-items: flex-start; }
+  html[data-shell='desco'] .desco-shell .dashboard-shortcut-grid { gap: 12px; }
+  html[data-shell='desco'] .desco-shell .dashboard-shortcut { padding: 14px; }
+  html[data-shell='desco'] .desco-shell .operations-tabs { border-radius: 22px !important; }
+  html[data-shell='desco'] .desco-shell .active-shifts-banner { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; padding: 12px 14px !important; }
+  html[data-shell='desco'] .desco-shell .active-shifts-heading > button,
+  html[data-shell='desco'] .desco-shell .active-shifts-actions { grid-column: 3; }
+  html[data-shell='desco'] .desco-shell .active-shifts-list { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+  html[data-shell='desco'] .desco-shell .active-shifts-list:empty { display: none; }
+}
+
+@media (max-width: 480px) {
+  html[data-shell='desco'] .desco-shell .dashboard-kpis { grid-template-columns: minmax(0, 1fr); }
+  html[data-shell='desco'] .desco-shell.app { padding: 154px 10px 0 !important; }
+  html[data-shell='desco'] .desco-shell .header.desco-header {
+    height: auto !important;
+    min-height: 132px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: 30px 38px 36px !important;
+    gap: 7px !important;
+    padding: 10px !important;
+    border-radius: 20px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  html[data-shell='desco'] .desco-shell .desco-brand {
+    grid-row: 1;
+    grid-column: 1;
+    justify-content: space-between;
+    width: 100%;
+  }
+  html[data-shell='desco'] .desco-shell .desco-header-actions {
+    grid-row: 2;
+    grid-column: 1;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  html[data-shell='desco'] .desco-shell .header.desco-header .desco-header-actions :is(.icon-btn, .lang-switch, .header-user-btn) {
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+  }
+  html[data-shell='desco'] .desco-shell .desco-header-actions .header-user-btn .header-user-meta {
+    display: none !important;
+  }
+  html[data-shell='desco'] .desco-shell .desco-header-actions .lang-switch .desco-action-label {
+    display: none !important;
+  }
+  html[data-shell='desco'] .desco-shell .desco-header-actions select.desco-branch-select {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 75px !important;
+    max-width: 135px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 6px !important;
+    font-size: 11px !important;
+    border-radius: 9px !important;
+    text-overflow: ellipsis !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+  html[data-shell='desco'] .desco-shell .desco-header-tabs {
+    grid-row: 3;
+    grid-column: 1;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    justify-content: flex-start !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 3px 5px !important;
+    gap: 4px !important;
+  }
+  html[data-shell='desco'] .desco-shell .desco-header-tabs::-webkit-scrollbar {
+    display: none !important;
+  }
+  html[data-shell='desco'] .desco-shell .desco-topnav-link {
+    flex: 0 0 auto !important;
+    min-height: 30px !important;
+    padding: 5px 12px !important;
+    font-size: 11px !important;
+  }
+  html[data-shell='desco'] .desco-shell .sidebar.desco-sidebar.mobile-open { top: 154px !important; }
+  html[data-shell='desco'] .desco-shell .desco-nav-drawer { top: 154px !important; max-height: calc(100dvh - 170px) !important; padding-top: 14px; }
+  html[data-shell='desco'] .desco-shell .desco-drawer-heading { padding-inline: 5px; }
+  html[data-shell='desco'] .desco-shell .desco-drawer-heading h2 { font-size: 16px; }
+  html[data-shell='desco'] .desco-shell .desco-nav-drawer .side-search { margin-inline: 0; }
+  html[data-shell='desco'] .desco-shell .notification-panel { top: 108px; }
+  html[data-shell='desco'] .desco-shell .dashboard-kpis .dashboard-kpi { padding: 15px; min-height: 143px; }
+  html[data-shell='desco'] .desco-shell .dashboard-kpis .kpi-top { gap: 6px; margin-bottom: 13px; }
+  html[data-shell='desco'] .desco-shell .dashboard-kpis .kpi-top > svg { width: 30px; height: 30px; padding: 7px; flex-shrink: 0; }
+  html[data-shell='desco'] .desco-shell .dashboard-kpis .kpi-top > span { font-size: 10px !important; }
+  html[data-shell='desco'] .desco-shell .dashboard-kpis .kpi strong { font-size: 20px !important; }
+  html[data-shell='desco'] .desco-shell .dashboard-kpis .kpi small { font-size: 9px; }
+  html[data-shell='desco'] .desco-shell .dashboard-shortcut-grid { grid-template-columns: minmax(0, 1fr); }
+  html[data-shell='desco'] .desco-shell .dashboard-shortcut { min-height: 76px; }
+  html[data-shell='desco'] .desco-shell .dashboard-daily-row { grid-template-columns: 60px minmax(25px, 1fr) auto; gap: 9px; }
+  html[data-shell='desco'] .desco-shell .dashboard-section-heading { flex-wrap: wrap; }
+  html[data-shell='desco'] .desco-shell .dashboard-section-heading > button { align-self: flex-start; }
+  html[data-shell='desco'] .desco-shell .dashboard-panel { padding: 18px; border-radius: 24px !important; }
+  html[data-shell='desco'] .desco-shell :is(.hero, .card-head, .operations-form) { padding: 18px; }
+}
+
+@media (max-width: 375px) {
+  html[data-shell='desco'] .desco-shell.app {
+    padding-top: 158px !important;
+    padding-inline: 10px !important;
+  }
+  html[data-shell='desco'] .desco-shell .header.desco-header {
+    inset: 8px 8px auto !important;
+    padding: 8px 10px !important;
+    gap: 8px !important;
+  }
+  html[data-shell='desco'] .desco-shell .desco-header-actions {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+  html[data-shell='desco'] .desco-shell .header.desco-header .desco-header-actions :is(.icon-btn, .lang-switch, .header-user-btn) {
+    width: 32px !important;
+    min-width: 32px !important;
+    max-width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-override)[data-shell='desco'] .desco-shell *, html:not(.motion-override)[data-shell='desco'] .desco-shell *::before, html:not(.motion-override)[data-shell='desco'] .desco-shell *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+
+@media print {
+  html[data-shell='desco'] .desco-shell :is(.desco-header, .desco-sidebar, .desco-nav-drawer, .desco-nav-backdrop) { display: none !important; }
+  html[data-shell='desco'] .desco-shell.app { padding: 0 !important; }
+}

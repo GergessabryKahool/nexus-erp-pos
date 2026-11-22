@@ -1,0 +1,228 @@
+/* Shared navigation choreography; surfaces and account colors live in the theme. */
+@media screen {
+  html[data-shell='desco'] .desco-shell {
+    --shell-ease: cubic-bezier(.2, .8, .2, 1);
+  }
+
+  html[data-shell='desco'] .desco-shell .header.desco-header {
+    animation: shell-header-enter 520ms var(--shell-ease) backwards;
+  }
+
+  html[data-shell='desco'] .desco-shell .header.desco-header > :is(.desco-brand, .desco-header-tabs, .desco-header-actions) {
+    animation: shell-copy-enter 420ms var(--shell-ease) 80ms backwards;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-current-location,
+  html[data-shell='desco'] .desco-shell .desco-drawer-title {
+    animation: shell-copy-enter 240ms var(--shell-ease) backwards;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-theme-icon {
+    animation: shell-icon-enter 300ms var(--shell-ease) backwards;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-nav-backdrop.is-open {
+    animation: shell-backdrop-enter 260ms ease-out backwards;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-nav-backdrop.is-closing {
+    animation: shell-backdrop-exit 260ms ease-in forwards;
+    pointer-events: none;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-nav-drawer {
+    transform-origin: left center;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-nav-drawer.is-open {
+    animation: shell-drawer-enter 380ms var(--shell-ease) backwards;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-nav-drawer.is-closing {
+    animation: shell-drawer-exit 260ms ease-in forwards;
+    pointer-events: none;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-nav-drawer.is-open .nav-scroll > .desco-nav-item {
+    animation: shell-menu-item-enter 300ms var(--shell-ease) calc(45ms + var(--nav-item-index, 0) * 25ms) backwards;
+  }
+
+  /* A grid track follows the actual submenu height, including nested disclosures. */
+  html[data-shell='desco'] .desco-shell .desco-submenu-shell {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition: grid-template-rows 260ms var(--shell-ease), opacity 180ms ease, visibility 0s 260ms;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-submenu-shell.is-expanded {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-submenu-shell > .submenu {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-nav-drawer .chev {
+    transform: rotate(0deg);
+    transition: transform 260ms var(--shell-ease) !important;
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-nav-drawer .chev.rot {
+    transform: rotate(-90deg);
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-nav-drawer[dir='ltr'] .chev {
+    transform: rotate(180deg);
+  }
+
+  html[data-shell='desco'] .desco-shell .desco-nav-drawer[dir='ltr'] .chev.rot {
+    transform: rotate(270deg);
+  }
+
+  html[data-shell='desco'] .desco-shell .notification-panel {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: 0;
+    left: auto;
+    width: min(380px, calc(100vw - 48px));
+    max-height: min(590px, calc(100dvh - 132px));
+  }
+
+  html[data-shell='desco'] .desco-shell :is(.notification-panel-head, .notification-view-all) {
+    flex-shrink: 0;
+  }
+
+  html[data-shell='desco'] .desco-shell .notification-preview-list {
+    min-height: 0;
+  }
+
+  /* On narrow screens the header anchors the popover below its final row.
+     Its glass filter creates a containing block, so viewport-fixed offsets
+     would otherwise leave the footer outside the screen. */
+  @media (max-width: 1000px) {
+    html[data-shell='desco'] .desco-shell .notification-control { position: static; }
+    html[data-shell='desco'] .desco-shell .notification-panel {
+      top: calc(100% + 12px);
+      width: min(380px, calc(100% - 2px));
+      max-height: min(590px, calc(100dvh - 182px));
+    }
+  }
+
+  @media (max-width: 760px) {
+    html[data-shell='desco'] .desco-shell .notification-panel {
+      right: 0;
+      left: 0;
+      margin-inline: auto;
+      max-height: calc(100dvh - 160px);
+    }
+  }
+
+  @media (max-width: 480px) {
+    html[data-shell='desco'] .desco-shell .notification-panel {
+      max-height: calc(100dvh - 206px);
+    }
+  }
+
+  html[data-shell='desco'] .desco-shell .notification-panel.is-open {
+    transform-origin: top right;
+    animation: shell-notification-enter 280ms var(--shell-ease) backwards;
+  }
+
+  html[data-shell='desco'] .desco-shell .notification-panel.is-closing {
+    transform-origin: top right;
+    animation: shell-notification-exit 180ms ease-in forwards;
+    pointer-events: none;
+  }
+
+  html[data-shell='desco'] .desco-shell .notification-refresh.is-loading svg {
+    animation: shell-refresh 800ms linear infinite;
+  }
+
+  html[data-shell='desco'] .desco-shell .notification-refresh[aria-disabled='true'] {
+    cursor: progress;
+    opacity: .65;
+  }
+
+  html[data-shell='desco'] .desco-shell :is(.desco-rail-button, .desco-topnav-link, .desco-submenu-toggle, .desco-brand-button) {
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 240ms var(--shell-ease) !important;
+  }
+
+  html[data-shell='desco'] .desco-shell :is(.desco-rail-button, .desco-submenu-toggle, .desco-brand-button) > svg,
+  html[data-shell='desco'] .desco-shell .desco-brand-symbol {
+    transition: transform 260ms var(--shell-ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html[data-shell='desco'] .desco-shell .desco-rail-button:hover > svg { transform: translateY(-2px); }
+    html[data-shell='desco'] .desco-shell .desco-brand-button:hover .desco-brand-symbol { transform: rotate(-7deg); }
+    html[data-shell='desco'] .desco-shell .desco-topnav-link:hover { transform: translateY(-1px); }
+  }
+
+  html[data-shell='desco'] .desco-shell :is(.desco-rail-button, .desco-topnav-link, .desco-submenu-toggle, .desco-brand-button):active {
+    transform: scale(.96) !important;
+  }
+}
+
+@keyframes shell-header-enter {
+  from { opacity: 0; transform: translateY(-14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shell-copy-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shell-icon-enter {
+  from { opacity: 0; transform: rotate(-35deg) scale(.7); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shell-backdrop-enter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shell-backdrop-exit { from { opacity: 1; } to { opacity: 0; } }
+@keyframes shell-drawer-enter {
+  from { opacity: 0; transform: translateX(-22px) scale(.975); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shell-drawer-exit {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(-14px) scale(.985); }
+}
+@keyframes shell-menu-item-enter {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shell-notification-enter {
+  from { opacity: 0; transform: translateY(-8px) scale(.965); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shell-notification-exit {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-5px) scale(.985); }
+}
+@keyframes shell-refresh { to { transform: rotate(360deg); } }
+
+html.no-animations[data-shell='desco'] .desco-shell *,
+html.no-animations[data-shell='desco'] .desco-shell *::before,
+html.no-animations[data-shell='desco'] .desco-shell *::after {
+  animation: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-override)[data-shell='desco'] .desco-shell *,
+  html:not(.motion-override)[data-shell='desco'] .desco-shell *::before,
+  html:not(.motion-override)[data-shell='desco'] .desco-shell *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+@media print {
+  html[data-shell='desco'] .desco-shell :is(.desco-header, .desco-nav-drawer, .desco-nav-backdrop) { animation: none !important; }
+}

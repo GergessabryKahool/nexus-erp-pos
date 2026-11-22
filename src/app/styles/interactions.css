@@ -1,0 +1,56 @@
+/* Interaction polish: keep actions consistent across all workspaces. */
+button, a, select, input, textarea { -webkit-tap-highlight-color: transparent; }
+button, .backend-actions a, .backend-section-actions a {
+  min-height: 40px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+button:not(:disabled):active,
+.backend-actions a:active,
+.backend-section-actions a:active {
+  transform: translateY(1px);
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--nav) 25%, transparent);
+  outline-offset: 2px;
+}
+.hero, .card, .kpi, .backend-card, .backend-stat {
+  border-color: color-mix(in srgb, var(--line) 88%, var(--nav) 12%);
+}
+.hero {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(244,182,32,0.12), transparent 34%),
+    linear-gradient(135deg, #ffffff 0%, #f4fafb 100%);
+}
+.hero-actions button, .page-actions button, .toolbar button, .filter-select,
+.head-links button, .backend-actions a, .backend-actions button,
+.quick-actions-buttons button, .backend-section-actions button, .backend-section-actions a,
+.user-toggle {
+  min-height: 42px;
+  font-weight: 700;
+  border-radius: 12px;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background-color .18s ease;
+}
+.hero-actions button:hover, .page-actions button:hover, .toolbar button:hover,
+.filter-select:hover, .head-links button:hover, .backend-actions a:hover,
+.backend-actions button:hover, .quick-actions-buttons button:hover,
+.backend-section-actions button:hover, .backend-section-actions a:hover, .user-toggle:hover {
+  border-color: color-mix(in srgb, var(--nav) 35%, var(--line));
+  box-shadow: 0 8px 20px rgba(16,75,96,.11);
+  transform: translateY(-1px);
+}
+.hero-actions .primary, .page-actions .primary, .toolbar .primary,
+.backend-actions .primary, .quick-actions-buttons .primary {
+  background: linear-gradient(135deg, var(--nav2), var(--nav)) !important;
+}
+.toolbar { flex-wrap: wrap; }
+.toolbar .search-box { min-height: 42px; }
+.search-box:focus-within {
+  border-color: var(--nav);
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+.search-box input:focus { box-shadow: none; }
+th { font-size: 12px; letter-spacing: .01em; }
+tbody tr { transition: background-color .16s ease; }
+tbody tr:hover { background: var(--surface-soft); }
+.status, .backend-active, .backend-inactive { font-weight: 700; }

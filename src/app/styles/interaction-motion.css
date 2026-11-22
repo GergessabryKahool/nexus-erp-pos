@@ -1,0 +1,206 @@
+/* Shared interaction rhythm for retail, administration, customer and auth pages.
+   Individual translate/scale properties leave existing positioning and tilt intact. */
+@media screen {
+  html[data-theme] body :where(button, a, summary, [role='button'], [role='tab'], input, select, textarea) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html[data-theme] body :where(button, summary, [role='button'], [role='tab']):not(:disabled):not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  html[data-theme] body.liquid-ui :is(button, a, summary, [role='button'], [role='tab'], input, select, textarea):focus-visible {
+    outline: 2px solid var(--liquid-focus, var(--primary, #9bbcff)) !important;
+    outline-offset: 3px !important;
+  }
+
+  html[data-theme] body :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']), select, textarea):focus-visible {
+    --liquid-control-border: var(--liquid-focus, var(--primary, #9bbcff));
+    --liquid-control-shadow: 0 0 0 4px color-mix(in srgb, var(--primary, #9bbcff) 15%, transparent);
+    border-color: var(--primary, #9bbcff) !important;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary, #9bbcff) 15%, transparent) !important;
+  }
+
+  html[data-theme] body.liquid-ui :is(.search-box, .catalog-search, .side-search, .glass-input-wrapper):focus-within,
+  html[data-theme] body.liquid-ui .desco-shell .desco-nav-drawer .side-search:focus-within {
+    border-color: var(--primary, #9bbcff) !important;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary, #9bbcff) 12%, transparent) !important;
+  }
+
+  html[data-theme] body :is(input, select, textarea)[aria-invalid='true']:focus-visible {
+    --liquid-control-border: var(--state-error-text, #e16a7e);
+    --liquid-control-shadow: 0 0 0 4px color-mix(in srgb, var(--state-error-text, #e16a7e) 12%, transparent);
+    border-color: var(--state-error-text, #e16a7e) !important;
+    outline-color: var(--state-error-text, #e16a7e) !important;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--state-error-text, #e16a7e) 12%, transparent) !important;
+  }
+
+  /* The wrapper supplies the ring for a borderless search input. */
+  html[data-theme] body.liquid-ui :is(.search-box, .catalog-search, .side-search, .glass-input-wrapper) input:focus-visible {
+    --liquid-control-shadow: none;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  html[data-theme] body :where(button, [role='button'], [role='tab']):is(:disabled, [aria-disabled='true']) {
+    cursor: not-allowed;
+    translate: none !important;
+    scale: none !important;
+  }
+
+  html[data-theme] body :where(a) {
+    text-underline-offset: .22em;
+  }
+}
+
+@media screen {
+  html[data-theme]:not(.no-animations) body :where(button, a, summary, [role='button'], [role='tab'], input, select, textarea),
+  html[data-theme]:not(.no-animations) body:where(.liquid-ui) :where(.desco-shell :is(button, a, input, select, textarea)),
+  html[data-theme]:not(.no-animations) body :where(.search-box, .catalog-search, .side-search, .glass-input-wrapper, .site-setting-toggle, .permission-choice, .file-picker) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform, translate, scale, outline-offset !important;
+    transition-duration: var(--liquid-fast, 180ms) !important;
+    transition-timing-function: var(--liquid-ease, cubic-bezier(.2, .8, .2, 1)) !important;
+  }
+
+  /* Reveal a page as one short sequence; long tables stay immediately readable. */
+  html[data-theme]:not(.no-animations) body :where(.page-transition-enter > :not(style, script)) {
+    animation: liquid-workspace-in var(--liquid-duration, 360ms) var(--liquid-ease, cubic-bezier(.2, .8, .2, 1)) backwards;
+  }
+
+  html[data-theme]:not(.no-animations) body :where(.page-transition-enter > :nth-child(2)) { animation-delay: 35ms; }
+  html[data-theme]:not(.no-animations) body :where(.page-transition-enter > :nth-child(3)) { animation-delay: 65ms; }
+
+  /* Independent routes do not pass through the retail page-transition wrapper. */
+  html[data-theme]:not(.no-animations) body :where(:is(.backend-page, .sales-portal, .customer-portal, .server-shell) > :is(.page-title, .server-header, .backend-header, .card, .backend-card, .operations-tabs)),
+  html[data-theme]:not(.no-animations) body :where(:is(.glassy-auth-container, .glassy-loading-backdrop) :is(.glass-card, .glassy-activation-card, .glass-recovery-panel)) {
+    animation: liquid-workspace-in var(--liquid-duration, 360ms) var(--liquid-ease, cubic-bezier(.2, .8, .2, 1)) backwards;
+  }
+
+  html[data-theme]:not(.no-animations) body :where(.modal, .server-modal, .invoice-modal-container, .notification-panel, .ai-chatbot-window, dialog[open], .server-record-form[role='dialog']) {
+    animation: liquid-dialog-in 260ms var(--liquid-ease, cubic-bezier(.2, .8, .2, 1)) backwards;
+  }
+
+  html[data-theme]:not(.no-animations) body :where(details[open] > :not(summary, style, script)) {
+    animation: liquid-disclosure-in 220ms ease-out backwards;
+  }
+
+  html[data-theme]:not(.no-animations) body :where(.checkbox-custom, input[type='checkbox'], input[type='radio'], input[type='range'], [role='switch']) {
+    transition: background-color var(--liquid-fast, 180ms) ease-out, border-color var(--liquid-fast, 180ms) ease-out, box-shadow var(--liquid-fast, 180ms) ease-out, scale 140ms ease-out !important;
+  }
+
+  html[data-theme]:not(.no-animations) body :is(.site-setting-toggle, .permission-choice):has(input:focus-visible) {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, #9bbcff) 16%, transparent) !important;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html[data-theme]:not(.no-animations) body :where(button, [role='button'], [role='tab'], .page-action-link, .backend-actions a, .backend-section-actions a, .customer-portal > .toolbar a, .file-picker):where(:not(.desco-rail-button, .desco-topnav-link, .desco-submenu-toggle, .desco-brand-button, .nav-row)):not(:disabled):not([aria-disabled='true']):hover {
+      translate: 0 -1px;
+    }
+
+    html[data-theme] body.liquid-ui :is(.desco-shell, .backend-page, .sales-portal, .server-shell, .customer-portal) :is(.hero-actions button, .page-actions button, .toolbar button, .filter-select, .operations-tabs button, .dashboard-section-heading > button, .pos-bottom button, .icon-btn, .restaurant-heading-actions button, .restaurant-order-actions button, .product-catalog-toolbar > button, .table-wrap button, .online-row-actions button, .operations-pagination button, .backend-actions button, .backend-actions a):where(:not(.primary, .btn-primary, .page-action-link-primary, .selected, .active, .danger)):not(:disabled):not([aria-disabled='true']):hover {
+      background: var(--liquid-sheen), color-mix(in srgb, var(--liquid-ink) 7%, var(--liquid-inset)) !important;
+      border-color: color-mix(in srgb, var(--primary) 38%, var(--liquid-line)) !important;
+      box-shadow: inset 0 1px 0 color-mix(in srgb, var(--liquid-ink) 9%, transparent), 0 5px 14px -9px rgba(0, 0, 0, .3) !important;
+    }
+
+    html[data-theme] body.liquid-ui .desco-shell .header.desco-header .desco-header-actions :is(.icon-btn, .lang-switch, .header-user-btn):not(:disabled):hover,
+    html[data-theme] body.liquid-ui .desco-shell .desco-brand .mobile-menu:not(:disabled):hover {
+      background: color-mix(in srgb, var(--liquid-nav-ink) 11%, transparent) !important;
+      border-color: color-mix(in srgb, var(--liquid-nav-ink) 30%, transparent) !important;
+    }
+
+    html[data-theme]:not(.no-animations) body :where(:is(.dashboard-shortcut, .dashboard-kpi, .product-card, .category-card, .restaurant-order-card, .restaurant-table-button, .design-preset, .sales-portal-summary button):not(:disabled):not([aria-disabled='true'])) {
+      transition: translate 220ms var(--liquid-ease, cubic-bezier(.2, .8, .2, 1)), scale 160ms ease-out, transform 220ms ease-out, border-color 180ms ease-out, box-shadow 220ms ease-out !important;
+    }
+
+    html[data-theme]:not(.no-animations) body :where(:is(.dashboard-shortcut, .dashboard-kpi, .product-card, .category-card, .restaurant-table-button, .design-preset, .sales-portal-summary button):not(:disabled):not([aria-disabled='true']):hover) {
+      translate: 0 -2px;
+    }
+
+    html[data-theme]:not(.no-animations) body :is(.site-setting-toggle, .permission-choice):has(input:not(:disabled)):hover {
+      border-color: color-mix(in srgb, var(--primary, #9bbcff) 45%, var(--line, transparent)) !important;
+    }
+
+    html[data-theme]:not(.no-animations) body summary:hover {
+      color: var(--accent, var(--primary, #9bbcff)) !important;
+    }
+  }
+
+  /* Touch receives the same immediate press feedback without sticky hover lifts. */
+  html[data-theme]:not(.no-animations) body :where(button, [role='button'], [role='tab'], .page-action-link, .backend-actions a, .backend-section-actions a, .file-picker):where(:not(.desco-rail-button, .desco-topnav-link, .desco-submenu-toggle, .desco-brand-button, .nav-row):not(:disabled):not([aria-disabled='true']):active) {
+    translate: 0 1px;
+    scale: .985;
+    transition-duration: 90ms !important;
+  }
+
+  /* One owner for lift/press: remove older transform effects only from actions
+     whose positioning does not depend on transform (icons and 3D cards keep it). */
+  html[data-theme]:not(.no-animations) body.liquid-ui :is(.hero-actions button, .page-actions button, .toolbar button, .primary, .backend-primary, .btn-primary, .glass-primary-btn, .glass-btn-primary, .glass-social-btn, .page-action-link, .dashboard-shortcut, .dashboard-kpi, .product-card, .category-card, .restaurant-table-button, .design-preset, .sales-portal-summary button, .product-catalog-toolbar > button, .table-wrap button, .online-row-actions button, .operations-pagination button, .backend-actions button, .backend-actions a, .file-picker):where(:not(.interactive-tilt-card, .card-3d-interactive, .input-eye-btn)):is(:hover, :active) {
+    transform: none !important;
+  }
+
+  html[data-theme]:not(.no-animations) body :is(input[type='checkbox'], input[type='radio'], [role='switch']):not(:disabled):not([aria-disabled='true']):active {
+    scale: .92;
+  }
+}
+
+@keyframes liquid-workspace-in {
+  from { opacity: 0; translate: 0 9px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes liquid-dialog-in {
+  from { opacity: 0; translate: 0 10px; scale: .985; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@keyframes liquid-disclosure-in {
+  from { opacity: 0; translate: 0 -4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Restoring preference while a control is pressed must clear individual motion. */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-override)[data-theme] body *,
+  html:not(.motion-override)[data-theme] body *::before,
+  html:not(.motion-override)[data-theme] body *::after,
+  html:not(.motion-override):not(#_):not(#_)[data-theme] body *,
+  html:not(.motion-override):not(#_):not(#_)[data-theme] body *::before,
+  html:not(.motion-override):not(#_):not(#_)[data-theme] body *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+  html:not(.motion-override):not(#_):not(#_)[data-theme] body :where(button, a, summary, input, select, textarea, [role='button'], [role='tab'], [role='switch'], .page-transition-enter > *, .modal, .server-modal, .invoice-modal-container, .notification-panel, .ai-chatbot-window, dialog, details > *) {
+    translate: none !important;
+    scale: none !important;
+  }
+  html:not(.motion-override):not(#_):not(#_)[data-theme] body.liquid-ui :is(.hero-actions button, .page-actions button, .toolbar button, .primary, .backend-primary, .btn-primary, .glass-primary-btn, .glass-btn-primary, .glass-social-btn, .page-action-link, .dashboard-shortcut, .dashboard-kpi, .product-card, .category-card, .restaurant-table-button, .design-preset, .sales-portal-summary button, .product-catalog-toolbar > button, .table-wrap button, .online-row-actions button, .operations-pagination button, .backend-actions button, .backend-actions a, .file-picker):where(:not(.input-eye-btn)):is(:hover, :active), html:not(.motion-override):not(#_):not(#_)[data-theme] body.liquid-ui .desco-shell :is(.hero-actions button, .page-actions button, .toolbar button, .primary, .backend-primary, .btn-primary, .page-action-link, .dashboard-shortcut, .dashboard-kpi, .product-card, .category-card, .design-preset, .file-picker, .desco-rail-button, .desco-topnav-link, .desco-submenu-toggle, .desco-brand-button, .nav-row):where(:not(.input-eye-btn)):is(:hover, :active) {
+    transform: none !important;
+  }
+}
+
+html[data-theme].no-animations body *,
+html[data-theme].no-animations body *::before,
+html[data-theme].no-animations body *::after,
+html[data-theme].no-animations:not(#_):not(#_) body *,
+html[data-theme].no-animations:not(#_):not(#_) body *::before,
+html[data-theme].no-animations:not(#_):not(#_) body *::after {
+  animation: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+html[data-theme].no-animations body :where(button, a, summary, input, select, textarea, [role='button'], [role='tab'], [role='switch'], .page-transition-enter > *, .modal, .server-modal, .invoice-modal-container, .notification-panel, .ai-chatbot-window, dialog, details > *) {
+  translate: none !important;
+  scale: none !important;
+}
+
+html[data-theme].no-animations body.liquid-ui :is(.hero-actions button, .page-actions button, .toolbar button, .primary, .backend-primary, .btn-primary, .glass-primary-btn, .glass-btn-primary, .glass-social-btn, .page-action-link, .dashboard-shortcut, .dashboard-kpi, .product-card, .category-card, .restaurant-table-button, .design-preset, .sales-portal-summary button, .product-catalog-toolbar > button, .table-wrap button, .online-row-actions button, .operations-pagination button, .backend-actions button, .backend-actions a, .file-picker):where(:not(.input-eye-btn)):is(:hover, :active),
+html[data-theme].no-animations body.liquid-ui .desco-shell :is(.hero-actions button, .page-actions button, .toolbar button, .primary, .backend-primary, .btn-primary, .page-action-link, .dashboard-shortcut, .dashboard-kpi, .product-card, .category-card, .design-preset, .file-picker, .desco-rail-button, .desco-topnav-link, .desco-submenu-toggle, .desco-brand-button, .nav-row):where(:not(.input-eye-btn)):is(:hover, :active) {
+  transform: none !important;
+}
+
+@media print {
+  html[data-theme] body * { translate: none !important; scale: none !important; }
+}

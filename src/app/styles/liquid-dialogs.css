@@ -1,0 +1,146 @@
+/* Dialog chrome shares the workspace glass; paper previews keep their palette. */
+@media screen {
+  .overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 12000 !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 20px !important;
+    overflow-y: auto !important;
+    background: rgba(6, 10, 18, 0.72) !important;
+    backdrop-filter: blur(14px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+  }
+  .overlay > .modal {
+    position: relative;
+    width: min(560px, calc(100vw - 32px));
+    max-width: min(560px, calc(100vw - 32px)) !important;
+    max-height: calc(100dvh - 40px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 22px;
+    margin: auto;
+    border-radius: var(--radius, 24px) !important;
+    background: var(--liquid-sheen, linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02))), var(--liquid-overlay, rgba(15, 23, 42, 0.94)) !important;
+    color: var(--liquid-body, var(--text)) !important;
+    border: 1px solid var(--liquid-line, rgba(255, 255, 255, 0.16)) !important;
+    box-shadow: var(--liquid-shadow, 0 24px 64px -16px rgba(0, 0, 0, .55)), 0 32px 80px -20px rgba(0, 0, 0, .6) !important;
+    backdrop-filter: blur(28px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(150%) !important;
+    overscroll-behavior: contain;
+  }
+  .overlay > .modal.wide {
+    width: min(780px, calc(100vw - 32px));
+    max-width: min(780px, calc(100vw - 32px)) !important;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--liquid-line, var(--line));
+    flex-shrink: 0;
+  }
+  .modal-head h3 {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .modal-body {
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-inline: 2px;
+    scrollbar-width: thin;
+  }
+  .modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 16px;
+    margin-top: 16px;
+    border-top: 1px solid var(--liquid-line, var(--line));
+    flex-shrink: 0;
+  }
+  html[data-theme] body.liquid-ui .product-lifecycle-dialog {
+    background: var(--liquid-sheen), var(--liquid-overlay) !important;
+    color: var(--liquid-body) !important;
+    border: 1px solid var(--liquid-line) !important;
+    border-radius: var(--radius, 22px) !important;
+    box-shadow: var(--liquid-shadow), 0 24px 64px -24px rgba(0, 0, 0, .4) !important;
+    backdrop-filter: blur(24px) saturate(125%);
+    -webkit-backdrop-filter: blur(24px) saturate(125%);
+    overscroll-behavior: contain;
+  }
+  html[data-theme] body.liquid-ui .product-lifecycle-dialog::backdrop {
+    background: color-mix(in srgb, var(--bg) 68%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  html[data-theme] body.liquid-ui .product-lifecycle-dialog :is(header, footer) {
+    padding: 0;
+    background: transparent;
+    color: var(--liquid-body) !important;
+    text-align: start;
+  }
+  html[data-theme] body.liquid-ui .product-lifecycle-dialog footer {
+    padding-top: 18px;
+    margin-top: 20px;
+    border-top: 1px solid var(--liquid-line);
+  }
+  html[data-theme] body.liquid-ui :is(.product-removal-identity, .phone-stat-card, .ident-box) {
+    background: var(--liquid-inset) !important;
+    color: var(--liquid-body) !important;
+    border: 1px solid var(--liquid-line) !important;
+    border-radius: var(--control-radius, 12px);
+    box-shadow: none !important;
+  }
+  html[data-theme] body.liquid-ui .product-removal-identity bdi {
+    color: var(--liquid-muted);
+    opacity: 1;
+    overflow-wrap: anywhere;
+  }
+  html[data-theme] body.liquid-ui .ident-box { overflow-wrap: anywhere; line-height: 1.8; }
+  html[data-theme] body.liquid-ui :is(.modal-head, .modal-foot) { border-color: var(--liquid-line) !important; }
+  html[data-theme] body.liquid-ui :is(.modal-foot, .product-lifecycle-dialog footer) button:where(:not(.primary, .btn-primary, .product-delete-confirm)) {
+    min-height: 42px;
+    padding: 9px 16px;
+    border: 1px solid var(--liquid-line) !important;
+    border-radius: var(--control-radius, 12px);
+    background: var(--liquid-sheen), var(--liquid-inset) !important;
+    color: var(--liquid-ink) !important;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--liquid-ink) 6%, transparent);
+  }
+  html[data-theme] body.liquid-ui .product-lifecycle-dialog .product-delete-confirm {
+    min-height: 42px;
+    padding: 9px 16px;
+    background: #a82b38 !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, .16) !important;
+    border-radius: var(--control-radius, 12px);
+  }
+  html[data-theme] body.liquid-ui .product-lifecycle-dialog .product-delete-confirm :is(span, strong, svg) { color: inherit !important; }
+  html[data-theme] body.liquid-ui :is(.modal-head, .product-lifecycle-dialog header) > button {
+    display: inline-grid;
+    place-items: center;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 8px;
+    flex-shrink: 0;
+    border: 1px solid var(--liquid-line) !important;
+    border-radius: 12px;
+    background: var(--liquid-inset) !important;
+    color: var(--liquid-ink) !important;
+  }
+  @media (max-width: 480px) {
+    html[data-theme] body.liquid-ui .product-lifecycle-dialog { padding: 18px; width: calc(100vw - 24px); max-height: calc(100dvh - 24px); }
+    html[data-theme] body.liquid-ui :is(.modal-foot, .product-lifecycle-dialog footer) { gap: 8px; flex-wrap: wrap; }
+    html[data-theme] body.liquid-ui :is(.modal-foot, .product-lifecycle-dialog footer) button { flex: 1 1 auto; min-height: 44px; }
+  }
+}

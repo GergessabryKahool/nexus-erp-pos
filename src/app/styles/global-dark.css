@@ -1,0 +1,134 @@
+/* Shared page tokens. Account palettes remain owned by the retail shell. */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #090d16;
+  --card: rgba(18, 20, 26, 0.46);
+  --text: #f3f4f6;
+  --ink: #f3f4f6;
+  --primary: #9bbcff;
+  --primary-foreground: #101b33;
+  --accent: #8ed8cf;
+  --muted: #9ca3af;
+  --text-soft: #d1d5db;
+  --text-muted: var(--muted);
+  --line: rgba(255, 255, 255, 0.13);
+  --control-bg: rgba(255, 255, 255, 0.04);
+  --surface-soft: rgba(255, 255, 255, 0.04);
+  --surface-strong: rgba(255, 255, 255, 0.08);
+  --state-success-text: #a8e5c4;
+  --state-error-text: #ffb4bb;
+  --state-warning-text: #f4d698;
+  --state-warn-text: var(--state-warning-text);
+  --state-ok: var(--state-success-text);
+  --focus-ring: color-mix(in srgb, var(--primary) 50%, transparent);
+  --dark-line: rgba(255, 255, 255, 0.13);
+  --dark-muted: #9ca3af;
+  --dark-soft: rgba(255, 255, 255, 0.04);
+  --dark-control: rgba(255, 255, 255, 0.04);
+}
+
+/* A client-side route change can retain inline account variables. Independent
+   pages use page tokens so their theme toggle cannot inherit a light canvas. */
+html[data-theme='dark']:not([data-shell='desco']) {
+  --bg: #090d16 !important;
+  --card: rgba(18, 20, 26, 0.46) !important;
+  --text: #f3f4f6 !important;
+  --ink: #f3f4f6 !important;
+  --primary: #9bbcff !important;
+  --primary-foreground: #101b33 !important;
+  --accent: #8ed8cf !important;
+  --nav: rgba(15, 17, 23, 0.52) !important;
+  --nav2: #090d16 !important;
+  --nav3: #9bbcff !important;
+  --muted: #9ca3af !important;
+  --line: rgba(255, 255, 255, 0.13) !important;
+  --control-bg: rgba(255, 255, 255, 0.04) !important;
+  --surface-soft: rgba(255, 255, 255, 0.04) !important;
+  --surface-strong: rgba(255, 255, 255, 0.08) !important;
+  --appearance-text: #f3f4f6 !important;
+  --appearance-card: rgba(18, 20, 26, 0.46) !important;
+  --appearance-primary: #9bbcff !important;
+  --appearance-accent: #8ed8cf !important;
+}
+html[data-theme='light']:not([data-shell='desco']) {
+  color-scheme: light;
+  --bg: #faf9f7 !important;
+  --card: #ffffff !important;
+  --text: #1c1917 !important;
+  --ink: #1c1917 !important;
+  --primary: #4266d5 !important;
+  --primary-foreground: #ffffff !important;
+  --accent: #287c80 !important;
+  --muted: #57534e !important;
+  --line: #dedbd6 !important;
+  --control-bg: #ffffff !important;
+  --surface-soft: #f2f0ed !important;
+  --surface-strong: #e8e5e1 !important;
+  --appearance-text: #1c1917 !important;
+  --appearance-card: #ffffff !important;
+  --appearance-primary: #4266d5 !important;
+  --appearance-accent: #287c80 !important;
+}
+
+@media screen {
+  html[data-theme='dark'] body {
+    color: var(--text) !important;
+    background-color: var(--bg) !important;
+    background-image: radial-gradient(ellipse at 18% 0%, rgba(67, 56, 202, 0.12), transparent 58%) !important;
+  }
+  html[data-theme='dark'] :is(h1, h2, h3, h4, h5, h6, strong, b, label, legend, dt, dd) {
+    color: var(--text) !important;
+  }
+  html[data-theme='dark'] :is(.muted, .help, .product-help, .checked-at, .empty-state, .breadcrumb, .trail) {
+    color: var(--muted) !important;
+  }
+  html[data-theme='dark'] :is(.account-appearance-disclosure > summary, .site-settings-currency, .site-settings-overview-icon, .site-setting-icon, .site-settings-access-summary, .site-setting-permission-note code, .site-setting-currency-note, .product-section-heading > span, .product-catalog-toolbar > button, .online-row-actions button) {
+    color: var(--text) !important;
+  }
+  html[data-theme='dark'] :is(.primary, .desco-topnav-link.active, .desco-rail-button.active) :is(strong, b, span, small, svg) {
+    color: var(--primary-foreground, #30252b) !important;
+  }
+  html[data-theme='dark'] :is(.card, .table-card, .table-wrap, .search-box, .state-panel, .product-section, .product-editor-summary, .product-catalog-toolbar, .product-empty, .permission-domain, .permission-choice, .account-section, .server-record-form, .modal) {
+    background-color: var(--card) !important;
+    color: var(--text) !important;
+    border-color: var(--line) !important;
+  }
+  html[data-theme='dark'] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']), select, textarea) {
+    color-scheme: dark;
+    background-color: var(--control-bg) !important;
+    color: var(--text) !important;
+    border-color: var(--line) !important;
+  }
+  html[data-theme='dark'] :is(input, textarea)::placeholder { color: var(--muted) !important; opacity: 1; }
+  html[data-theme='dark'] :is(select option, select optgroup) { background: #12141a; color: #f3f4f6; }
+  html[data-theme='dark'] input:-webkit-autofill {
+    -webkit-text-fill-color: var(--text);
+    box-shadow: 0 0 0 1000px var(--control-bg) inset !important;
+    caret-color: var(--text);
+  }
+  html[data-theme='dark'] :is(input[type='checkbox'], input[type='radio'], input[type='range']) { accent-color: var(--primary); }
+  html[data-theme='dark'] :is(table, tbody, tr) { background-color: transparent; }
+  html[data-theme='dark'] th { background: var(--surface-strong) !important; color: var(--text) !important; border-color: var(--line) !important; }
+  html[data-theme='dark'] td { color: var(--text) !important; border-color: var(--line) !important; }
+  html[data-theme='dark'] tbody tr:hover { background: var(--surface-soft) !important; }
+  html[data-theme='dark'] :is(.status.ok, .status.success, .state-ok, .invoice-modal-total-pill) { color: #a8e5c4 !important; background: #173c34 !important; border-color: #336456 !important; }
+  html[data-theme='dark'] :is(.status.warn, .status.warning, .state-warn) { color: #f4d698 !important; background: #3b311d !important; border-color: #67532a !important; }
+  html[data-theme='dark'] :is(.status.error, .status.danger, .state-error, .form-error) { color: #ffb4bb !important; background: #3a2231 !important; border-color: #754053 !important; }
+  html[data-theme='dark'] :is(.invoice-modal-toolbar, .invoice-layout-tabs, .invoice-modal-badge, .invoice-action-btn, .invoice-layout-tab.active) { background: var(--card) !important; color: var(--text) !important; border-color: var(--line) !important; }
+}
+
+@media print {
+  html[data-theme='dark'] :is(.invoice-document, .a4-document, .thermal-document, .digital-receipt) {
+    background: white !important;
+    color: black !important;
+    color-scheme: light;
+  }
+  html[data-theme='dark'] :is(.invoice-document, .a4-document, .thermal-document, .digital-receipt) :is(h1, h2, h3, h4, h5, h6, strong, b, p, span, small, label, dt, dd, th, td, li) {
+    color: black !important;
+    text-shadow: none !important;
+  }
+  html[data-theme='dark'] :is(.invoice-document, .a4-document, .thermal-document, .digital-receipt) :is(table, thead, tbody, tr, th, td) {
+    background: white !important;
+    border-color: #bbb !important;
+  }
+}

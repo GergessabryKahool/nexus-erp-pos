@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nexus-erp-pos-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nexus_erp_pos
+      POSTGRES_USER: nexus_db_admin
+      POSTGRES_PASSWORD: "${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD to a strong value}"
+      DATABASE_APP_USER: "${DATABASE_APP_USER:-nexus_app}"
+      DATABASE_APP_PASSWORD: "${DATABASE_APP_PASSWORD:?Set DATABASE_APP_PASSWORD to a strong value}"
+      DATABASE_MIGRATION_USER: "${DATABASE_MIGRATION_USER:-nexus_migrator}"
+      DATABASE_MIGRATION_PASSWORD: "${DATABASE_MIGRATION_PASSWORD:?Set DATABASE_MIGRATION_PASSWORD to a strong value}"
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - nexus_erp_pos_pgdata:/var/lib/postgresql/data
+      - ./db/docker-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexus_db_admin -d nexus_erp_pos"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  nexus_erp_pos_pgdata:

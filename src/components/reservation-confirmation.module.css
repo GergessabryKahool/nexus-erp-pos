@@ -1,0 +1,84 @@
+.confirmation {
+  min-width: 0;
+}
+
+.linkField {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin-block-start: 20px;
+  font-weight: 700;
+}
+
+.linkField input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-strong);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+}
+
+.help {
+  color: var(--text-soft, var(--text));
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block-start: 16px;
+}
+
+.actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.actions a {
+  background: var(--surface-strong);
+  color: var(--text);
+}
+
+.actions svg {
+  flex-shrink: 0;
+}
+
+.confirmation :is(input, button, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.notice {
+  min-height: 1.8em;
+  margin-block-end: 0;
+  color: var(--text);
+  line-height: 1.8;
+}
+
+@media (max-width: 420px) {
+  .actions > * {
+    flex: 1 1 100%;
+  }
+}

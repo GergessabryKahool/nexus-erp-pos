@@ -1,0 +1,89 @@
+/* Short, composited feedback. No persistent animation on resting controls. */
+@media screen {
+  html :is(button, a, input, select, textarea) {
+    transition-property: color, background-color, border-color, opacity, transform !important;
+    transition-duration: 150ms !important;
+    transition-timing-function: ease-out !important;
+  }
+  html :is(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--primary, #9bbcff) !important;
+    outline-offset: 3px !important;
+  }
+  html button:disabled { transform: none !important; }
+  html .page-transition-enter { animation: none; }
+  html .page-transition-enter > :not(style, script) {
+    animation: workspace-reveal 220ms cubic-bezier(.2, .7, .2, 1) backwards;
+  }
+  html :is(.desco-nav-drawer, .notification-panel, .ai-chatbot-window, .invoice-modal-container, .modal) {
+    animation: panel-reveal 180ms ease-out backwards;
+  }
+  html .interactive-tilt-card {
+    transform: perspective(1400px) rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg));
+    transition: transform 180ms ease-out;
+    animation: panel-reveal 260ms ease-out backwards;
+    will-change: auto;
+  }
+  html :is(.modern-loading-card-stage, .glassy-loading-card-stage) { animation: panel-reveal 220ms ease-out backwards; }
+  html :is(.loading-ambient-glow, .emblem-orbital-ring.ring-inner, .emblem-core-box, .ai-chatbot-fab-glow, .sparkle-spin, .ai-chatbot-online-pulse, .pulse-dot, .shift-live-dot, .glow-cyan, .glow-blue, .corner-bracket-top-left, .corner-bracket-bottom-right) {
+    animation: none !important;
+    will-change: auto !important;
+  }
+  html .glassy-activation-card::after { animation: none !important; opacity: .35; }
+  html .card-3d-interactive { will-change: auto; }
+  html .ai-chatbot-fab { box-shadow: 0 8px 24px rgba(0, 0, 0, .16) !important; }
+
+  @media (hover: hover) and (pointer: fine) {
+    html :is(.dashboard-kpi, .dashboard-shortcut, .product-card, .restaurant-order-card) {
+      transition: transform 160ms ease-out, border-color 160ms ease-out !important;
+    }
+    html :is(.dashboard-kpi, .dashboard-shortcut, .product-card, .restaurant-order-card):hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--accent, #b5dfd1) 50%, var(--line)) !important;
+    }
+    html :is(.primary, .desco-topnav-link, .desco-rail-button):active:not(:disabled) { transform: scale(.98) !important; }
+  }
+
+  /* Coarse-pointer devices avoid large live blurs, tilt and sticky hover lifts. */
+  @media (hover: none), (pointer: coarse) {
+    html :is(.interactive-tilt-card, .card-3d-interactive, .feature-card, .stat-card, .summary-card) { transform: none !important; }
+    html :is(.header.desco-header, .desco-sidebar, .desco-nav-drawer, .modern-loading-card, .glass-card, .ai-chatbot-window) {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    html :is(.radial-glow, .loading-ambient-glow) { filter: none; opacity: .5; }
+  }
+  @media (max-width: 760px) {
+    html :is(.header.desco-header, .desco-nav-drawer) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  }
+}
+
+@keyframes workspace-reveal {
+  from { opacity: .4; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes panel-reveal {
+  from { opacity: .4; transform: translateY(6px) scale(.99); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Cover independent pages and JS animation styles, not just the retail shell. */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-override) *, html:not(.motion-override) *::before, html:not(.motion-override) *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  html:not(.motion-override) :is(.interactive-tilt-card, .card-3d-interactive, .feature-card, .stat-card, .summary-card) { transform: none !important; }
+}
+html.no-animations *, html.no-animations *::before, html.no-animations *::after {
+  animation: none !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+html.no-animations :is(.interactive-tilt-card, .card-3d-interactive, .feature-card, .stat-card, .summary-card) { transform: none !important; }
+
+@media print {
+  html *, html *::before, html *::after { animation: none !important; transition: none !important; }
+  html :is(.ai-chatbot-fab, .ai-chatbot-window, .interactive-tilt-card) { transform: none !important; }
+  html :is(.ai-chatbot-fab, .ai-chatbot-window) { display: none !important; }
+}

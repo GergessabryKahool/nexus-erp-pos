@@ -1,0 +1,435 @@
+/* ==========================================================================
+   Dark Theme Foundation: Obsidian Smoked Crystal & Liquid Glass Design System
+   High-Contrast Neutral Typography, Smoked Glass Surfaces & Gentle Eye-Friendly Accents
+   Universal coverage across Main POS, Backend Admin, Customer, and Operations
+   ========================================================================== */
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #090d16;
+  --card: rgba(18, 20, 26, 0.46);
+  --surface: rgba(18, 20, 26, 0.65);
+  --surface-soft: rgba(255, 255, 255, 0.04);
+  --surface-strong: rgba(255, 255, 255, 0.08);
+  --text: #f3f4f6;
+  --ink: #f3f4f6;
+  --muted: #9ca3af;
+  --line: rgba(255, 255, 255, 0.13);
+  --control-bg: rgba(255, 255, 255, 0.04);
+  --nav: rgba(15, 17, 23, 0.65);
+  --nav2: var(--primary, #9bbcff);
+  --nav3: #b5dfd1;
+  --primary: #9bbcff;
+  --accent: #b5dfd1;
+  --gold: #fbbf24;
+  --appearance-text: #f3f4f6;
+  --focus-ring: color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+/* Base Body and Backgrounds */
+html[data-theme='dark'],
+html[data-theme='dark'] body {
+  background-color: #090d16 !important;
+  color: #f3f4f6 !important;
+}
+
+html[data-theme='dark'] .app,
+html[data-theme='dark'] .content,
+html[data-theme='dark'] .workspace,
+html[data-theme='dark'] .backend-page,
+html[data-theme='dark'] .sales-portal,
+html[data-theme='dark'] .customer-portal,
+html[data-theme='dark'] .page {
+  background: transparent !important;
+  color: #f3f4f6 !important;
+}
+
+/* Glass Surface Cards & Panels */
+html[data-theme='dark'] .header,
+html[data-theme='dark'] .hero,
+html[data-theme='dark'] .card,
+html[data-theme='dark'] .kpi,
+html[data-theme='dark'] .table-card,
+html[data-theme='dark'] .backend-card,
+html[data-theme='dark'] .backend-stat,
+html[data-theme='dark'] .database-status dl div,
+html[data-theme='dark'] .maintenance-panel,
+html[data-theme='dark'] .search-box,
+html[data-theme='dark'] .state-panel,
+html[data-theme='dark'] .dashboard-panel,
+html[data-theme='dark'] .dashboard-hero,
+html[data-theme='dark'] .dashboard-shortcut,
+html[data-theme='dark'] .product-section,
+html[data-theme='dark'] .product-catalog-toolbar,
+html[data-theme='dark'] .product-editor-summary,
+html[data-theme='dark'] .product-empty,
+html[data-theme='dark'] .restaurant-summary-card,
+html[data-theme='dark'] .restaurant-order-card,
+html[data-theme='dark'] .restaurant-cart,
+html[data-theme='dark'] .restaurant-cart-empty,
+html[data-theme='dark'] .restaurant-orders-empty,
+html[data-theme='dark'] .restaurant-stage-empty,
+html[data-theme='dark'] .restaurant-order-filters,
+html[data-theme='dark'] .restaurant-modifier-option,
+html[data-theme='dark'] .restaurant-kitchen-column,
+html[data-theme='dark'] .permission-domain,
+html[data-theme='dark'] .permission-choice,
+html[data-theme='dark'] .operations-tabs,
+html[data-theme='dark'] .operations-form,
+html[data-theme='dark'] .sales-portal > .card,
+html[data-theme='dark'] .portal-catalog .card,
+html[data-theme='dark'] .customer-portal .card,
+html[data-theme='dark'] .customer-card-grid > *,
+html[data-theme='dark'] .digital-receipt,
+html[data-theme='dark'] .online-print-order,
+html[data-theme='dark'] .grant-form {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(18, 20, 26, 0.46) !important;
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f3f4f6 !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.22), 0 20px 48px -10px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Inputs, Selects & Textareas */
+html[data-theme='dark'] input:not([type='checkbox']):not([type='radio']):not([type='color']),
+html[data-theme='dark'] select,
+html[data-theme='dark'] textarea,
+html[data-theme='dark'] .backend-form-grid input:not([type='checkbox']),
+html[data-theme='dark'] .backend-form-grid select,
+html[data-theme='dark'] .backend-form-grid textarea,
+html[data-theme='dark'] .maintenance-panel input,
+html[data-theme='dark'] .backend-filters input,
+html[data-theme='dark'] .backend-filters select,
+html[data-theme='dark'] .customer-portal input,
+html[data-theme='dark'] .customer-portal select,
+html[data-theme='dark'] .customer-portal textarea,
+html[data-theme='dark'] .sales-portal input,
+html[data-theme='dark'] .sales-portal select,
+html[data-theme='dark'] .sales-portal textarea {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #f3f4f6 !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 14px;
+  color-scheme: dark;
+}
+
+html[data-theme='dark'] select option {
+  background: #12141a !important;
+  color: #f3f4f6 !important;
+}
+
+html[data-theme='dark'] input:focus,
+html[data-theme='dark'] select:focus,
+html[data-theme='dark'] textarea:focus {
+  border-color: color-mix(in srgb, var(--primary) 80%, transparent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent) !important;
+  outline: none !important;
+}
+
+/* Typography & Headings */
+html[data-theme='dark'] h1,
+html[data-theme='dark'] h2,
+html[data-theme='dark'] h3,
+html[data-theme='dark'] h4,
+html[data-theme='dark'] h5,
+html[data-theme='dark'] h6,
+html[data-theme='dark'] strong,
+html[data-theme='dark'] b {
+  color: #f3f4f6 !important;
+}
+
+html[data-theme='dark'] .backend-header h1,
+html[data-theme='dark'] .backend-card h2,
+html[data-theme='dark'] .backend-stat strong,
+html[data-theme='dark'] .database-status dd,
+html[data-theme='dark'] .page-title h1 {
+  color: #f3f4f6 !important;
+}
+
+html[data-theme='dark'] .backend-header p,
+html[data-theme='dark'] .backend-card p,
+html[data-theme='dark'] .database-status dt,
+html[data-theme='dark'] .checked-at,
+html[data-theme='dark'] .description,
+html[data-theme='dark'] .help,
+html[data-theme='dark'] .text-muted,
+html[data-theme='dark'] small,
+html[data-theme='dark'] .muted {
+  color: #9ca3af !important;
+}
+
+/* High Contrast Accent Labels & Text */
+html[data-theme='dark'] .backend-eyebrow,
+html[data-theme='dark'] .backend-user,
+html[data-theme='dark'] .backend-form-grid label,
+html[data-theme='dark'] .field > span,
+html[data-theme='dark'] .eyebrow,
+html[data-theme='dark'] .customer-portal label span,
+html[data-theme='dark'] .sales-portal label span {
+  color: #b5dfd1 !important;
+  font-weight: 600;
+}
+
+/* Links */
+html[data-theme='dark'] a:not(.btn):not(.primary):not(.backend-primary):not(.page-action-link-primary):not(.glass-primary-btn):not(.glass-btn-primary) {
+  color: #b5dfd1 !important;
+  text-decoration: none;
+}
+html[data-theme='dark'] a:not(.btn):not(.primary):not(.backend-primary):not(.page-action-link-primary):not(.glass-primary-btn):not(.glass-btn-primary):hover {
+  color: var(--primary, #9bbcff) !important;
+  text-decoration: underline;
+}
+
+/* Tables */
+html[data-theme='dark'] th,
+html[data-theme='dark'] .backend-page th {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #d1d5db !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  font-weight: 600;
+}
+html[data-theme='dark'] td,
+html[data-theme='dark'] .backend-page td {
+  color: #f3f4f6 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme='dark'] tr:hover td {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* Buttons & Interactive Elements */
+html[data-theme='dark'] .icon-btn,
+html[data-theme='dark'] .mobile-menu,
+html[data-theme='dark'] .backend-actions a,
+html[data-theme='dark'] .backend-actions button,
+html[data-theme='dark'] .backend-section-actions button,
+html[data-theme='dark'] .backend-section-actions a,
+html[data-theme='dark'] .page-actions a:not(.page-action-link-primary):not(.primary),
+html[data-theme='dark'] .page-actions button:not(.primary),
+html[data-theme='dark'] .operations-tabs button:not(.selected),
+html[data-theme='dark'] .sales-portal-summary button:not(.selected),
+html[data-theme='dark'] .customer-portal > .toolbar a,
+html[data-theme='dark'] .dashboard-error button,
+html[data-theme='dark'] .dashboard-section-heading > button,
+html[data-theme='dark'] .permission-picker-global button,
+html[data-theme='dark'] .permission-domain-heading button,
+html[data-theme='dark'] .restaurant-heading-actions button,
+html[data-theme='dark'] .restaurant-order-actions button,
+html[data-theme='dark'] .restaurant-order-filters button,
+html[data-theme='dark'] .restaurant-add-item,
+html[data-theme='dark'] .user-toggle,
+html[data-theme='dark'] .online-row-actions button {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(22, 24, 30, 0.45) !important;
+  color: #f3f4f6 !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+
+html[data-theme='dark'] .icon-btn:hover,
+html[data-theme='dark'] .backend-actions a:hover,
+html[data-theme='dark'] .backend-actions button:hover,
+html[data-theme='dark'] .backend-section-actions button:hover,
+html[data-theme='dark'] .backend-section-actions a:hover,
+html[data-theme='dark'] .page-actions a:not(.page-action-link-primary):not(.primary):hover,
+html[data-theme='dark'] .page-actions button:not(.primary):hover,
+html[data-theme='dark'] .customer-portal > .toolbar a:hover,
+html[data-theme='dark'] .operations-tabs button:not(.selected):hover,
+html[data-theme='dark'] .sales-portal-summary button:not(.selected):hover,
+html[data-theme='dark'] .dashboard-section-heading > button:hover,
+html[data-theme='dark'] .restaurant-heading-actions button:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(32, 36, 46, 0.6) !important;
+  border-color: rgba(255, 255, 255, 0.26) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.32), 0 6px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Primary Highlights */
+html[data-theme='dark'] .backend-primary,
+html[data-theme='dark'] button.primary,
+html[data-theme='dark'] .page-action-link-primary,
+html[data-theme='dark'] .operations-tabs button.selected,
+html[data-theme='dark'] .active-shifts-heading button {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary, #9bbcff) 50%, var(--primary) 100%) !important;
+  color: var(--primary-foreground, #101b33) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 8px 24px color-mix(in srgb, var(--primary) 35%, transparent) !important;
+  border-radius: 999px;
+  font-weight: 600 !important;
+}
+
+/* Sales Portal & Operations specific */
+html[data-theme='dark'] .sales-portal-summary button strong {
+  color: #b5dfd1 !important;
+}
+html[data-theme='dark'] .sales-portal-summary button.selected {
+  border-color: var(--primary, #9bbcff) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 28%, transparent) !important;
+}
+html[data-theme='dark'] .online-item-editor,
+html[data-theme='dark'] .inventory-preview {
+  background: rgba(18, 20, 26, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+html[data-theme='dark'] .online-status {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #b5dfd1 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Status Colors in Dark Mode */
+html[data-theme='dark'] .status-delivered,
+html[data-theme='dark'] .backend-active {
+  background: rgba(16, 185, 129, 0.15) !important;
+  color: #a8e5c4 !important;
+  border: 1px solid rgba(16, 185, 129, 0.3) !important;
+}
+
+html[data-theme='dark'] .status-return_pending,
+html[data-theme='dark'] .status-returned,
+html[data-theme='dark'] .status-cancelled,
+html[data-theme='dark'] .backend-inactive {
+  background: rgba(239, 68, 68, 0.15) !important;
+  color: #ffb4bb !important;
+  border: 1px solid rgba(239, 68, 68, 0.3) !important;
+}
+
+html[data-theme='dark'] .status-out_for_delivery {
+  background: rgba(181, 223, 209, 0.15) !important;
+  color: #b5dfd1 !important;
+  border: 1px solid rgba(181, 223, 209, 0.3) !important;
+}
+
+/* Alert Boxes & Errors */
+html[data-theme='dark'] .backend-inline-error,
+html[data-theme='dark'] .backend-form-error,
+html[data-theme='dark'] .server-error {
+  border: 1px solid rgba(239, 68, 68, 0.3) !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+  color: #ffb4bb !important;
+}
+
+html[data-theme='dark'] .backend-inline-success,
+html[data-theme='dark'] .server-success {
+  border: 1px solid rgba(16, 185, 129, 0.3) !important;
+  background: rgba(16, 185, 129, 0.12) !important;
+  color: #a8e5c4 !important;
+}
+
+html[data-theme='dark'] .backend-license-warning {
+  background: rgba(245, 158, 11, 0.12) !important;
+  color: #f4d698 !important;
+  border: 1px solid rgba(245, 158, 11, 0.3) !important;
+}
+
+.admin-license-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #1e293b;
+}
+
+/* Admin License Panel Dark Theme Enforcements */
+html[data-theme='dark'] .admin-license-panel {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(18, 20, 26, 0.58) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+html[data-theme='dark'] .admin-license-box {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #f3f4f6 !important;
+}
+
+html[data-theme='dark'] .admin-license-panel div[style*="background"],
+html[data-theme='dark'] .admin-license-panel div[style*="backgroundColor"] {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f3f4f6 !important;
+}
+
+html[data-theme='dark'] .admin-license-panel h3,
+html[data-theme='dark'] .admin-license-panel strong,
+html[data-theme='dark'] .admin-license-panel span,
+html[data-theme='dark'] .admin-license-panel label {
+  color: #f3f4f6 !important;
+}
+
+html[data-theme='dark'] .admin-license-panel p,
+html[data-theme='dark'] .admin-license-panel small {
+  color: #9ca3af !important;
+}
+
+html[data-theme='dark'] .admin-license-panel code {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  color: #b5dfd1 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Restaurant Specific Dark Mode Adjustments */
+html[data-theme='dark'] .restaurant-cart > ul > li {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #f3f4f6 !important;
+  border-radius: 12px;
+}
+html[data-theme='dark'] .restaurant-order-items li {
+  color: #b5dfd1 !important;
+}
+
+/* Auth Shell (fallback for non-glassy auth pages) */
+html[data-theme='dark'] .auth-shell {
+  background: #090d16 !important;
+  color: #f3f4f6 !important;
+}
+html[data-theme='dark'] .auth-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(18, 20, 26, 0.58) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #f3f4f6 !important;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.25), 0 20px 50px rgba(0, 0, 0, 0.5) !important;
+}
+html[data-theme='dark'] .auth-title {
+  color: #f3f4f6 !important;
+}
+html[data-theme='dark'] .auth-subtitle {
+  color: #9ca3af !important;
+}
+html[data-theme='dark'] .auth-label {
+  color: #b5dfd1 !important;
+}
+html[data-theme='dark'] .auth-input {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #f3f4f6 !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Universal Table & Grid Dark Mode Enhancements */
+html[data-theme='dark'] table {
+  color: #f3f4f6 !important;
+}
+
+html[data-theme='dark'] thead th,
+html[data-theme='dark'] th {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #d1d5db !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-theme='dark'] tbody td,
+html[data-theme='dark'] td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #f3f4f6 !important;
+}
+
+html[data-theme='dark'] tbody tr:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+html[data-theme='dark'] tr[style*='#fff'],
+html[data-theme='dark'] tr[style*='#FFF'],
+html[data-theme='dark'] td[style*='#fff'],
+html[data-theme='dark'] td[style*='#FFF'] {
+  background-color: transparent !important;
+  color: #f3f4f6 !important;
+}

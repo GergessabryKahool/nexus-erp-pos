@@ -1,0 +1,1 @@
+export const DEFAULT_MERCHANT_PHONE = '01000000000';

@@ -1,0 +1,29 @@
+'use client';
+import { useCallback,useEffect,useState } from 'react';
+import ServerAction from '@/components/server-action';
+import { ServerResourcePage } from '@/components/server-workspace';
+import { serverApi } from '@/lib/client-api';
+import { canOpenAction, canReadResource } from '@/lib/client/navigation-access';
+type Tab={key:string;ar:string;en:string;kind:'resource'|'action'|'dispatch'};
+const modules:Record<string,Tab[]>={
+ loyalty:[{key:'loyalty-programs',ar:'إعداد البرنامج',en:'Program',kind:'resource'},{key:'loyalty-accounts',ar:'أرصدة العملاء',en:'Balances',kind:'resource'},{key:'loyalty-movements',ar:'حركات النقاط',en:'Points ledger',kind:'resource'}],
+ rewards:[{key:'loyalty-rewards',ar:'تعريف المكافآت',en:'Rewards',kind:'resource'},{key:'reward-redeem',ar:'استبدال النقاط',en:'Redeem',kind:'action'},{key:'reward-coupons',ar:'المكافآت المستبدلة',en:'Coupons',kind:'resource'},{key:'reward-cancel',ar:'إلغاء مكافأة',en:'Cancel coupon',kind:'action'}],
+ giftcards:[{key:'gift-cards',ar:'الأرصدة',en:'Balances',kind:'resource'},{key:'gift-issue',ar:'إصدار بطاقة',en:'Issue card',kind:'action'},{key:'gift-toggle',ar:'تفعيل وإيقاف',en:'Enable or block',kind:'action'}],
+ campaigns:[{key:'campaigns',ar:'الرسائل والجمهور',en:'Campaigns',kind:'resource'},{key:'campaign-queue',ar:'تجهيز المشتركين',en:'Queue subscribers',kind:'action'},{key:'dispatch',ar:'إرسال دفعة',en:'Send batch',kind:'dispatch'},{key:'campaign-messages',ar:'نتائج الإرسال',en:'Delivery log',kind:'resource'}],
+ batches:[{key:'inventory-batches',ar:'التشغيلات',en:'Batches',kind:'resource'},{key:'batch-enable',ar:'تفعيل التتبع',en:'Enable tracking',kind:'action'},{key:'batch-receive',ar:'استلام تشغيلة',en:'Receive batch',kind:'action'},{key:'batch-expiry',ar:'مراجعة الصلاحية',en:'Review expiry',kind:'action'}],
+ 'supplier-returns':[{key:'purchase-return',ar:'إنشاء مرتجع',en:'New return',kind:'action'},{key:'purchase-returns',ar:'سجل المرتجعات',en:'Returns',kind:'resource'},{key:'supplier-credits',ar:'أرصدة لدى المورد',en:'Supplier credits',kind:'resource'},{key:'supplier-credit-refund',ar:'تحصيل الرصيد',en:'Receive refund',kind:'action'}],
+};
+function CampaignDispatch({lang}:{lang:'ar'|'en'}){
+ const ar=lang==='ar';const[rows,setRows]=useState<{id:string;name:string;status:string}[]>([]);const[id,setId]=useState('');const[busy,setBusy]=useState(false);const[loading,setLoading]=useState(true);const[error,setError]=useState('');const[result,setResult]=useState<Record<string,number>|null>(null);
+ const load=useCallback(async()=>{setLoading(true);setError('');try{const data=await serverApi<{rows:typeof rows}>('/api/resources/campaigns');setRows(data.rows.filter(row=>['QUEUED','PARTIAL','SENT'].includes(row.status)));}catch(cause){setError(cause instanceof Error?cause.message:'Could not load campaigns.');}finally{setLoading(false);}},[]);
+ useEffect(()=>{void load();},[load]);
+ async function send(){if(busy||!id||!window.confirm(ar?'إرسال حتى 10 رسائل فعلية للعملاء المشتركين في هذه الحملة؟':'Send up to 10 real messages to opted-in recipients?'))return;setBusy(true);setError('');try{setResult(await serverApi('/api/campaigns/'+id+'/dispatch',{method:'POST',body:'{}'}));}catch(cause){setError(cause instanceof Error?cause.message:'Sending failed.');}finally{setBusy(false);}}
+ return <div className="card server-record-form"><h1>{ar?'إرسال حملة بريدية':'Dispatch email campaign'}</h1><p>{ar?'يُرسل إلى الموافقين على التسويق فقط، مع رابط إلغاء الاشتراك. يحتاج إعداد Resend والمرسل وعنوان الموقع.':'Sends to opted-in customers with an unsubscribe link. Requires Resend, sender and application URL configuration.'}</p><label className="field"><span>{ar?'الحملة المجهزة':'Queued campaign'}</span><select disabled={loading||busy} value={id} onChange={event=>{setId(event.target.value);setResult(null);}}><option value="">{ar?'اختر':'Choose'}</option>{rows.map(row=><option key={row.id} value={row.id}>{row.name} — {row.status}</option>)}</select></label>{loading&&<p role="status">{ar?'جارٍ تحميل الحملات…':'Loading campaigns…'}</p>}{!loading&&!error&&!rows.length&&<p className="operations-note">{ar?'لا توجد حملة مجهزة للإرسال. جهّز المشتركين من تبويب تجهيز المشتركين أولًا.':'No queued campaign is available. Use Queue subscribers before sending a batch.'}</p>}<button className="primary" disabled={loading||busy||!id} onClick={()=>void send()}>{busy?(ar?'جارٍ الإرسال…':'Sending…'):(ar?'إرسال دفعة':'Send batch')}</button>{error&&<div className="server-error" role="alert">{error}<button type="button" disabled={loading||busy} onClick={()=>void load()}>{ar?"تحديث الحملات":"Refresh campaigns"}</button></div>}{result&&<p role="status">{ar?'أُرسلت':'Sent'}: {result.sent} — {ar?'متبقية':'Pending'}: {result.pending} — {ar?'فشلت':'Failed'}: {result.failed}</p>}</div>;
+}
+export default function ServerModule({module,lang,permissions}:{module:string;lang:'ar'|'en';permissions:string[]}) {
+ const available=(modules[module]||[]).filter(tab=>tab.kind==='resource'?canReadResource(tab.key,permissions):tab.kind==='action'?canOpenAction(tab.key,permissions):permissions.includes('system.admin')||permissions.includes('customers.manage'));
+ const [key,setKey]=useState(available[0]?.key||'');
+ const tab=available.find(tab=>tab.key===key)||available[0];
+ if(!tab)return <p role="status">{lang==='ar'?'ليس لديك صلاحية لعرض هذه الوحدة.':'You do not have access to this module.'}</p>;
+ return <div className="page"><nav className="toolbar accounting-tabs" aria-label={lang==='ar'?'خيارات الوحدة':'Module views'}>{available.map(item=><button key={item.key} className={item.key===tab.key?'selected':''} aria-pressed={item.key===tab.key} onClick={()=>setKey(item.key)}>{item[lang]}</button>)}</nav>{tab.kind==='resource'?<ServerResourcePage key={tab.key} resource={tab.key} lang={lang}/>:tab.kind==='action'?<ServerAction key={tab.key} action={tab.key} lang={lang}/>:<CampaignDispatch lang={lang}/>}</div>;
+}

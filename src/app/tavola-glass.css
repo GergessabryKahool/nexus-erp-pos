@@ -1,0 +1,1850 @@
+/* ==========================================================================
+   Tavola Executive Sapphire & Midnight Slate Glass Design System
+   Sophisticated, Calm, Non-Glare Blue Shades with High-Contrast Text Legibility
+   Seamless Dark Mode (Primary) & Light Mode (Polished Ice Glass) Support
+   ========================================================================== */
+
+:root {
+  /* Calmer, Sophisticated Blue Palette (Not Screaming Neon / Non-Glare) */
+  --slate-950: #090d16;
+  --slate-900: #0e1422;
+  --slate-850: #131b2e;
+  --slate-800: #1a233a;
+  --sapphire-700: #1e3a8a;
+  --sapphire-600: #1d4ed8;
+  --sapphire-500: #2563eb;
+  --blue-soft: #60a5fa;
+  --blue-muted: #94a3b8;
+  --blue-ice: #93c5fd;
+
+  /* Glass Theme Variables (Dark Mode Defaults) */
+  --tavola-bg: #090d16;
+  --tavola-bg-secondary: #0e1422;
+  --tavola-glass-surface: rgba(15, 23, 42, 0.78);
+  --tavola-glass-border: rgba(148, 163, 184, 0.12);
+  --tavola-glass-border-hover: rgba(96, 165, 250, 0.35);
+  --tavola-glass-glow: 0 16px 40px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --tavola-blur: blur(22px) saturate(160%);
+
+  /* High Contrast Typography */
+  --tavola-text: #f8fafc;
+  --tavola-text-body: #cbd5e1;
+  --tavola-text-muted: #94a3b8;
+  --tavola-text-accent: #60a5fa;
+
+  /* Executive Calm Accents */
+  --tavola-primary-blue: #1d4ed8;
+  --tavola-electric-blue: #60a5fa;
+  --tavola-amber: #f59e0b;
+  --tavola-amber-soft: #fef3c7;
+  --tavola-mint: #10b981;
+  --tavola-mint-soft: #a7f3d0;
+  --tavola-pill-bg: rgba(30, 58, 110, 0.25);
+}
+
+/* ==========================================================================
+   Universal Body & Dark Mode Canvas (Deep Calm Midnight Slate)
+   ========================================================================== */
+html, body {
+  background-color: var(--bg, #090d16) !important;
+  background-image:
+    radial-gradient(ellipse 90% 60% at 15% 10%, rgba(30, 58, 138, 0.12), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 85% 15%, rgba(245, 158, 11, 0.045), transparent 60%),
+    radial-gradient(ellipse 80% 60% at 50% 90%, rgba(29, 78, 216, 0.10), transparent 70%) !important;
+  background-attachment: fixed !important;
+  color: var(--appearance-text, #cbd5e1) !important;
+  font-family: var(--font-family, 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  min-height: 100vh;
+}
+
+.app, .content, .workspace, .backend-page, .sales-portal {
+  background: transparent !important;
+  color: var(--appearance-text, #cbd5e1) !important;
+}
+
+/* ==========================================================================
+   Typography Contrast Enforcements (Crisp, High Contrast, Non-Glare)
+   ========================================================================== */
+h1, h2, h3, h4, h5, h6, strong, b, th,
+.title, .heading, .card-title, .modal-title,
+.brand b, .kpi strong, .totals b, .cart-item-name,
+.product-card b, .category-card b, .section-header h2 {
+  color: var(--appearance-text, #f8fafc) !important;
+  font-weight: 700;
+}
+
+p, li, td, .description, .help, .text-body, .product-help {
+  color: var(--appearance-text, #cbd5e1) !important;
+  line-height: 1.6;
+}
+
+label, .field, label span, .field > span, .field-label,
+.eyebrow, .trail, .breadcrumb-link, small, .muted,
+.kpi span, .category-card small, .product-card small,
+.cart-item-sku, .checked-at, .site-setting-toggle small,
+.site-settings-savebar small {
+  color: var(--appearance-text, #94a3b8) !important;
+  font-weight: 600;
+}
+
+a:not(.primary):not(.btn):not(.btn-primary) {
+  color: var(--appearance-accent, #60a5fa) !important;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+a:not(.primary):not(.btn):not(.btn-primary):hover {
+  color: var(--appearance-accent, #93c5fd) !important;
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Frosted Glass Sidebar Dock
+   ========================================================================== */
+.sidebar {
+  background: var(--nav, rgba(13, 20, 36, 0.92)) !important;
+  backdrop-filter: blur(24px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+  border-left: 1px solid rgba(148, 163, 184, 0.1) !important;
+  border-right: 1px solid rgba(148, 163, 184, 0.1) !important;
+  box-shadow: 10px 0 35px rgba(0, 0, 0, 0.5) !important;
+}
+
+.brand {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12) !important;
+}
+
+.brand-mark {
+  background: linear-gradient(135deg, var(--appearance-primary, #1d4ed8), var(--appearance-primary, #1e40af)) !important;
+  color: var(--primary-foreground, #ffffff) !important;
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.35) !important;
+}
+
+.brand b {
+  color: var(--sidebar-foreground, #f8fafc) !important;
+}
+
+.brand b em {
+  color: var(--sidebar-foreground, #60a5fa) !important;
+}
+
+.side-search {
+  background: var(--sidebar-surface, rgba(15, 23, 42, 0.75)) !important;
+  border: 1px solid rgba(148, 163, 184, 0.15) !important;
+  border-radius: 9999px !important;
+}
+
+.side-search input {
+  color: var(--sidebar-foreground, #f8fafc) !important;
+  background: transparent !important;
+}
+
+.side-search input::placeholder {
+  color: var(--sidebar-foreground, #64748b) !important;
+}
+
+.nav-row {
+  border-radius: 9999px !important;
+  color: var(--sidebar-foreground, #94a3b8) !important;
+  transition: all 0.18s ease !important;
+  background: transparent !important;
+}
+
+.nav-row:hover {
+  background: var(--sidebar-surface, rgba(30, 58, 110, 0.28)) !important;
+  color: var(--sidebar-foreground, #f8fafc) !important;
+  transform: translateX(-2px) !important;
+}
+
+.nav-row.active {
+  background: var(--sidebar-surface, linear-gradient(90deg, rgba(30, 64, 175, 0.35), rgba(30, 58, 110, 0.2))) !important;
+  color: var(--sidebar-foreground, #93c5fd) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  box-shadow: 0 0 14px rgba(30, 64, 175, 0.25) !important;
+}
+
+.nav-row.nav-group {
+  background: var(--sidebar-surface, rgba(30, 58, 110, 0.2)) !important;
+  color: var(--sidebar-foreground, #bfdbfe) !important;
+  border-radius: 12px !important;
+}
+
+.submenu {
+  border-right-color: rgba(148, 163, 184, 0.15) !important;
+}
+
+.logout {
+  background: var(--sidebar-surface, rgba(15, 23, 42, 0.7)) !important;
+  border: 1px solid rgba(148, 163, 184, 0.15) !important;
+  border-radius: 9999px !important;
+  color: var(--sidebar-foreground, #94a3b8) !important;
+}
+
+.logout:hover {
+  background: var(--sidebar-surface, rgba(239, 68, 68, 0.18)) !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+  color: var(--sidebar-foreground, #fca5a5) !important;
+}
+
+/* ==========================================================================
+   Floating Frosted Glass Header
+   ========================================================================== */
+.header {
+  background: var(--appearance-card, rgba(13, 20, 36, 0.88)) !important;
+  backdrop-filter: blur(24px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.12) !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.5) !important;
+  color: var(--appearance-text, #f8fafc) !important;
+}
+
+.breadcrumb-brand {
+  color: var(--appearance-accent, #60a5fa) !important;
+  font-weight: 800 !important;
+}
+
+.breadcrumb-current {
+  color: var(--appearance-text, #f8fafc) !important;
+  font-weight: 700 !important;
+}
+
+.breadcrumb-link {
+  color: var(--appearance-text, #94a3b8) !important;
+}
+
+.breadcrumb-link:hover {
+  color: var(--appearance-text, #cbd5e1) !important;
+}
+
+.head-actions select, .lang-switch, .icon-btn, .header-user-btn {
+  background: rgba(15, 23, 42, 0.8) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  color: #cbd5e1 !important;
+  border-radius: 9999px !important;
+}
+
+.head-actions select:hover, .lang-switch:hover, .icon-btn:hover, .header-user-btn:hover {
+  background: rgba(30, 58, 110, 0.3) !important;
+  border-color: rgba(96, 165, 250, 0.35) !important;
+  color: #f8fafc !important;
+}
+
+.header-user-name {
+  color: var(--appearance-text, #f8fafc) !important;
+}
+
+.header-user-handle {
+  color: var(--appearance-text, #94a3b8) !important;
+}
+
+.avatar {
+  background: linear-gradient(135deg, #1d4ed8, #1e40af) !important;
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   Cards, Panels, Heroes & KPIs (Frosted Navy Glass)
+   ========================================================================== */
+.card, .hero, .kpi, .feature-card, .backend-card, .dashboard-panel,
+.table-card, .stat-card, .operations-form, .sales-portal > .card,
+.product-section, .restaurant-summary-card, .restaurant-order-card,
+.restaurant-cart, .restaurant-kitchen-column, .state-panel {
+  background: var(--appearance-card, rgba(15, 23, 42, 0.78)) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.12) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  color: var(--appearance-text, #cbd5e1) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.card:hover, .kpi:hover, .hero:hover, .feature-card:hover, .dashboard-panel:hover, .backend-card:hover {
+  border-color: rgba(96, 165, 250, 0.35) !important;
+  box-shadow: 0 20px 45px -10px rgba(29, 78, 216, 0.25) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* KPI Cards with Calm Blue Accent */
+.kpi {
+  text-align: right;
+  border-radius: 20px !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; left: 0; height: 3px;
+  background: var(--appearance-card, linear-gradient(90deg, var(--appearance-primary, #1d4ed8), var(--appearance-accent, #60a5fa))) !important;
+  opacity: 1 !important;
+}
+
+.kpi strong {
+  color: var(--appearance-text, #f8fafc) !important;
+  font-size: 28px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+}
+
+.kpi span {
+  color: var(--appearance-text, #94a3b8) !important;
+  font-size: 13px !important;
+}
+
+.kpi svg {
+  color: var(--appearance-accent, #60a5fa) !important;
+}
+
+.kpi-warning::before {
+  background: linear-gradient(90deg, #f59e0b, #ef4444) !important;
+}
+
+/* Shortcuts & Quick Rows */
+.dashboard-shortcut {
+  background: var(--appearance-card, rgba(15, 23, 42, 0.72)) !important;
+  border: 1px solid rgba(148, 163, 184, 0.12) !important;
+  border-radius: 18px !important;
+  color: var(--appearance-text, #cbd5e1) !important;
+}
+
+.dashboard-shortcut:hover {
+  background: var(--appearance-card, rgba(30, 58, 110, 0.25)) !important;
+  border-color: rgba(96, 165, 250, 0.35) !important;
+  transform: translateY(-2px) !important;
+}
+
+.dashboard-shortcut-icon {
+  background: rgba(30, 58, 110, 0.35) !important;
+  color: #60a5fa !important;
+  border-radius: 12px !important;
+}
+
+.dashboard-shortcut b {
+  color: var(--appearance-text, #f8fafc) !important;
+}
+
+.dashboard-shortcut small {
+  color: var(--appearance-text, #94a3b8) !important;
+}
+
+.dashboard-daily-row, .dashboard-branch {
+  color: #cbd5e1 !important;
+}
+
+.dashboard-bar-track {
+  background: rgba(30, 41, 59, 0.5) !important;
+  border-radius: 9999px !important;
+}
+
+.dashboard-bar-track i {
+  background: linear-gradient(90deg, var(--appearance-primary, #1d4ed8), var(--appearance-accent, #60a5fa)) !important;
+  border-radius: 9999px !important;
+}
+
+/* ==========================================================================
+   Form Inputs, Selects & Textareas (100% Crisp White Text)
+   ========================================================================== */
+input, select, textarea {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  color: #f8fafc !important;
+  border-radius: 12px !important;
+  font-size: 14px !important;
+  outline: none !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+input:hover, select:hover, textarea:hover {
+  border-color: rgba(96, 165, 250, 0.45) !important;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25) !important;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #64748b !important;
+}
+
+select option {
+  background-color: #0e1422 !important;
+  color: #f8fafc !important;
+}
+
+/* ==========================================================================
+   Buttons (Refined Executive Sapphire — Not Screaming / Non-Glare)
+   ========================================================================== */
+.primary, button.primary, .backend-primary, .btn-primary {
+  background: linear-gradient(135deg, var(--appearance-primary, #1d4ed8) 0%, var(--appearance-primary, #1e40af) 100%) !important;
+  color: var(--primary-foreground, #ffffff) !important;
+  border: 1px solid rgba(96, 165, 250, 0.3) !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 16px rgba(29, 78, 216, 0.3) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.primary:hover, button.primary:hover, .backend-primary:hover {
+  background: linear-gradient(135deg, var(--appearance-primary, #2563eb) 0%, var(--appearance-primary, #1d4ed8) 100%) !important;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4) !important;
+  transform: translateY(-1.5px) !important;
+  color: var(--primary-foreground, #ffffff) !important;
+}
+
+.hero-actions button, .page-actions button, .toolbar button, .filter-select,
+.operations-tabs button, .sales-portal-summary button, .pos-bottom button:not(.primary) {
+  background: rgba(30, 41, 59, 0.5) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  color: #cbd5e1 !important;
+  border-radius: 9999px !important;
+  transition: all 0.18s ease !important;
+}
+
+.hero-actions button:hover, .page-actions button:hover, .toolbar button:hover,
+.filter-select:hover, .operations-tabs button:hover, .sales-portal-summary button:hover,
+.pos-bottom button:not(.primary):hover {
+  background: rgba(30, 58, 110, 0.35) !important;
+  border-color: rgba(96, 165, 250, 0.35) !important;
+  color: #f8fafc !important;
+  transform: translateY(-1px) !important;
+}
+
+.operations-tabs button.selected, .sales-portal-summary button.selected {
+  background: linear-gradient(135deg, rgba(29, 78, 216, 0.35), rgba(30, 58, 110, 0.3)) !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 14px rgba(29, 78, 216, 0.3) !important;
+}
+
+/* ==========================================================================
+   Glass Tables
+   ========================================================================== */
+.table-wrap, table {
+  background: transparent !important;
+  color: var(--appearance-text, #cbd5e1) !important;
+}
+
+th {
+  background: var(--appearance-card, rgba(15, 23, 42, 0.75)) !important;
+  color: var(--appearance-text, #94a3b8) !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  color: var(--appearance-text, #cbd5e1) !important;
+}
+
+tr:hover td {
+  background: rgba(30, 58, 110, 0.18) !important;
+}
+
+/* ==========================================================================
+   Status Banners & Alerts (Luminous Frosted Glass)
+   ========================================================================== */
+.server-error, .backend-load-warning, .error-state {
+  background: rgba(239, 68, 68, 0.12) !important;
+  border: 1px solid rgba(239, 68, 68, 0.35) !important;
+  color: #fca5a5 !important;
+  border-radius: 14px !important;
+  backdrop-filter: blur(12px) !important;
+  line-height: 1.6;
+}
+
+.server-success, .success-banner {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+  color: #86efac !important;
+  border-radius: 14px !important;
+  backdrop-filter: blur(12px) !important;
+  line-height: 1.6;
+}
+
+.status.ok, .status-ok {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #6ee7b7 !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+  border-radius: 9999px !important;
+}
+
+.status.warn, .status-warn {
+  background: rgba(245, 158, 11, 0.18) !important;
+  color: #fde047 !important;
+  border: 1px solid rgba(245, 158, 11, 0.35) !important;
+  border-radius: 9999px !important;
+}
+
+/* ==========================================================================
+   Modals & Dialogs
+   ========================================================================== */
+.modal, .overlay > div, .dialog {
+  background: var(--appearance-card, rgba(13, 20, 36, 0.95)) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.8) !important;
+  color: var(--appearance-text, #f8fafc) !important;
+}
+
+/* ==========================================================================
+   POS Cashier Workspace Blue Liquid Glass (Dark Mode)
+   ========================================================================== */
+html[data-theme='dark'] .pos-catalog,
+html[data-theme='dark'] .pos-cart {
+  background: var(--appearance-card, rgba(15, 23, 42, 0.78)) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.12) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.5) !important;
+}
+
+html[data-theme='dark'] .catalog-search {
+  background: rgba(15, 23, 42, 0.75) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  border-radius: 9999px !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme='dark'] .catalog-search input {
+  color: #f8fafc !important;
+  background: transparent !important;
+}
+
+html[data-theme='dark'] .category-card {
+  background: var(--appearance-card, rgba(15, 23, 42, 0.72)) !important;
+  border: 1px solid rgba(148, 163, 184, 0.12) !important;
+  color: var(--appearance-text, #cbd5e1) !important;
+  border-radius: 16px !important;
+  transition: all 0.2s ease !important;
+}
+
+html[data-theme='dark'] .category-card:hover {
+  background: var(--appearance-card, rgba(30, 58, 110, 0.25)) !important;
+  border-color: rgba(96, 165, 250, 0.35) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+  transform: translateY(-2px) !important;
+}
+
+html[data-theme='dark'] .category-card.selected {
+  background: var(--appearance-card, linear-gradient(135deg, rgba(30, 64, 175, 0.35), rgba(15, 23, 42, 0.8))) !important;
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 14px rgba(30, 64, 175, 0.3) !important;
+}
+
+html[data-theme='dark'] .category-card b {
+  color: var(--appearance-text, #f8fafc) !important;
+}
+
+html[data-theme='dark'] .category-card small {
+  color: var(--appearance-text, #94a3b8) !important;
+}
+
+html[data-theme='dark'] .category-icon {
+  background: rgba(30, 58, 110, 0.35) !important;
+  color: #60a5fa !important;
+  border-radius: 12px !important;
+}
+
+html[data-theme='dark'] .product-card {
+  background: var(--appearance-card, rgba(15, 23, 42, 0.72)) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(148, 163, 184, 0.12) !important;
+  color: var(--appearance-text, #cbd5e1) !important;
+  border-radius: 18px !important;
+  transition: all 0.2s ease !important;
+}
+
+html[data-theme='dark'] .product-card:hover {
+  background: var(--appearance-card, rgba(20, 31, 54, 0.85)) !important;
+  border-color: rgba(96, 165, 250, 0.35) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35) !important;
+  transform: translateY(-2px) !important;
+}
+
+html[data-theme='dark'] .product-card b {
+  color: var(--appearance-text, #f8fafc) !important;
+}
+
+html[data-theme='dark'] .product-card small {
+  color: var(--appearance-text, #94a3b8) !important;
+}
+
+html[data-theme='dark'] .product-card strong {
+  color: var(--appearance-accent, #60a5fa) !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme='dark'] .product-card .add-hint {
+  color: var(--appearance-accent, #60a5fa) !important;
+}
+
+html[data-theme='dark'] .product-card .prod-icon {
+  background: var(--appearance-card, rgba(30, 58, 110, 0.35)) !important;
+  color: var(--appearance-accent, #60a5fa) !important;
+  border-radius: 12px !important;
+}
+
+html[data-theme='dark'] .cart-item-card {
+  background: rgba(15, 23, 42, 0.7) !important;
+  border: 1px solid rgba(148, 163, 184, 0.12) !important;
+  border-radius: 16px !important;
+}
+
+html[data-theme='dark'] .cart-item-card:hover {
+  border-color: rgba(96, 165, 250, 0.3) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4) !important;
+}
+
+html[data-theme='dark'] .cart-item-name {
+  color: #f8fafc !important;
+}
+
+html[data-theme='dark'] .cart-item-sku {
+  background: rgba(30, 41, 59, 0.5) !important;
+  color: #94a3b8 !important;
+  border: 1px solid rgba(148, 163, 184, 0.15) !important;
+}
+
+html[data-theme='dark'] .cart-item-stepper {
+  background: rgba(30, 41, 59, 0.6) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  border-radius: 9999px !important;
+}
+
+html[data-theme='dark'] .stepper-btn {
+  color: #f8fafc !important;
+}
+
+html[data-theme='dark'] .cart-item-total {
+  color: #60a5fa !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme='dark'] .payment-methods button {
+  background: rgba(15, 23, 42, 0.7) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  color: #cbd5e1 !important;
+  border-radius: 12px !important;
+}
+
+html[data-theme='dark'] .payment-methods button.selected {
+  background: linear-gradient(135deg, rgba(29, 78, 216, 0.35), rgba(30, 58, 110, 0.25)) !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 14px rgba(29, 78, 216, 0.3) !important;
+}
+
+html[data-theme='dark'] .quick-cash button {
+  background: rgba(30, 41, 59, 0.5) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  color: #94a3b8 !important;
+  border-radius: 9999px !important;
+}
+
+html[data-theme='dark'] .quick-cash button:hover {
+  background: rgba(30, 58, 110, 0.35) !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .totals {
+  background: rgba(13, 20, 36, 0.85) !important;
+  border: 1px solid rgba(148, 163, 184, 0.15) !important;
+  border-radius: 16px !important;
+  color: #cbd5e1 !important;
+}
+
+html[data-theme='dark'] .totals b {
+  color: #f8fafc !important;
+}
+
+html[data-theme='dark'] .totals .discount-value {
+  color: #60a5fa !important;
+}
+
+/* ==========================================================================
+   Tavola Restaurant & KDS Specifics
+   ========================================================================== */
+.tavola-workspace {
+  position: relative;
+  min-height: 100vh;
+  background-color: transparent;
+  color: #f8fafc;
+  padding: 0 0 36px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tavola-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  background: rgba(13, 20, 36, 0.88);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.tavola-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 19px;
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.tavola-brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 18px;
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.35);
+}
+
+.tavola-nav-pills {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 9999px;
+  backdrop-filter: blur(12px);
+}
+
+.tavola-nav-pill {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.tavola-nav-pill:hover {
+  color: #f8fafc;
+  background: rgba(30, 58, 110, 0.25);
+}
+
+.tavola-nav-pill.active {
+  color: #ffffff;
+  background: #1d4ed8;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.35);
+}
+
+.tavola-board-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(240px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .tavola-board-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+@media (max-width: 640px) {
+  .tavola-board-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+.tavola-column {
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 22px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 520px;
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.5);
+}
+
+.tavola-ticket-card {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  color: #f8fafc;
+}
+
+.tavola-ticket-card:hover {
+  background: rgba(20, 31, 54, 0.9);
+  border-color: rgba(96, 165, 250, 0.35);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  transform: translateY(-2px);
+}
+
+.tavola-ticket-price {
+  font-size: 16px;
+  font-weight: 800;
+  color: #f8fafc !important;
+}
+
+/* ==========================================================================
+   Full Light Mode Support: Warm Frosted Porcelain & Stone Ivory Glass
+   High-Contrast Deep Warm Charcoal Typography, Warm Amber Accents & Sapphire Blue
+   ========================================================================== */
+html[data-theme='light'] {
+  --nav: rgba(255, 255, 255, 0.96);
+  --nav2: #1e293b;
+  --nav3: #1d4ed8;
+  --primary: #1d4ed8;
+  --accent: #2563eb;
+  --gold: #d97706;
+  --bg: #f8fafc;
+  --card: rgba(255, 255, 255, 0.96);
+  --text: #1e293b;
+  --ink: #1e293b;
+  --muted: #64748b;
+  --line: rgba(226, 232, 240, 0.9);
+  --control-bg: #ffffff;
+  --surface-soft: rgba(241, 245, 249, 0.9);
+  --surface-strong: rgba(226, 232, 240, 0.95);
+  --focus-ring: rgba(37, 99, 235, 0.25);
+}
+
+html[data-theme='light'] body {
+  background-color: var(--bg, #f8fafc) !important; /* Calming soft slate-porcelain canvas */
+  background-image:
+    radial-gradient(ellipse 90% 60% at 15% 10%, rgba(245, 158, 11, 0.04), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 85% 15%, rgba(217, 119, 6, 0.03), transparent 60%),
+    radial-gradient(ellipse 80% 60% at 50% 90%, rgba(37, 99, 235, 0.03), transparent 70%) !important;
+  color: var(--appearance-text, #1e293b) !important;
+}
+
+/* Light Mode Backend Header & Actions */
+html[data-theme='light'] .backend-header h1 {
+  color: #0f172a !important;
+}
+html[data-theme='light'] .backend-header p {
+  color: #64748b !important;
+}
+html[data-theme='light'] .backend-eyebrow {
+  color: #2563eb !important;
+}
+html[data-theme='light'] .backend-user {
+  color: #475569 !important;
+  background: #f1f5f9 !important;
+  padding: 6px 14px !important;
+  border-radius: 20px !important;
+  border: 1px solid #e2e8f0 !important;
+}
+html[data-theme='light'] .backend-actions a,
+html[data-theme='light'] .backend-actions button {
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+  font-weight: 600 !important;
+}
+html[data-theme='light'] .backend-actions a:hover,
+html[data-theme='light'] .backend-actions button:hover {
+  background: #f8fafc !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08) !important;
+  transform: translateY(-1px) !important;
+}
+
+html[data-theme='light'] .app,
+html[data-theme='light'] .content,
+html[data-theme='light'] .workspace {
+  background: transparent !important;
+  color: var(--appearance-text, #1c1917) !important;
+}
+
+/* Light Mode Typography (Zero Washout / Razor Sharp Deep Charcoal) */
+html[data-theme='light'] h1,
+html[data-theme='light'] h2,
+html[data-theme='light'] h3,
+html[data-theme='light'] h4,
+html[data-theme='light'] h5,
+html[data-theme='light'] h6,
+html[data-theme='light'] strong,
+html[data-theme='light'] b,
+html[data-theme='light'] th,
+html[data-theme='light'] .brand b,
+html[data-theme='light'] .kpi strong,
+html[data-theme='light'] .totals b,
+html[data-theme='light'] .cart-item-name,
+html[data-theme='light'] .product-card b,
+html[data-theme='light'] .category-card b,
+html[data-theme='light'] .dashboard-shortcut b {
+  color: var(--appearance-text, #1c1917) !important;
+  font-weight: 700;
+}
+
+html[data-theme='light'] p,
+html[data-theme='light'] li,
+html[data-theme='light'] td,
+html[data-theme='light'] .description,
+html[data-theme='light'] .help,
+html[data-theme='light'] .text-body,
+html[data-theme='light'] .product-help {
+  color: var(--appearance-text, #292524) !important;
+  line-height: 1.6;
+}
+
+html[data-theme='light'] label,
+html[data-theme='light'] .field,
+html[data-theme='light'] label span,
+html[data-theme='light'] .field > span,
+html[data-theme='light'] .eyebrow,
+html[data-theme='light'] .trail,
+html[data-theme='light'] .breadcrumb-link,
+html[data-theme='light'] small,
+html[data-theme='light'] .muted,
+html[data-theme='light'] .kpi span,
+html[data-theme='light'] .category-card small,
+html[data-theme='light'] .product-card small,
+html[data-theme='light'] .cart-item-sku,
+html[data-theme='light'] .checked-at,
+html[data-theme='light'] .dashboard-shortcut small,
+html[data-theme='light'] .dashboard-shortcut-icon {
+  color: var(--appearance-text, #57534e) !important;
+  font-weight: 600;
+}
+
+/* Light Mode Sidebar */
+html[data-theme='light'] .sidebar {
+  background: var(--nav, rgba(255, 255, 255, 0.96)) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  border-left: 1px solid rgba(231, 229, 228, 0.9) !important;
+  border-right: 1px solid rgba(231, 229, 228, 0.9) !important;
+  box-shadow: 10px 0 35px rgba(28, 25, 23, 0.03) !important;
+  color: var(--sidebar-foreground, #1c1917) !important;
+}
+
+html[data-theme='light'] .brand {
+  border-bottom: 1px solid rgba(231, 229, 228, 0.85) !important;
+}
+
+html[data-theme='light'] .brand b {
+  color: var(--sidebar-foreground, #1c1917) !important;
+}
+
+html[data-theme='light'] .brand small {
+  color: var(--sidebar-foreground, #78716c) !important;
+}
+
+html[data-theme='light'] .side-search {
+  background: var(--sidebar-surface, #f5f5f4) !important;
+  border: 1px solid rgba(214, 211, 209, 0.8) !important;
+}
+
+html[data-theme='light'] .side-search input {
+  color: var(--sidebar-foreground, #1c1917) !important;
+}
+
+html[data-theme='light'] .side-search input::placeholder {
+  color: var(--sidebar-foreground, #a8a29e) !important;
+}
+
+html[data-theme='light'] .nav-row {
+  color: var(--sidebar-foreground, #44403c) !important;
+}
+
+html[data-theme='light'] .nav-row:hover {
+  background: var(--sidebar-surface, rgba(29, 78, 216, 0.08)) !important;
+  color: var(--sidebar-foreground, #1d4ed8) !important;
+}
+
+html[data-theme='light'] .nav-row.active {
+  background: var(--sidebar-surface, rgba(29, 78, 216, 0.1)) !important;
+  color: var(--sidebar-foreground, #1d4ed8) !important;
+  border: 1px solid rgba(29, 78, 216, 0.25) !important;
+  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.1) !important;
+}
+
+/* Nav Groups in Light Mode: Warm Stone Soft Pill */
+html[data-theme='light'] .nav-row.nav-group {
+  background: var(--sidebar-surface, rgba(245, 245, 244, 0.95)) !important;
+  color: var(--sidebar-foreground, #292524) !important;
+  border: 1px solid rgba(231, 229, 228, 0.9) !important;
+  font-weight: 700 !important;
+}
+
+/* Logout Button in Light Mode: Soft Rose Tint */
+html[data-theme='light'] .logout {
+  background: var(--sidebar-surface, rgba(239, 68, 68, 0.06)) !important;
+  border: 1px solid rgba(239, 68, 68, 0.22) !important;
+  border-radius: 9999px !important;
+  color: var(--sidebar-foreground, #dc2626) !important;
+}
+
+html[data-theme='light'] .logout:hover {
+  background: var(--sidebar-surface, rgba(239, 68, 68, 0.12)) !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+  color: var(--sidebar-foreground, #b91c1c) !important;
+}
+
+/* Light Mode Header */
+html[data-theme='light'] .header {
+  background: var(--appearance-card, rgba(255, 255, 255, 0.95)) !important;
+  border: 1px solid rgba(231, 229, 228, 0.9) !important;
+  box-shadow: 0 10px 30px rgba(28, 25, 23, 0.04) !important;
+  color: var(--appearance-text, #1c1917) !important;
+}
+
+html[data-theme='light'] .breadcrumb-brand {
+  color: var(--appearance-accent, #1d4ed8) !important;
+}
+
+html[data-theme='light'] .breadcrumb-current {
+  color: var(--appearance-text, #1c1917) !important;
+}
+
+html[data-theme='light'] .head-actions select,
+html[data-theme='light'] .lang-switch,
+html[data-theme='light'] .icon-btn,
+html[data-theme='light'] .header-user-btn {
+  background: #ffffff !important;
+  border: 1px solid rgba(214, 211, 209, 0.85) !important;
+  color: #1c1917 !important;
+}
+
+html[data-theme='light'] .head-actions select:hover,
+html[data-theme='light'] .lang-switch:hover,
+html[data-theme='light'] .icon-btn:hover,
+html[data-theme='light'] .header-user-btn:hover {
+  background: #f5f5f4 !important;
+  border-color: #93c5fa !important;
+  color: #1d4ed8 !important;
+}
+
+html[data-theme='light'] .header-user-name {
+  color: var(--appearance-text, #1c1917) !important;
+}
+
+html[data-theme='light'] .header-user-handle {
+  color: var(--appearance-text, #78716c) !important;
+}
+
+/* Light Mode Cards, Hero & KPIs (Warm Frosted Stone Glass) */
+html[data-theme='light'] .card,
+html[data-theme='light'] .hero,
+html[data-theme='light'] .kpi,
+html[data-theme='light'] .feature-card,
+html[data-theme='light'] .backend-card,
+html[data-theme='light'] .dashboard-panel,
+html[data-theme='light'] .table-card,
+html[data-theme='light'] .pos-catalog,
+html[data-theme='light'] .pos-cart,
+html[data-theme='light'] .modal {
+  background: var(--appearance-card, rgba(255, 255, 255, 0.94)) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border: 1px solid rgba(231, 229, 228, 0.9) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 30px -4px rgba(28, 25, 23, 0.05), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+  color: var(--appearance-text, #1c1917) !important;
+}
+
+html[data-theme='light'] .hero {
+  background: var(--appearance-card, linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 248, 246, 0.92) 100%)) !important;
+  border: 1px solid rgba(231, 229, 228, 0.9) !important;
+}
+
+html[data-theme='light'] .hero h1 {
+  color: var(--appearance-text, #1c1917) !important;
+}
+
+html[data-theme='light'] .hero p {
+  color: var(--appearance-text, #44403c) !important;
+}
+
+/* KPI Cards in Light Mode: Warm Charcoal Figures, Amber Accent */
+html[data-theme='light'] .kpi strong {
+  color: var(--appearance-text, #1c1917) !important;
+  font-size: 28px !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme='light'] .kpi span {
+  color: var(--appearance-text, #57534e) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme='light'] .kpi svg {
+  color: var(--appearance-accent, #1d4ed8) !important;
+}
+
+html[data-theme='light'] .kpi::before {
+  background: var(--appearance-card, linear-gradient(90deg, var(--appearance-primary, #1d4ed8) 0%, var(--appearance-primary, #3b82f6) 65%, #f59e0b 100%)) !important;
+}
+
+/* Light Mode Shortcuts */
+html[data-theme='light'] .dashboard-shortcut {
+  background: var(--appearance-card, rgba(255, 255, 255, 0.92)) !important;
+  border: 1px solid rgba(231, 229, 228, 0.9) !important;
+  border-radius: 18px !important;
+  color: var(--appearance-text, #1c1917) !important;
+}
+
+html[data-theme='light'] .dashboard-shortcut:hover {
+  background: var(--appearance-card, #ffffff) !important;
+  border-color: #f59e0b !important;
+  box-shadow: 0 8px 24px rgba(217, 119, 6, 0.1) !important;
+}
+
+html[data-theme='light'] .dashboard-shortcut-icon {
+  background: rgba(245, 158, 11, 0.1) !important;
+  color: #d97706 !important;
+  border-radius: 12px !important;
+}
+
+/* Light Mode Inputs */
+html[data-theme='light'] input:not([type='checkbox']):not([type='radio']):not([type='color']),
+html[data-theme='light'] select,
+html[data-theme='light'] textarea {
+  background: #ffffff !important;
+  border: 1px solid rgba(214, 211, 209, 0.9) !important;
+  color: #1c1917 !important;
+}
+
+html[data-theme='light'] select option {
+  background-color: #ffffff !important;
+  color: #1c1917 !important;
+}
+
+/* Light Mode Buttons */
+html[data-theme='light'] .primary,
+html[data-theme='light'] button.primary,
+html[data-theme='light'] .backend-primary {
+  background: linear-gradient(135deg, var(--appearance-primary, #1d4ed8) 0%, var(--appearance-primary, #1e40af) 100%) !important;
+  color: var(--primary-foreground, #ffffff) !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.3) !important;
+}
+
+html[data-theme='light'] .hero-actions button:not(.primary),
+html[data-theme='light'] .page-actions button:not(.primary) {
+  background: #f5f5f4 !important;
+  border: 1px solid rgba(214, 211, 209, 0.85) !important;
+  color: #292524 !important;
+}
+
+html[data-theme='light'] .hero-actions button:not(.primary):hover,
+html[data-theme='light'] .page-actions button:not(.primary):hover {
+  background: #e7e5e4 !important;
+  color: #1c1917 !important;
+}
+
+/* Light Mode Tables */
+html[data-theme='light'] th {
+  background: var(--appearance-card, rgba(245, 245, 244, 0.95)) !important;
+  color: var(--appearance-text, #1e3a8a) !important;
+  border-bottom: 1px solid rgba(231, 229, 228, 0.9) !important;
+}
+
+html[data-theme='light'] td {
+  color: var(--appearance-text, #292524) !important;
+  border-bottom: 1px solid rgba(231, 229, 228, 0.8) !important;
+}
+
+/* ==========================================================================
+   POS Cashier Workspace - Warm Light Mode Glass
+   Razor Sharp Legibility, Radiant White Product Cards & Crisp Amber/Sapphire
+   ========================================================================== */
+html[data-theme='light'] .pos-catalog,
+html[data-theme='light'] .pos-cart {
+  background: var(--appearance-card, rgba(255, 255, 255, 0.94)) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border: 1px solid rgba(231, 229, 228, 0.9) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 10px 30px -4px rgba(28, 25, 23, 0.05) !important;
+}
+
+html[data-theme='light'] .catalog-search {
+  background: #ffffff !important;
+  border: 1px solid rgba(214, 211, 209, 0.95) !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04) !important;
+  color: #1c1917 !important;
+}
+
+html[data-theme='light'] .catalog-search input {
+  color: #1c1917 !important;
+  background: transparent !important;
+}
+
+html[data-theme='light'] .catalog-search input::placeholder {
+  color: #a8a29e !important;
+}
+
+html[data-theme='light'] .catalog-search button {
+  background: #f5f5f4 !important;
+  border: 1px solid #e7e5e4 !important;
+  color: #1c1917 !important;
+}
+
+html[data-theme='light'] .catalog-search button:hover {
+  background: #e7e5e4 !important;
+  color: #1d4ed8 !important;
+}
+
+/* Quick Filter Pills in Light Mode */
+html[data-theme='light'] .phone-filter-pill {
+  background: #ffffff !important;
+  border: 1px solid rgba(214, 211, 209, 0.9) !important;
+  color: #292524 !important;
+  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.03) !important;
+}
+
+html[data-theme='light'] .phone-filter-pill:hover {
+  background: #f5f5f4 !important;
+  border-color: #2563eb !important;
+  color: #1d4ed8 !important;
+}
+
+html[data-theme='light'] .phone-filter-pill.active {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+  color: #ffffff !important;
+  border-color: #1d4ed8 !important;
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3) !important;
+}
+
+/* Category Cards in Light Mode: Warm Frosted Porcelain (NOT Dark Slate) */
+html[data-theme='light'] .category-card {
+  background: var(--appearance-card, rgba(255, 255, 255, 0.95)) !important;
+  border: 1px solid rgba(231, 229, 228, 0.95) !important;
+  color: var(--appearance-text, #1c1917) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 12px rgba(28, 25, 23, 0.04) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+html[data-theme='light'] .category-card:hover {
+  background: var(--appearance-card, #ffffff) !important;
+  border-color: #f59e0b !important;
+  box-shadow: 0 8px 24px rgba(217, 119, 6, 0.12) !important;
+  transform: translateY(-2px) !important;
+}
+
+html[data-theme='light'] .category-card.selected {
+  background: var(--appearance-card, linear-gradient(135deg, rgba(29, 78, 216, 0.10) 0%, rgba(37, 99, 235, 0.04) 100%)) !important;
+  border: 2px solid #1d4ed8 !important;
+  box-shadow: 0 4px 16px rgba(29, 78, 216, 0.15) !important;
+}
+
+html[data-theme='light'] .category-card b {
+  color: var(--appearance-text, #1c1917) !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme='light'] .category-card small {
+  color: var(--appearance-text, #78716c) !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme='light'] .category-card > svg {
+  color: var(--appearance-text, #78716c) !important;
+}
+
+html[data-theme='light'] .category-card.selected > svg {
+  color: var(--appearance-accent, #1d4ed8) !important;
+}
+
+html[data-theme='light'] .category-icon {
+  background: rgba(29, 78, 216, 0.08) !important;
+  color: #1d4ed8 !important;
+  border-radius: 12px !important;
+}
+
+html[data-theme='light'] .category-all .category-icon {
+  background: rgba(245, 158, 11, 0.12) !important;
+  color: #d97706 !important;
+}
+
+/* Product Cards in Light Mode: Crisp White Porcelain with Razor Sharp Text (NOT Dark Slate) */
+html[data-theme='light'] .product-card {
+  background: var(--appearance-card, #ffffff) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(231, 229, 228, 0.95) !important;
+  color: var(--appearance-text, #1c1917) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 16px -2px rgba(28, 25, 23, 0.05), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+html[data-theme='light'] .product-card:hover {
+  background: var(--appearance-card, #ffffff) !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 12px 32px -4px rgba(29, 78, 216, 0.16), 0 4px 12px rgba(0, 0, 0, 0.04) !important;
+  transform: translateY(-3px) !important;
+}
+
+html[data-theme='light'] .product-card b {
+  color: var(--appearance-text, #1c1917) !important;
+  font-weight: 800 !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+
+html[data-theme='light'] .product-card small {
+  color: var(--appearance-text, #78716c) !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme='light'] .product-card strong {
+  color: var(--appearance-accent, #1d4ed8) !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme='light'] .product-card .add-hint {
+  color: var(--appearance-accent, #2563eb) !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme='light'] .product-card .prod-icon {
+  background: var(--appearance-card, rgba(29, 78, 216, 0.08)) !important;
+  color: var(--appearance-accent, #1d4ed8) !important;
+  border-radius: 10px !important;
+}
+
+html[data-theme='light'] .device-info-badge {
+  background: rgba(245, 158, 11, 0.12) !important;
+  color: #b45309 !important;
+  border: 1px solid rgba(245, 158, 11, 0.25) !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme='light'] .device-info-badge:hover {
+  background: #f59e0b !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='light'] .dev-chip {
+  background: #f5f5f4 !important;
+  border: 1px solid #e7e5e4 !important;
+  color: #44403c !important;
+}
+
+html[data-theme='light'] .chip-storage {
+  background: rgba(29, 78, 216, 0.08) !important;
+  color: #1e40af !important;
+  border: 1px solid rgba(29, 78, 216, 0.2) !important;
+}
+
+html[data-theme='light'] .chip-ram {
+  background: rgba(147, 51, 234, 0.08) !important;
+  color: #6b21a8 !important;
+  border: 1px solid rgba(147, 51, 234, 0.2) !important;
+}
+
+/* Cart Items & Stepper in Light Mode */
+html[data-theme='light'] .cart-item-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(231, 229, 228, 0.95) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.03) !important;
+}
+
+html[data-theme='light'] .cart-item-card:hover {
+  border-color: #93c5fd !important;
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.08) !important;
+}
+
+html[data-theme='light'] .cart-item-name {
+  color: #1c1917 !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme='light'] .cart-item-sku {
+  background: #f5f5f4 !important;
+  color: #57534e !important;
+  border: 1px solid #e7e5e4 !important;
+}
+
+html[data-theme='light'] .cart-item-unit-tag {
+  background: rgba(29, 78, 216, 0.08) !important;
+  color: #1d4ed8 !important;
+  border: 1px solid rgba(29, 78, 216, 0.15) !important;
+}
+
+html[data-theme='light'] .cart-item-stepper {
+  background: #f5f5f4 !important;
+  border: 1px solid #e7e5e4 !important;
+  border-radius: 9999px !important;
+}
+
+html[data-theme='light'] .stepper-btn {
+  color: #1c1917 !important;
+}
+
+html[data-theme='light'] .stepper-btn:hover {
+  background: #e7e5e4 !important;
+  color: #1d4ed8 !important;
+}
+
+html[data-theme='light'] .stepper-input {
+  color: #1c1917 !important;
+  background: transparent !important;
+}
+
+html[data-theme='light'] .cart-item-total {
+  color: #1d4ed8 !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme='light'] .empty-cart-state {
+  color: #78716c !important;
+}
+
+html[data-theme='light'] .empty-cart-state b {
+  color: #1c1917 !important;
+}
+
+html[data-theme='light'] .empty-cart-icon {
+  background: rgba(29, 78, 216, 0.08) !important;
+  color: #1d4ed8 !important;
+}
+
+/* POS Controls, Payment Methods & Totals in Light Mode */
+html[data-theme='light'] .pos-controls-modern {
+  background: #fbfaf9 !important;
+  border: 1px solid rgba(231, 229, 228, 0.85) !important;
+  border-radius: 14px !important;
+}
+
+html[data-theme='light'] .control-field label {
+  color: #57534e !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme='light'] .control-field select,
+html[data-theme='light'] .control-field input {
+  background: #ffffff !important;
+  border: 1px solid rgba(214, 211, 209, 0.9) !important;
+  color: #1c1917 !important;
+}
+
+html[data-theme='light'] .payment-title {
+  color: #57534e !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme='light'] .payment-methods button {
+  background: #ffffff !important;
+  border: 1px solid rgba(214, 211, 209, 0.9) !important;
+  color: #292524 !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme='light'] .payment-methods button:hover {
+  background: #f5f5f4 !important;
+  border-color: #2563eb !important;
+  color: #1d4ed8 !important;
+}
+
+html[data-theme='light'] .payment-methods button.selected {
+  background: linear-gradient(135deg, rgba(29, 78, 216, 0.12), rgba(37, 99, 235, 0.06)) !important;
+  border: 2px solid #1d4ed8 !important;
+  color: #1d4ed8 !important;
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.15) !important;
+}
+
+html[data-theme='light'] .quick-cash button {
+  background: #f5f5f4 !important;
+  border: 1px solid #e7e5e4 !important;
+  color: #292524 !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme='light'] .quick-cash button:hover {
+  background: #e7e5e4 !important;
+  border-color: #1d4ed8 !important;
+  color: #1d4ed8 !important;
+}
+
+/* Totals Box in Light Mode: Warm Frosted Porcelain (NOT Dark Slate) */
+html[data-theme='light'] .totals {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(250, 248, 246, 0.95)) !important;
+  border: 1px solid rgba(231, 229, 228, 0.95) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 16px rgba(28, 25, 23, 0.04) !important;
+  color: #292524 !important;
+}
+
+html[data-theme='light'] .totals > div {
+  color: #57534e !important;
+  border-bottom: 1px solid rgba(231, 229, 228, 0.8) !important;
+}
+
+html[data-theme='light'] .totals b {
+  color: #1c1917 !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme='light'] .totals b small {
+  color: #78716c !important;
+}
+
+html[data-theme='light'] .totals .discount-value {
+  color: #dc2626 !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme='light'] .totals .grand {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+  border-radius: 12px !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='light'] .totals .grand span,
+html[data-theme='light'] .totals .grand b,
+html[data-theme='light'] .totals .grand b small {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme='light'] .totals .change-row {
+  color: #15803d !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme='light'] .totals .change-row b {
+  color: #15803d !important;
+}
+
+html[data-theme='light'] .pos-bottom button:not(.primary) {
+  background: #f5f5f4 !important;
+  border: 1px solid rgba(214, 211, 209, 0.85) !important;
+  color: #292524 !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme='light'] .pos-bottom button:not(.primary):hover {
+  background: #e7e5e4 !important;
+  color: #1c1917 !important;
+  border-color: #a8a29e !important;
+}
+
+/* Operations, Inventory, Transfers & All Other Pages in Light Mode */
+html[data-theme='light'] .operations-tabs {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(231, 229, 228, 0.9) !important;
+  border-radius: 14px !important;
+}
+
+html[data-theme='light'] .operations-tabs button {
+  background: #f5f5f4 !important;
+  border: 1px solid #e7e5e4 !important;
+  color: #292524 !important;
+  border-radius: 9px !important;
+  font-weight: 600 !important;
+}
+
+html[data-theme='light'] .operations-tabs button:hover {
+  background: #e7e5e4 !important;
+  color: #1d4ed8 !important;
+}
+
+html[data-theme='light'] .operations-tabs button.selected {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+  color: #ffffff !important;
+  border-color: #1d4ed8 !important;
+  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25) !important;
+}
+
+html[data-theme='light'] .inventory-preview {
+  background: #f5f5f4 !important;
+  border: 1px solid #e7e5e4 !important;
+  border-radius: 12px !important;
+}
+
+html[data-theme='light'] .inventory-preview span {
+  color: #57534e !important;
+}
+
+html[data-theme='light'] .inventory-preview b {
+  color: #1c1917 !important;
+}
+
+html[data-theme='light'] .online-row-actions button {
+  background: #f5f5f4 !important;
+  border: 1px solid #e7e5e4 !important;
+  color: #292524 !important;
+}
+
+html[data-theme='light'] .online-row-actions button:hover {
+  background: #e7e5e4 !important;
+  color: #1d4ed8 !important;
+}
+
+html[data-theme='light'] .operations-pagination {
+  color: #57534e !important;
+}
+
+html[data-theme='light'] .operations-pagination button {
+  background: #ffffff !important;
+  border: 1px solid #e7e5e4 !important;
+  color: #1c1917 !important;
+}
+
+html[data-theme='light'] .toolbar button,
+html[data-theme='light'] .filter-select {
+  background: #ffffff !important;
+  border: 1px solid rgba(214, 211, 209, 0.85) !important;
+  color: #1c1917 !important;
+}
+
+html[data-theme='light'] .status.ok {
+  background: rgba(16, 185, 129, 0.12) !important;
+  color: #15803d !important;
+  border: 1px solid rgba(16, 185, 129, 0.25) !important;
+}
+
+html[data-theme='light'] .status.warn {
+  background: rgba(245, 158, 11, 0.12) !important;
+  color: #b45309 !important;
+  border: 1px solid rgba(245, 158, 11, 0.25) !important;
+}
+
+html[data-theme='light'] .status.off,
+html[data-theme='light'] .status.error {
+  background: rgba(239, 68, 68, 0.1) !important;
+  color: #b91c1c !important;
+  border: 1px solid rgba(239, 68, 68, 0.22) !important;
+}
+
+/* Restaurant KDS & Columns in Light Mode */
+html[data-theme='light'] .tavola-column,
+html[data-theme='light'] .tavola-ticket-card {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(231, 229, 228, 0.9) !important;
+  color: #1c1917 !important;
+  box-shadow: 0 4px 16px rgba(28, 25, 23, 0.04) !important;
+}
+
+html[data-theme='light'] .tavola-ticket-header h4,
+html[data-theme='light'] .tavola-ticket-price {
+  color: #1c1917 !important;
+}
+
+html[data-theme='light'] .tavola-ticket-time {
+  color: #78716c !important;
+}
+
+/* ==========================================================================
+   Active Shifts Banner & Management (Clean Warm Ivory Glass - Zero Muddy Brown)
+   ========================================================================== */
+html[data-theme='light'] .active-shifts-banner {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(254, 250, 246, 0.93) 100%) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border: 1px solid rgba(231, 229, 228, 0.9) !important;
+  border-inline-start: 4px solid #f59e0b !important; /* Warm vibrant amber indicator */
+  border-radius: 18px !important;
+  box-shadow: 0 10px 30px -4px rgba(217, 119, 6, 0.08), 0 2px 8px rgba(28, 25, 23, 0.04) !important;
+  color: #1c1917 !important;
+  margin-bottom: 24px !important;
+  padding: 16px 22px !important;
+}
+
+html[data-theme='light'] .active-shifts-heading {
+  color: #1c1917 !important;
+}
+
+html[data-theme='light'] .active-shifts-heading svg {
+  color: #d97706 !important;
+  filter: drop-shadow(0 1px 2px rgba(217, 119, 6, 0.25));
+}
+
+html[data-theme='light'] .active-shifts-heading strong {
+  color: #1c1917 !important;
+  font-weight: 800 !important;
+  font-size: 15px !important;
+}
+
+html[data-theme='light'] .active-shifts-heading button {
+  background: #ffffff !important;
+  color: #1c1917 !important;
+  border: 1px solid rgba(214, 211, 209, 0.9) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.05) !important;
+  font-weight: 700 !important;
+  padding: 8px 16px !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+html[data-theme='light'] .active-shifts-heading button:hover {
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #b45309 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.16) !important;
+}
+
+html[data-theme='light'] .active-shifts-list {
+  color: #1c1917 !important;
+}
+
+html[data-theme='light'] .active-shift-person {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border: 1px solid rgba(231, 229, 228, 0.9) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.03) !important;
+  color: #1c1917 !important;
+  padding: 8px 14px !important;
+}
+
+html[data-theme='light'] .active-shift-person b {
+  color: #1c1917 !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme='light'] .active-shift-person small {
+  color: #78716c !important;
+}
+
+html[data-theme='light'] .shift-live-dot {
+  background: #10b981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), 0 0 8px #10b981 !important;
+}
+
+/* Shifts Workspace & Closure Cards in Light Mode */
+html[data-theme='light'] .shift-open-list,
+html[data-theme='light'] .shift-close-card,
+html[data-theme='light'] .shift-history {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(231, 229, 228, 0.9) !important;
+  box-shadow: 0 10px 30px -4px rgba(28, 25, 23, 0.05) !important;
+}
+
+html[data-theme='light'] .shift-open-row {
+  border-bottom: 1px solid rgba(231, 229, 228, 0.8) !important;
+}
+
+html[data-theme='light'] .shift-open-row b {
+  color: #1c1917 !important;
+}
+
+html[data-theme='light'] .shift-open-row small {
+  color: #78716c !important;
+}
+
+/* Dark Mode Active Shifts Banner (Midnight Slate Glass with Amber Indicator) */
+html[data-theme='dark'] .active-shifts-banner {
+  background: rgba(18, 25, 42, 0.82) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  border-inline-start: 4px solid #f59e0b !important;
+  border-radius: 18px !important;
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.5) !important;
+  color: #f8fafc !important;
+  margin-bottom: 24px !important;
+  padding: 16px 22px !important;
+}
+
+html[data-theme='dark'] .active-shifts-heading {
+  color: #f8fafc !important;
+}
+
+html[data-theme='dark'] .active-shifts-heading svg {
+  color: #fbbf24 !important;
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.4));
+}
+
+html[data-theme='dark'] .active-shifts-heading strong {
+  color: #f8fafc !important;
+  font-weight: 800 !important;
+  font-size: 15px !important;
+}
+
+html[data-theme='dark'] .active-shifts-heading button {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(147, 197, 253, 0.3) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.35) !important;
+  font-weight: 700 !important;
+  padding: 8px 16px !important;
+}
+
+html[data-theme='dark'] .active-shifts-heading button:hover {
+  background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 18px rgba(29, 78, 216, 0.45) !important;
+}
+
+html[data-theme='dark'] .active-shift-person {
+  background: rgba(30, 41, 59, 0.65) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  border-radius: 12px !important;
+  color: #f8fafc !important;
+  padding: 8px 14px !important;
+}
+
+html[data-theme='dark'] .active-shift-person b {
+  color: #f8fafc !important;
+}
+
+html[data-theme='dark'] .active-shift-person small {
+  color: #94a3b8 !important;
+}
+
+html[data-theme='dark'] .shift-live-dot {
+  background: #10b981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25), 0 0 8px #10b981 !important;
+}
+
+/* Account colors also govern inherited sidebar labels; transparent search input
+   must outrank the generic light-mode input surface rule. */
+
+.sidebar { --appearance-text: var(--sidebar-foreground); }
+
+html[data-theme] .sidebar .side-search input:not([type='checkbox']):not([type='radio']):not([type='color']) {
+  background: transparent !important;
+  color: var(--sidebar-foreground, #f8fafc) !important;
+}
+html[data-theme='light'] .sidebar .side-search input:not([type='checkbox']):not([type='radio']):not([type='color']) {
+  color: var(--sidebar-foreground, #1c1917) !important;
+}
+

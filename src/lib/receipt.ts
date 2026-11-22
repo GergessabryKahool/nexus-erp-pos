@@ -1,0 +1,33 @@
+export type InvoiceReceiptData = {
+  id: string;
+  serverId: string;
+  date: string;
+  company: string;
+  customer: string;
+  payment: string;
+  paymentRef: string;
+  total: number;
+  subtotal: number;
+  discount: number;
+  vat: number;
+  tip: number;
+  shipping?: number;
+  note: string;
+  footer: string;
+  items: Array<{
+    name: string;
+    sku: string;
+    quantity: number;
+    unit: string;
+    unitPrice: number;
+    discount: number;
+    taxRate: number;
+    total: number;
+    bundleComponents?: Array<{ name: string; quantity: string | number }>;
+    deviceDetails?: Record<string, any> | null;
+    deviceScan?: string | null;
+  }>;
+  branch: string;
+  channel: 'POS' | 'ONLINE';
+  status: string;
+};

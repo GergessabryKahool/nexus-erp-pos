@@ -1,0 +1,235 @@
+/* Shared liquid glass finish. Screen-only: receipt, invoice and label paper
+   retain their own palette. Account colors remain the source of every role. */
+@media screen {
+  html[data-theme] body.liquid-ui {
+    --liquid-ink: var(--text, #f3f4f6);
+    --liquid-muted: color-mix(in srgb, var(--liquid-ink) 80%, var(--bg));
+    --liquid-body: color-mix(in srgb, var(--liquid-ink) 90%, var(--bg));
+    --liquid-panel: color-mix(in srgb, var(--card) 50%, var(--bg));
+    --liquid-overlay: color-mix(in srgb, var(--card) 18%, var(--bg));
+    --liquid-inset: color-mix(in srgb, var(--bg) 65%, var(--card));
+    --liquid-field: color-mix(in srgb, var(--bg) 78%, var(--card));
+    --liquid-line: color-mix(in srgb, var(--liquid-ink) 16%, transparent);
+    --liquid-rim: rgba(255, 255, 255, .16);
+    --liquid-sheen: linear-gradient(135deg, rgba(255, 255, 255, .065), rgba(255, 255, 255, .012) 42%, transparent 70%);
+    --liquid-shadow: 0 10px 28px -16px rgba(0, 0, 0, .6), inset 0 1px 0 var(--liquid-rim), inset 0 -1px 0 rgba(0, 0, 0, .08);
+    --liquid-focus: color-mix(in srgb, var(--primary) 65%, var(--liquid-ink));
+    --liquid-ease: cubic-bezier(.22, 1, .36, 1);
+    --liquid-fast: 180ms;
+    --liquid-duration: 320ms;
+    background-color: var(--bg) !important;
+    background-image:
+      radial-gradient(ellipse at 10% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 52%),
+      radial-gradient(ellipse at 95% 35%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 55%),
+      radial-gradient(ellipse at 25% 100%, rgba(100, 128, 190, .08), transparent 55%) !important;
+    color: var(--liquid-body) !important;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html[data-theme='light'] body.liquid-ui {
+    --liquid-panel: color-mix(in srgb, var(--card) 86%, var(--bg));
+    --liquid-overlay: color-mix(in srgb, var(--card) 94%, var(--bg));
+    --liquid-inset: color-mix(in srgb, var(--bg) 72%, var(--card));
+    --liquid-field: color-mix(in srgb, var(--card) 94%, var(--bg));
+    --liquid-line: color-mix(in srgb, var(--liquid-ink) 17%, transparent);
+    --liquid-rim: rgba(255, 255, 255, .9);
+    --liquid-sheen: linear-gradient(135deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .12) 48%, transparent 75%);
+    --liquid-shadow: 0 12px 32px -22px rgba(35, 48, 72, .3), inset 0 1px 0 var(--liquid-rim), inset 0 -1px 0 rgba(35, 48, 72, .035);
+    --liquid-primary-sheen: rgba(255, 255, 255, .06);
+  }
+
+  html[data-theme] body.liquid-ui :is(.desco-shell, .backend-page, .sales-portal, .server-shell, .customer-portal, .glassy-auth-container, .glassy-loading-backdrop, .maintenance-screen) {
+    --muted: var(--liquid-muted);
+    --text-soft: var(--liquid-body);
+    --desco-muted: var(--liquid-muted);
+    --desco-line: var(--liquid-line);
+    --line: var(--liquid-line);
+    --control-bg: var(--liquid-field);
+    --surface-soft: var(--liquid-inset);
+    --surface-strong: color-mix(in srgb, var(--liquid-ink) 7%, var(--liquid-inset));
+    --public-card: var(--liquid-panel);
+    --public-input: var(--liquid-field);
+    --public-raised: var(--liquid-inset);
+    --public-line: var(--liquid-line);
+    --public-text: var(--liquid-ink);
+    --public-muted: var(--liquid-muted);
+    background: transparent !important;
+    color: var(--liquid-body) !important;
+  }
+
+  /* A defined tint and a narrow specular edge give the glass its depth. */
+  html[data-theme] body.liquid-ui :is(.card, .hero, .kpi, .feature-card, .stat-card, .summary-card, .dashboard-panel, .dashboard-shortcut, .table-card, .state-panel, .product-section, .product-editor-summary, .product-catalog-toolbar, .account-section, .operations-form, .backend-card, .backend-stat, .server-card, .server-header, .sales-portal-summary > button, .pos-catalog, .pos-cart, .restaurant-summary-card, .restaurant-order-card, .restaurant-cart, .restaurant-kitchen-column, .glass-card, .glassy-activation-card, .glassy-loading-card, .modern-loading-card, .glass-recovery-panel, .cyber-terminal-card):where(:not(.digital-receipt, .digital-receipt *, .invoice-document, .invoice-document *, .a4-document, .a4-document *, .thermal-document, .thermal-document *, .invoice-sheet-wrapper, .invoice-sheet-wrapper *, .invoice-print, .invoice-print *, .label-print, .label-print *)) {
+    background: var(--liquid-sheen), var(--liquid-panel) !important;
+    border: 1px solid var(--liquid-line) !important;
+    border-radius: var(--radius, 22px) !important;
+    box-shadow: var(--liquid-shadow) !important;
+    color: var(--liquid-body) !important;
+    backdrop-filter: blur(18px) saturate(125%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(125%) !important;
+  }
+
+  /* Static cards keep their footing; only actionable items lift on hover. */
+  html[data-theme] body.liquid-ui :is(.card, .hero, .feature-card, .stat-card, .summary-card, .dashboard-panel):where(:not(button, a, [role='button'], .interactive-tilt-card, .card-3d-interactive, .digital-receipt, .invoice-document, .a4-document, .thermal-document)):hover {
+    background: var(--liquid-sheen), var(--liquid-panel) !important;
+    border-color: var(--liquid-line) !important;
+    box-shadow: var(--liquid-shadow) !important;
+    transform: none !important;
+  }
+
+  html[data-theme] body.liquid-ui .desco-shell .header.desco-header,
+  html[data-theme] body.liquid-ui .desco-shell .sidebar.desco-sidebar,
+  html[data-theme] body.liquid-ui .desco-shell .desco-nav-drawer,
+  html[data-theme] body.liquid-ui :is(.notification-panel, .modal, .server-modal, .server-record-form, .invoice-modal-container, .ai-chatbot-window) {
+    background: var(--liquid-sheen), var(--liquid-overlay) !important;
+    border: 1px solid var(--liquid-line) !important;
+    color: var(--liquid-ink) !important;
+    box-shadow: var(--liquid-shadow), 0 24px 64px -28px rgba(0, 0, 0, .5) !important;
+    backdrop-filter: blur(24px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(135%) !important;
+  }
+
+  /* Navigation can have a custom color independently of the page palette. */
+  html[data-theme] body.liquid-ui .desco-shell :is(.header.desco-header, .sidebar.desco-sidebar, .desco-nav-drawer) {
+    --liquid-nav-ink: var(--sidebar-foreground, var(--liquid-ink));
+    --liquid-control-ink: var(--liquid-nav-ink);
+    --liquid-control-surface: color-mix(in srgb, var(--liquid-nav-ink) 6%, transparent);
+    background: var(--liquid-sheen), color-mix(in srgb, var(--nav) 88%, var(--bg)) !important;
+    color: var(--liquid-nav-ink) !important;
+  }
+  html[data-theme] body.liquid-ui .desco-shell :is(.desco-brand-button, .desco-topnav-link, .desco-rail-button, .desco-nav-drawer .nav-row) { color: var(--liquid-nav-ink) !important; }
+  html[data-theme] body.liquid-ui .desco-shell .desco-nav-drawer :is(.desco-drawer-heading small, .nav-empty-state) { color: inherit !important; opacity: .8; font-size: 12px; line-height: 1.7; }
+  html[data-theme] body.liquid-ui .desco-shell .desco-current-location { opacity: .8; line-height: 1.6; }
+  html[data-theme] body.liquid-ui .desco-shell .notification-panel {
+    background: var(--liquid-sheen), color-mix(in srgb, var(--liquid-overlay) 20%, var(--bg)) !important;
+  }
+  html[data-theme] body.liquid-ui .desco-shell .notification-panel .notification-refresh {
+    color: var(--liquid-ink) !important;
+    background: var(--liquid-inset) !important;
+    border-color: var(--liquid-line) !important;
+  }
+  html[data-theme] body.liquid-ui .desco-shell .notification-panel .notification-view-all {
+    color: var(--liquid-ink) !important;
+    background: var(--liquid-inset) !important;
+    border-top: 1px solid var(--liquid-line) !important;
+  }
+  html[data-theme] body.liquid-ui .desco-shell .desco-header-tabs { background: color-mix(in srgb, var(--liquid-nav-ink) 5%, transparent) !important; border-color: var(--liquid-line) !important; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .06) !important; }
+  html[data-theme] body.liquid-ui .desco-shell .desco-nav-drawer .nav-row.active,
+  html[data-theme] body.liquid-ui .desco-shell :is(.desco-topnav-link.active, .desco-rail-button.active) {
+    background: linear-gradient(135deg, rgba(255, 255, 255, .18), transparent), var(--primary) !important;
+    color: var(--primary-foreground, #101b33) !important;
+    border-color: color-mix(in srgb, var(--primary) 70%, transparent) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 4px 12px color-mix(in srgb, var(--primary) 12%, transparent) !important;
+  }
+  html[data-theme] body.liquid-ui .desco-shell .header.desco-header .desco-header-actions :is(select, .icon-btn, .lang-switch, .header-user-btn),
+  html[data-theme] body.liquid-ui .desco-shell .desco-brand .mobile-menu {
+    background: color-mix(in srgb, var(--liquid-nav-ink) 6%, transparent) !important;
+    color: var(--liquid-nav-ink) !important;
+    border-color: color-mix(in srgb, var(--liquid-nav-ink) 16%, transparent) !important;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--liquid-nav-ink) 8%, transparent) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Inset surfaces avoid a stack of blurs inside the parent glass. */
+  html[data-theme] body.liquid-ui :is(.permission-domain, .permission-choice, .site-setting-toggle, .site-setting-restricted, .product-card, .category-card, .product-empty, .restaurant-table-card, .active-shifts-banner, .account-avatar-editor, .design-preview, .site-settings-savebar, .operations-tabs, .restaurant-order-filters, .invoice-modal-toolbar, .ai-chatbot-body, .ai-chatbot-input-area):where(:not(.digital-receipt *, .invoice-document *, .a4-document *, .thermal-document *, .invoice-sheet-wrapper *, .invoice-print *, .label-print *)) {
+    background: var(--liquid-inset) !important;
+    color: var(--liquid-body) !important;
+    border-color: var(--liquid-line) !important;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--liquid-ink) 4%, transparent) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html[data-theme] body.liquid-ui :is(.operations-tabs, .restaurant-order-filters) { border-radius: 18px !important; }
+  html[data-theme] body.liquid-ui :is(.operations-tabs button.selected, .restaurant-order-filters button.selected, .category-card.selected, .sales-portal-summary button.selected) {
+    background: color-mix(in srgb, var(--primary) 15%, var(--liquid-inset)) !important;
+    color: var(--liquid-ink) !important;
+    border-color: color-mix(in srgb, var(--primary) 55%, var(--liquid-line)) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 24%, transparent) !important;
+  }
+  html[data-theme] body.liquid-ui :is(.table-wrap, .backend-table-wrap):where(:not(.digital-receipt *, .invoice-document *, .a4-document *, .thermal-document *, .invoice-sheet-wrapper *, .invoice-print *, .label-print *)) { background: transparent !important; border-color: var(--liquid-line) !important; border-radius: 14px; }
+  html[data-theme] body.liquid-ui :is(th, td):where(:not(.digital-receipt *, .invoice-document *, .a4-document *, .thermal-document *, .invoice-sheet-wrapper *, .invoice-print *, .label-print *)) { border-color: var(--liquid-line) !important; color: var(--liquid-body) !important; font-size: calc(13px * var(--font-scale, 1)); line-height: 1.75; }
+  html[data-theme] body.liquid-ui th:where(:not(.digital-receipt *, .invoice-document *, .a4-document *, .thermal-document *, .invoice-sheet-wrapper *, .invoice-print *, .label-print *)) { background: var(--liquid-inset) !important; color: var(--liquid-ink) !important; font-weight: 650; }
+  html[data-theme] body.liquid-ui tbody tr:where(:not(.digital-receipt *, .invoice-document *, .a4-document *, .thermal-document *, .invoice-sheet-wrapper *, .invoice-print *, .label-print *)):hover { background: color-mix(in srgb, var(--accent) 5%, transparent) !important; }
+
+  /* Three opaque text roles, rather than fading the text with opacity. */
+  html[data-theme] body.liquid-ui :is(h1, h2, h3, h4, h5, h6, strong, b, label, legend, .field > span, .card-title, .modal-title):where(:not(.digital-receipt, .digital-receipt *, .invoice-document *, .a4-document *, .thermal-document *, .invoice-sheet-wrapper *, .invoice-print *, .label-print *)) { color: var(--liquid-ink) !important; text-shadow: none !important; }
+  html[data-theme] body.liquid-ui :is(p, li, dd, .description, .text-body):where(:not(.digital-receipt *, .invoice-document *, .a4-document *, .thermal-document *, .invoice-sheet-wrapper *, .invoice-print *, .label-print *)) { color: var(--liquid-body) !important; line-height: 1.8; }
+  html[data-theme] body.liquid-ui :is(small, .muted, .help, .eyebrow, .checked-at, .product-help, .page-title p, .hero p, .dashboard-section-heading p, .dashboard-hero p, .glass-subtitle, .glass-hint, .recovery-subtitle, .glass-footer-note):where(:not(.digital-receipt *, .invoice-document *, .a4-document *, .thermal-document *, .invoice-sheet-wrapper *, .invoice-print *, .label-print *)) { color: var(--liquid-muted) !important; line-height: 1.75; font-weight: 450; }
+  html[data-theme] body.liquid-ui .desco-shell :is(.dashboard-kpis .kpi-top > span, .dashboard-kpis .kpi small, .dashboard-shortcut small, .dashboard-daily-row > span) { color: var(--liquid-muted) !important; }
+  html[data-theme] body.liquid-ui .desco-shell :is(.dashboard-kpis .kpi strong, .dashboard-shortcut b, .dashboard-daily-row > b) { color: var(--liquid-ink) !important; }
+  html[data-theme] body.liquid-ui :is(.page-title h1, .hero h1, .glass-title) { font-weight: 700; line-height: 1.5; letter-spacing: 0; }
+  html[data-theme] body.liquid-ui :is(.page-title p, .card-head p, .dashboard-section-heading p, .dashboard-shortcut small) { font-size: calc(13px * var(--font-scale, 1)) !important; }
+  html[data-theme] body.liquid-ui .desco-shell :is(h1, h2, h3, h4) { letter-spacing: 0; }
+  html[data-theme] body.liquid-ui .desco-shell .desco-nav-drawer .nav-label { font-size: calc(13px * var(--font-scale, 1)); font-weight: 550; line-height: 1.65; }
+  html[data-theme] body.liquid-ui .glassy-auth-container .cyan-gradient-text { background: none; -webkit-text-fill-color: currentColor; color: var(--accent) !important; }
+
+  html[data-theme] body.liquid-ui :is(.glassy-auth-container, .glassy-loading-backdrop) .wave-1 {
+    background: radial-gradient(ellipse at 85% 15%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 60%), radial-gradient(ellipse at 15% 85%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 60%), var(--bg) !important;
+  }
+  html[data-theme] body.liquid-ui :is(.glassy-auth-container, .glassy-loading-backdrop) .wave-2 { background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%) !important; }
+  html[data-theme] body.liquid-ui :is(.glassy-auth-container, .glassy-loading-backdrop) :is(.glow-cyan, .glow-blue) { opacity: .2; filter: none; }
+  html[data-theme] body.liquid-ui :is(.glassy-auth-container, .glassy-loading-backdrop) :is(.corner-bracket-top-left, .corner-bracket-bottom-right) { border-color: color-mix(in srgb, var(--accent) 50%, transparent) !important; filter: none !important; }
+  html[data-theme] body.liquid-ui .glassy-auth-container :is(.glass-lang-btn, .recovery-tab, .glass-social-btn, .glass-btn-secondary) { background: var(--liquid-inset) !important; color: var(--liquid-ink) !important; border-color: var(--liquid-line) !important; }
+  html[data-theme] body.liquid-ui .glassy-auth-container :is(.cyan-link, .glass-link-btn, .link-button, .input-icon, .input-eye-btn, .recovery-close-btn) { color: var(--accent) !important; }
+  html[data-theme] body.liquid-ui .glassy-auth-container :is(.glass-badge, .recovery-tab.active) { background: color-mix(in srgb, var(--accent) 10%, transparent) !important; color: var(--accent) !important; border-color: color-mix(in srgb, var(--accent) 30%, transparent) !important; }
+  html[data-theme] body.liquid-ui .glassy-auth-container .glass-checkbox:checked + .checkbox-custom { background: var(--accent) !important; border-color: var(--accent) !important; box-shadow: none; }
+
+  html[data-theme] body.liquid-ui :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']):not([type='hidden']), select, textarea):where(:not(.digital-receipt *, .invoice-document *, .a4-document *, .thermal-document *, .invoice-sheet-wrapper *, .invoice-print *, .label-print *)) {
+    background: var(--liquid-control-surface, var(--liquid-field)) !important;
+    color: var(--liquid-control-ink, var(--liquid-ink)) !important;
+    -webkit-text-fill-color: var(--liquid-control-ink, var(--liquid-ink));
+    border-color: var(--liquid-control-border, var(--liquid-line)) !important;
+    box-shadow: var(--liquid-control-shadow, inset 0 1px 2px rgba(0, 0, 0, .035)) !important;
+    border-radius: var(--control-radius, 12px) !important;
+    font-size: calc(14px * var(--font-scale, 1)) !important;
+    line-height: 1.6;
+    caret-color: var(--liquid-ink);
+  }
+  html[data-theme] body.liquid-ui :is(input, textarea)::placeholder { color: var(--liquid-muted) !important; -webkit-text-fill-color: var(--liquid-muted); opacity: 1; }
+  html[data-theme] body.liquid-ui :is(select option, select optgroup) { background: var(--bg) !important; color: var(--liquid-ink) !important; }
+  html[data-theme] body.liquid-ui :is(.side-search, .catalog-search, .search-box) { --liquid-control-surface: transparent; --liquid-control-shadow: none; }
+  html[data-theme] body.liquid-ui .desco-shell .desco-nav-drawer .side-search { background: color-mix(in srgb, var(--liquid-nav-ink) 6%, transparent) !important; border-color: color-mix(in srgb, var(--liquid-nav-ink) 18%, transparent) !important; }
+  html[data-theme] body.liquid-ui .desco-shell .desco-nav-drawer .side-search input { background: transparent !important; color: var(--liquid-nav-ink) !important; -webkit-text-fill-color: currentColor; border: 0 !important; box-shadow: none !important; }
+  html[data-theme] body.liquid-ui .desco-shell .desco-nav-drawer .side-search input::placeholder { color: inherit !important; -webkit-text-fill-color: currentColor; opacity: .75; }
+  html[data-theme] body.liquid-ui :is(.catalog-search, .search-box) input { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+
+  html[data-theme] body.liquid-ui :is(.primary, .backend-primary, .btn-primary, .page-action-link-primary, .glass-primary-btn, .glass-btn-primary, .ai-chatbot-fab),
+  html[data-theme] body.liquid-ui :is(.primary, .backend-primary, .btn-primary, .page-action-link-primary, .glass-primary-btn, .glass-btn-primary, .ai-chatbot-fab):hover {
+    background: linear-gradient(145deg, var(--liquid-primary-sheen, rgba(255, 255, 255, .18)), transparent 70%), var(--primary) !important;
+    color: var(--primary-foreground, #101b33) !important;
+    -webkit-text-fill-color: currentColor;
+    border: 1px solid color-mix(in srgb, var(--primary) 70%, transparent) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 4px 12px color-mix(in srgb, var(--primary) 12%, transparent) !important;
+    font-weight: 650;
+  }
+  html[data-theme] body.liquid-ui :is(.desco-shell, .backend-page, .sales-portal, .server-shell, .customer-portal) :is(.hero-actions button, .page-actions button, .toolbar button, .filter-select, .operations-tabs button, .dashboard-section-heading > button, .pos-bottom button, .icon-btn, .restaurant-heading-actions button, .restaurant-order-actions button, .product-catalog-toolbar > button, .table-wrap button, .online-row-actions button, .operations-pagination button, .backend-actions button, .backend-actions a):where(:not(.primary, .btn-primary, .page-action-link-primary, .selected, .active, .danger)) {
+    background: var(--liquid-sheen), var(--liquid-inset) !important;
+    color: var(--liquid-ink) !important;
+    border-color: var(--liquid-line) !important;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--liquid-ink) 6%, transparent) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    font-size: calc(13px * var(--font-scale, 1));
+  }
+  html[data-theme] body.liquid-ui :is(input, select, textarea):focus-visible {
+    --liquid-control-border: var(--liquid-focus);
+    --liquid-control-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent);
+  }
+  html[data-theme] body.liquid-ui :is(input, select, textarea)[aria-invalid='true']:focus-visible {
+    --liquid-control-border: var(--state-error-text, #e16a7e);
+    --liquid-control-shadow: 0 0 0 4px color-mix(in srgb, var(--state-error-text, #e16a7e) 14%, transparent);
+  }
+  html[data-theme] body.liquid-ui :is(.primary, .backend-primary, .btn-primary, .page-action-link-primary, .glass-primary-btn, .glass-btn-primary, .ai-chatbot-fab, .desco-topnav-link.active, .desco-rail-button.active, .nav-row.active) :is(span, small, b, strong, svg) { color: inherit !important; -webkit-text-fill-color: currentColor; }
+  html[data-theme] body.liquid-ui :is(.status, .state-ok, .state-warn, .state-error, .form-error, .server-error, .server-success, .backend-inline-error, .backend-inline-success, .server-warning, [role='alert']) :is(p, span, small, b, strong) { color: inherit !important; }
+
+  @media (max-width: 760px), (pointer: coarse) {
+    html[data-theme] body.liquid-ui { background-attachment: scroll !important; }
+    html[data-theme] body.liquid-ui :is(.card, .hero, .kpi, .feature-card, .stat-card, .dashboard-panel, .dashboard-shortcut, .table-card, .state-panel, .product-section, .account-section, .operations-form, .backend-card, .backend-stat, .server-card, .pos-catalog, .pos-cart, .restaurant-summary-card, .restaurant-order-card, .restaurant-cart, .glass-card) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    html[data-theme] body.liquid-ui :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']):not([type='hidden']), select, textarea):where(:not(.digital-receipt *, .invoice-document *, .a4-document *, .thermal-document *, .invoice-sheet-wrapper *, .invoice-print *, .label-print *)) { font-size: 16px !important; }
+    html[data-theme] body.liquid-ui .desco-shell .header.desco-header .desco-header-actions select { font-size: 16px !important; padding-inline: 8px; }
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    html[data-theme] body.liquid-ui { --liquid-panel: color-mix(in srgb, var(--bg) 90%, var(--liquid-ink)); --liquid-overlay: var(--liquid-panel); }
+  }
+}

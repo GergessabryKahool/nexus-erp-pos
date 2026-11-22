@@ -1,0 +1,261 @@
+/* Public/customer/authentication surfaces. Print documents keep their paper palette. */
+@media screen {
+  html[data-theme='dark'] :is(.customer-portal, .glassy-auth-container, .glassy-loading-backdrop, .loading-compact-cyber, .maintenance-screen) {
+    --public-canvas: #090d16;
+    --public-card: rgba(18, 20, 26, 0.46);
+    --public-raised: rgba(255, 255, 255, 0.06);
+    --public-input: rgba(255, 255, 255, 0.04);
+    --public-line: rgba(255, 255, 255, 0.14);
+    --public-text: #f3f4f6;
+    --public-muted: #9ca3af;
+    --public-primary: var(--primary, #9bbcff);
+    --public-mint: #b5dfd1;
+    color-scheme: dark;
+    color: var(--public-text) !important;
+  }
+
+  html[data-theme='dark'] :is(.glassy-auth-container, .glassy-loading-backdrop.fullscreen, .maintenance-screen) {
+    background-color: #090d16 !important;
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(67, 56, 202, 0.12) 0%, transparent 48%),
+      radial-gradient(circle at 82% 16%, rgba(139, 92, 246, 0.10) 0%, transparent 45%),
+      radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 0.35) 0%, transparent 52%),
+      radial-gradient(circle at 12% 88%, rgba(79, 70, 229, 0.08) 0%, transparent 48%) !important;
+    background-attachment: fixed !important;
+  }
+
+  html[data-theme='dark'] .customer-portal {
+    background: transparent !important;
+    --text: var(--public-text);
+    --ink: var(--public-text);
+    --muted: var(--public-muted);
+    --line: var(--public-line);
+    --surface: var(--public-input);
+    --surface-soft: var(--public-raised);
+    --focus-ring: color-mix(in srgb, var(--primary) 38%, transparent);
+  }
+
+  html[data-theme='dark'] .customer-portal :is(.card:not(.digital-receipt), .customer-status-pill) {
+    background: var(--public-card) !important;
+    color: var(--public-text) !important;
+    border-color: var(--public-line) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .15);
+  }
+
+  html[data-theme='dark'] .customer-portal :is(h1, h2, h3, h4, p, b, strong, label, td, th):not(.digital-receipt *) {
+    color: var(--public-text) !important;
+  }
+
+  html[data-theme='dark'] .customer-portal :is(small, .page-title p, .eyebrow, .field > span, .customer-status-list small):not(.digital-receipt *) {
+    color: var(--public-muted) !important;
+  }
+
+  html[data-theme='dark'] .customer-portal a:not(.primary) {
+    color: var(--public-primary) !important;
+    text-underline-offset: 4px;
+  }
+
+  html[data-theme='dark'] .customer-portal > .toolbar a {
+    background: var(--public-card) !important;
+    border: 1px solid var(--public-line);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+
+  html[data-theme='dark'] .customer-portal :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+    background: var(--public-input) !important;
+    color: var(--public-text) !important;
+    -webkit-text-fill-color: var(--public-text);
+    border-color: var(--public-line) !important;
+  }
+
+  html[data-theme='dark'] .customer-portal :is(input, textarea)::placeholder {
+    color: #9ba8be !important;
+    opacity: 1;
+    -webkit-text-fill-color: #9ba8be;
+  }
+
+  html[data-theme='dark'] .customer-portal :is(select option, select optgroup) {
+    background: var(--public-input) !important;
+    color: var(--public-text) !important;
+  }
+
+  html[data-theme='dark'] .customer-portal button:not(.primary) {
+    background: var(--public-raised) !important;
+    color: var(--public-text) !important;
+    border-color: var(--public-line) !important;
+  }
+
+  html[data-theme='dark'] .customer-portal :is(button.primary, a.primary) {
+    background: var(--public-primary) !important;
+    border-color: var(--public-primary) !important;
+    color: #162035 !important;
+  }
+
+  html[data-theme='dark'] .customer-portal :is(.operations-form, .customer-card-grid) :is(table, .table-wrap, tbody, tfoot, tr, td) {
+    background: var(--public-card) !important;
+    border-color: var(--public-line) !important;
+  }
+
+  html[data-theme='dark'] .customer-portal :is(.operations-form, .customer-card-grid) :is(thead, th) {
+    background: var(--public-raised) !important;
+    border-color: var(--public-line) !important;
+  }
+
+  html[data-theme='dark'] .customer-portal :is(article:not(.digital-receipt), .customer-status-list li) {
+    border-color: var(--public-line) !important;
+  }
+
+  html[data-theme='dark'] .customer-portal code {
+    background: var(--public-input) !important;
+    color: var(--public-mint) !important;
+    padding: 10px;
+    border-radius: 10px;
+  }
+
+  html[data-theme='dark'] :is(.glassy-auth-container, .glassy-loading-backdrop) :is(.glass-card, .glassy-activation-card, .glassy-loading-card, .glass-recovery-panel) {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(18, 20, 26, 0.58) !important;
+    backdrop-filter: blur(28px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+    color: var(--public-text) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.25), 0 24px 70px rgba(0, 0, 0, .45) !important;
+  }
+
+  html[data-theme='dark'] :is(.glassy-auth-container, .glassy-loading-backdrop) :is(.glass-title, .recovery-header h3, .loading-cyber-title, .glass-label, .device-name) {
+    color: var(--public-text) !important;
+    text-shadow: none !important;
+  }
+
+  html[data-theme='dark'] :is(.glassy-auth-container, .glassy-loading-backdrop) :is(.glass-subtitle, .checkbox-text, .footer-switch-text, .divider-text, .resend-text, .loading-cyber-subtitle, .loading-cyber-meta, .cyber-terminal-footer, .text-slate-400, .text-slate-300) {
+    color: var(--public-muted) !important;
+  }
+
+  html[data-theme='dark'] .glassy-auth-container :is(.glass-input, .cyber-textarea) {
+    background: var(--public-input) !important;
+    color: var(--public-text) !important;
+    -webkit-text-fill-color: var(--public-text);
+    border-color: var(--public-line) !important;
+    caret-color: var(--public-primary);
+  }
+
+  html[data-theme='dark'] .glassy-auth-container :is(.glass-input, .cyber-textarea)::placeholder {
+    color: #9ba8be !important;
+    opacity: 1;
+    -webkit-text-fill-color: #9ba8be;
+  }
+
+  html[data-theme='dark'] .glassy-auth-container :is(.glass-input, .cyber-textarea):focus {
+    border-color: var(--public-primary) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent) !important;
+  }
+
+  html[data-theme='dark'] .glassy-auth-container .glass-input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #101a2e inset !important;
+    -webkit-text-fill-color: var(--public-text) !important;
+    caret-color: var(--public-primary);
+  }
+
+  html[data-theme='dark'] .glassy-auth-container .glass-primary-btn {
+    background: var(--public-primary) !important;
+    border-color: var(--public-primary) !important;
+    color: #162035 !important;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 12%, transparent) !important;
+  }
+
+  html[data-theme='dark'] .glassy-auth-container .glass-primary-btn :is(span, svg) { color: #162035 !important; }
+
+  html[data-theme='dark'] :is(.glassy-auth-container, .glassy-loading-backdrop) :is(.glass-lang-btn, .recovery-tab, .cyber-copy-btn, .cyber-bypass-btn, .cyber-whatsapp-btn, .glass-social-btn) {
+    background: var(--public-raised) !important;
+    border-color: var(--public-line) !important;
+    color: var(--public-text) !important;
+  }
+
+  html[data-theme='dark'] .glassy-auth-container :is(.recovery-tab.active, .glass-badge, .cyber-terminal-footer .hash-badge) {
+    background: rgba(181, 223, 209, .1) !important;
+    border-color: rgba(181, 223, 209, .32) !important;
+    color: var(--public-mint) !important;
+  }
+
+  html[data-theme='dark'] .glassy-auth-container :is(.cyan-link, .glass-link-btn, .link-button, .input-icon, .input-eye-btn, .recovery-close-btn) {
+    color: var(--public-primary) !important;
+  }
+
+  html[data-theme='dark'] :is(.glassy-auth-container, .glassy-loading-backdrop) .cyan-gradient-text {
+    background: none !important;
+    color: var(--public-primary) !important;
+    -webkit-text-fill-color: var(--public-primary) !important;
+  }
+
+  html[data-theme='dark'] .glassy-auth-container :is(.cyber-terminal-card, .cyber-terminal-code) {
+    background: var(--public-input) !important;
+    color: var(--public-mint) !important;
+    border-color: var(--public-line) !important;
+  }
+
+  html[data-theme='dark'] .glassy-auth-container :is(.glass-card-footer, .cyber-bypass-footer, .cyber-terminal-footer, .divider-line, .checkbox-custom) {
+    border-color: var(--public-line) !important;
+  }
+
+  html[data-theme='dark'] .glassy-auth-container .glass-checkbox:checked + .checkbox-custom {
+    background: var(--public-mint) !important;
+    border-color: var(--public-mint) !important;
+  }
+
+  html[data-theme='dark'] .glassy-auth-container .glass-checkbox:checked + .checkbox-custom::after { border-color: #162035 !important; }
+
+  html[data-theme='dark'] :is(.glassy-auth-container, .glassy-loading-backdrop) .wave-1 {
+    background: radial-gradient(ellipse at 85% 15%, rgba(181, 223, 209, .1), transparent 58%), radial-gradient(ellipse at 15% 85%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 58%), #090d16 !important;
+  }
+
+  html[data-theme='dark'] :is(.glassy-auth-container, .glassy-loading-backdrop) .wave-2 {
+    background: radial-gradient(circle at 50% 0%, rgba(67, 56, 202, .10), transparent 60%) !important;
+  }
+
+  html[data-theme='dark'] :is(.glassy-auth-container, .glassy-loading-backdrop) :is(.corner-bracket-top-left, .corner-bracket-bottom-right) {
+    border-color: rgba(181, 223, 209, .45) !important;
+    filter: none !important;
+  }
+
+  html[data-theme='dark'] .glassy-loading-backdrop.workspace-loader { background: #090d16 !important; }
+  html[data-theme='dark'] .loading-compact-cyber { color: var(--public-muted) !important; }
+  html[data-theme='dark'] .loading-compact-cyber-spinner { border-color: rgba(255, 255, 255, 0.15) !important; border-top-color: #b5dfd1 !important; }
+  html[data-theme='dark'] .glassy-loading-backdrop :is(.glass-badge, .loading-cyber-core-badge) { background: rgba(255, 255, 255, 0.06) !important; border-color: rgba(255, 255, 255, 0.14) !important; color: #b5dfd1 !important; }
+  html[data-theme='dark'] .glassy-loading-backdrop .loading-cyber-progress-track { background: #090d16 !important; border-color: rgba(255, 255, 255, 0.14) !important; }
+  html[data-theme='dark'] .glassy-loading-backdrop .loading-cyber-progress-bar { background: linear-gradient(90deg, #b5dfd1, var(--primary, #9bbcff)) !important; box-shadow: none !important; }
+
+  html[data-theme='dark'] .maintenance-screen .maintenance-box { background: rgba(18, 20, 26, 0.65) !important; color: #f3f4f6 !important; border-color: rgba(255, 255, 255, 0.14) !important; }
+  html[data-theme='dark'] .maintenance-screen :is(h1, summary) { color: #f3f4f6 !important; }
+  html[data-theme='dark'] .maintenance-screen p { color: #9ca3af !important; }
+  html[data-theme='dark'] .maintenance-screen .maintenance-icon { background: rgba(255, 255, 255, 0.08) !important; color: var(--primary, #9bbcff) !important; }
+
+  html[data-theme='dark'] :is(.customer-portal, .glassy-auth-container) :is(.server-error, .glass-alert-error, .cyber-status-pill.blocked) { background: #38202b !important; border-color: #80505d !important; color: #ffbdca !important; }
+  html[data-theme='dark'] :is(.customer-portal, .glassy-auth-container) :is(.server-success, .glass-alert-success, .cyber-status-pill.active) { background: #15342f !important; border-color: #426e62 !important; color: #c3efdb !important; }
+  html[data-theme='dark'] .glassy-auth-container :is(.glass-alert-info, .cyber-status-pill.pending) { background: #283044 !important; border-color: #63718b !important; color: #e8d0b0 !important; }
+  html[data-theme='dark'] .customer-portal :is(.server-error *, .server-success *) { color: inherit !important; }
+
+  html[data-theme='dark'] :is(.customer-portal, .glassy-auth-container) :is(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--primary, #9bbcff) !important; outline-offset: 3px; }
+  html[data-theme='dark'] :is(.customer-portal, .glassy-auth-container) button:disabled { opacity: .58; }
+
+  /* Physical invoice previews remain paper-white; no SVG fill/stroke or image filters. */
+  html[data-theme='dark'] :is(.digital-receipt, .invoice-document, .a4-document, .thermal-document, .invoice-sheet-wrapper) {
+    color-scheme: light;
+    background: #fff !important;
+    color: #162035 !important;
+    --text: #162035;
+    --ink: #162035;
+    --muted: #526074;
+    --line: #d8dfe8;
+  }
+
+  html[data-theme='dark'] :is(.digital-receipt, .invoice-document, .a4-document, .thermal-document, .invoice-sheet-wrapper) *:not(svg, svg *) {
+    color: #162035 !important;
+    -webkit-text-fill-color: #162035;
+  }
+
+  html[data-theme='dark'] :is(.digital-receipt, .invoice-document, .a4-document, .thermal-document, .invoice-sheet-wrapper) :is(.table-wrap, table, thead, tbody, tfoot, tr, th, td) {
+    background: #fff !important;
+    border-color: #d8dfe8 !important;
+    color: #162035 !important;
+  }
+}

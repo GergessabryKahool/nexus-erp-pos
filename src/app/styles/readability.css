@@ -1,0 +1,48 @@
+/* Readable screen roles on glass, including account-customized palettes. */
+@media screen {
+  html[data-theme] body.liquid-ui .status[class='status'] {
+    color: var(--liquid-ink) !important;
+    background: var(--liquid-inset) !important;
+  }
+  html[data-theme] body.liquid-ui :is(.desco-current-location, .active-shift-chip small, .active-shift-person small, .active-shift-meta) {
+    color: var(--liquid-muted) !important;
+    opacity: 1 !important;
+  }
+
+  html[data-theme] body.liquid-ui :is(.state-icon, .kpi-icon, .notification-empty-icon, .prelogin-license-icon, .site-settings-overview-icon, .site-setting-icon) {
+    color: var(--liquid-ink) !important;
+    background: var(--liquid-inset) !important;
+  }
+
+  html[data-theme] body.liquid-ui :is(.backend-settings-editor > summary, .license-guide-actions a:first-child, .backend-error button, .maintenance-enable, .backend-license-step-number) {
+    color: var(--primary-foreground, #101b33) !important;
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+  }
+
+  html[data-theme] body.liquid-ui :is(.primary, .btn-primary, .backend-primary, .glass-primary-btn, .glass-btn-primary):is(:disabled, [aria-disabled='true']) {
+    --primary-foreground: var(--liquid-muted);
+    color: var(--liquid-muted) !important;
+    background: var(--liquid-inset) !important;
+    border-color: var(--liquid-line) !important;
+    opacity: 1 !important;
+    filter: none !important;
+    box-shadow: none !important;
+  }
+  html[data-theme] body.liquid-ui :is(.primary, .btn-primary, .backend-primary, .glass-primary-btn, .glass-btn-primary):is(:disabled, [aria-disabled='true']) :is(span, small, strong, b, svg) {
+    color: inherit !important;
+  }
+
+  html[data-theme='light'] body.liquid-ui :is(.status.ok, .status.success, .state-ok, .site-setting-access.granted) {
+    color: #166534 !important;
+    background: #ecfdf5 !important;
+  }
+  html[data-theme='light'] body.liquid-ui :is(.status.warn, .status.warning, .state-warn) {
+    color: #854d0e !important;
+    background: #fffbeb !important;
+  }
+  html[data-theme='light'] body.liquid-ui :is(.status.error, .status.danger, .state-error) {
+    color: #991b1b !important;
+    background: #fef2f2 !important;
+  }
+}

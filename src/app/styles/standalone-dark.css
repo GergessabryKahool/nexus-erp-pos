@@ -1,0 +1,120 @@
+/* Independent administration and operations pages share the global dark tokens.
+   Screen-only rules leave invoices, labels and browser print output unchanged. */
+@media screen {
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) {
+    background-color: #090d16 !important;
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(67, 56, 202, 0.12) 0%, transparent 48%),
+      radial-gradient(circle at 82% 16%, rgba(139, 92, 246, 0.10) 0%, transparent 45%),
+      radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 0.35) 0%, transparent 52%),
+      radial-gradient(circle at 86% 80%, color-mix(in srgb, var(--primary) 8%, transparent) 0%, transparent 46%),
+      radial-gradient(circle at 12% 88%, rgba(79, 70, 229, 0.10) 0%, transparent 48%) !important;
+    background-attachment: fixed !important;
+    color: var(--text, #f3f4f6) !important;
+    --primary-foreground: #101b33;
+  }
+
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(.backend-card, .backend-stat, .card, .server-card, .server-header, .operations-tabs) {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(18, 20, 26, 0.46) !important;
+    backdrop-filter: blur(28px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: var(--text) !important;
+    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.22), 0 20px 48px rgba(0, 0, 0, 0.45) !important;
+  }
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(.backend-card, .backend-stat, .card):hover {
+    border-color: rgba(255, 255, 255, 0.24) !important;
+    box-shadow: inset 0 1px 2px 0 rgba(255, 255, 255, 0.30), 0 24px 56px rgba(0, 0, 0, 0.55) !important;
+    transform: none !important;
+  }
+
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(h1, h2, h3, h4, strong, b, label, legend, dd, code, .field > span) { color: var(--text) !important; }
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(p, li, td, .backend-user, .backend-check, .server-header > div > span) { color: var(--text-soft, #c6cfdf) !important; }
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(small, dt, .checked-at, .backend-stat > span, .backend-license-note, .backend-license-facts span, .backend-license-clear > span, .backend-empty, .server-hint) { color: var(--muted, #b4bfd2) !important; }
+  html[data-theme='dark'] .backend-page :is(.backend-eyebrow, .backend-license-guide, .backend-license-request-details summary, .backend-license-advanced summary) { color: var(--accent, #b5dfd1) !important; }
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) a:where(:not(.primary):not(.page-action-link-primary)) { color: var(--accent) !important; }
+
+  html[data-theme='dark'] .backend-page :is(.database-status dl > div, .site-config-summary > div, .grant-form, .backend-license-facts > div, .backend-license-steps article, .backend-license-current, .permission-picker, .permission-domain, .permission-choice, .site-setting-toggle, .site-setting-restricted, .site-setting-permission-note) {
+    background: var(--surface-soft, rgba(255, 255, 255, 0.04)) !important;
+    border-color: var(--line) !important;
+    color: var(--text) !important;
+  }
+  html[data-theme='dark'] .backend-page :is(.permission-choice:has(input:checked), .site-setting-card.read-only, .backend-empty) { background: var(--surface-strong, rgba(255, 255, 255, 0.08)) !important; border-color: var(--line) !important; }
+  html[data-theme='dark'] .backend-page :is(.site-setting-icon, .site-settings-overview-icon, .site-setting-access.granted, .site-settings-access-summary) { color: var(--accent) !important; background: rgba(181, 223, 209, .1) !important; }
+  html[data-theme='dark'] .backend-page :is(.site-setting-access.locked, .site-setting-currency-note, .site-settings-currency, .site-setting-permission-note) { color: var(--muted) !important; background: var(--surface-soft) !important; }
+
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='range']), select, textarea) {
+    background: var(--control-bg, rgba(255, 255, 255, 0.04)) !important;
+    color: var(--text) !important;
+    border-color: var(--line) !important;
+    color-scheme: dark;
+    box-shadow: none !important;
+  }
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(input, textarea)::placeholder { color: var(--muted) !important; opacity: 1; }
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(input, select, textarea):focus-visible { border-color: var(--primary) !important; outline: 2px solid var(--focus-ring) !important; outline-offset: 2px; }
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(input[type='checkbox'], input[type='radio']) { accent-color: var(--primary); }
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(select option, select optgroup) { background: #12141a !important; color: #f3f4f6 !important; }
+
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(.table-wrap, .backend-table-wrap, table, tbody, tr, td) { background: transparent !important; border-color: var(--line) !important; }
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) th { background: var(--surface-strong, rgba(255, 255, 255, 0.08)) !important; color: var(--text-soft, #d1d5db) !important; border-color: var(--line) !important; }
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) tbody tr:hover { background: var(--surface-soft, rgba(255, 255, 255, 0.04)) !important; }
+
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(button, .page-action-link):where(:not(.primary):not(.backend-primary):not(.page-action-link-primary)) {
+    background: var(--surface-strong, rgba(255, 255, 255, 0.08)) !important;
+    border-color: var(--line) !important;
+    color: var(--text) !important;
+    box-shadow: none !important;
+  }
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(button, .page-action-link):where(:not(.primary):not(.backend-primary):not(.page-action-link-primary)):hover { background: var(--surface-soft, rgba(255, 255, 255, 0.04)) !important; color: var(--text) !important; }
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(.primary, .backend-primary, .page-action-link-primary),
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(.primary, .backend-primary, .page-action-link-primary):hover {
+    background: var(--primary, #9bbcff) !important;
+    color: var(--primary-foreground, #101b33) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(.primary, .backend-primary, .page-action-link-primary) :is(span, b, strong) { color: inherit !important; }
+  html[data-theme='dark'] .backend-page :is(.backend-settings-editor > summary, .backend-license-step-number) { background: var(--surface-strong) !important; color: var(--accent) !important; }
+  html[data-theme='dark'] .backend-page .permission-domain-summary::before { background: var(--surface-strong) !important; color: var(--accent) !important; }
+
+  html[data-theme='dark'] .sales-portal :is(.operations-tabs button.selected, .sales-portal-summary button.selected),
+  html[data-theme='dark'] .server-shell .server-nav button.active {
+    background: color-mix(in srgb, var(--accent) 17%, var(--card)) !important;
+    border-color: var(--accent) !important;
+    color: var(--text) !important;
+    box-shadow: none !important;
+  }
+  html[data-theme='dark'] .sales-portal .sales-portal-summary button { background: var(--card) !important; color: var(--text) !important; border-color: var(--line) !important; }
+  html[data-theme='dark'] .sales-portal .sales-portal-summary button strong { color: var(--text) !important; }
+  html[data-theme='dark'] .sales-portal .sales-portal-summary button :is(span, small) { color: var(--muted) !important; }
+  html[data-theme='dark'] .sales-portal :is(.portal-catalog .card, .operations-form, .sales-orders-title, .operations-pagination) { border-color: var(--line) !important; }
+
+  /* Keep success, warning and failure distinctions readable on dark panels. */
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(.backend-active, .backend-inline-success, .server-success) { background: rgba(78, 166, 127, .13) !important; border-color: rgba(136, 218, 178, .3) !important; color: var(--state-success-text, #a8e5c4) !important; }
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(.backend-inactive, .backend-inline-error, .backend-form-error, .backend-error, .server-error) { background: rgba(181, 74, 94, .14) !important; border-color: rgba(239, 135, 151, .32) !important; color: var(--state-error-text, #ffb4bb) !important; }
+  html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) :is(.backend-inline-error, .backend-form-error, .backend-error, .server-error, .backend-inline-success, .server-success) :is(p, span, strong, b, small) { color: inherit !important; }
+  html[data-theme='dark'] .backend-page :is(.backend-notice, .backend-license-warning, .maintenance-on, .maintenance-disable),
+  html[data-theme='dark'] .backend-page > div[style*='background-color'] { background: rgba(190, 143, 54, .12) !important; border-color: rgba(235, 198, 120, .32) !important; color: var(--state-warning-text, #f4d698) !important; }
+  html[data-theme='dark'] .backend-page > div[style*='background-color'] > div { color: inherit !important; }
+  html[data-theme='dark'] .backend-page .maintenance-enable { background: var(--primary) !important; color: var(--primary-foreground, #101b33) !important; }
+  html[data-theme='dark'] .backend-page .backend-license-current { color: var(--state-success-text, #a8e5c4) !important; }
+  html[data-theme='dark'] .backend-page .status-dot { background: var(--state-success-text, #a8e5c4); }
+
+  /* License/device markup uses inline light surfaces. Limit their overrides to
+     this panel rather than rewriting inline colors across business pages. */
+  html[data-theme='dark'] .backend-page .admin-license-panel { border-top-color: var(--accent) !important; }
+  html[data-theme='dark'] .backend-page .admin-license-panel :is(div, section)[style*='background'],
+  html[data-theme='dark'] .backend-page .admin-license-panel code {
+    background: var(--surface-soft, rgba(255, 255, 255, 0.04)) !important;
+    border-color: var(--line) !important;
+    color: var(--text) !important;
+  }
+  html[data-theme='dark'] .backend-page .admin-license-panel :is(h2, h3, h4, strong, b, label) { color: var(--text) !important; }
+  html[data-theme='dark'] .backend-page .admin-license-panel :is(p, small, span)[style*='color']:not([style*='background']) { color: var(--muted) !important; }
+  html[data-theme='dark'] .backend-page .admin-license-panel :is(th, td, tr) { border-color: var(--line) !important; }
+  html[data-theme='dark'] .backend-page .admin-license-panel tr[style*='background'] { background: transparent !important; }
+  html[data-theme='dark'] .backend-page .admin-license-panel button[style*='border-bottom'] { background: transparent !important; color: var(--muted) !important; border-bottom-color: transparent !important; }
+  html[data-theme='dark'] .backend-page .admin-license-panel button[style*='border-bottom']:is([style*='font-weight: 700'], [style*='font-weight: 800']) { color: var(--accent) !important; border-bottom-color: var(--accent) !important; }
+  html[data-theme='dark'] .backend-page .admin-license-panel button[type='submit'] { background: var(--primary) !important; color: var(--primary-foreground, #101b33) !important; }
+  html[data-theme='dark'] .backend-page .admin-license-panel [role='alert'] { color: var(--state-error-text, #ffb4bb) !important; }
+}

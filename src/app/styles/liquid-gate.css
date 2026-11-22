@@ -1,0 +1,159 @@
+/* Device and server activation use the same readable glass as the workspace.
+   Presentation only: authorization, fingerprints and activation stay unchanged. */
+@media screen {
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license {
+    --gate-warning: #f2d39b;
+    --gate-warning-bg: #382e1c;
+    --gate-error: #ffc0c8;
+    --gate-error-bg: #38212b;
+    --gate-success: #bcebd6;
+    --gate-success-bg: #19372f;
+    align-items: flex-start;
+    padding: clamp(20px, 4vw, 48px) 16px 88px;
+  }
+  html[data-theme='light'] body.liquid-ui .glassy-auth-container.prelogin-license {
+    --gate-warning: #815009;
+    --gate-warning-bg: #fff5df;
+    --gate-error: #a52f43;
+    --gate-error-bg: #fff0f2;
+    --gate-success: #24654e;
+    --gate-success-bg: #eaf7f0;
+  }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glassy-activation-wrapper { min-width: 0; margin: auto; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glassy-activation-card {
+    min-width: 0;
+    padding: 28px;
+    text-align: start;
+  }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glassy-activation-card::after { display: none; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glass-card-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 18px;
+  }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glass-badge {
+    min-width: 0;
+    max-width: 100%;
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    letter-spacing: 0;
+  }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glass-badge > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glass-card-topbar > span {
+    color: var(--liquid-muted) !important;
+    font: 11px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: .08em;
+    white-space: nowrap;
+  }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .badge-dot { flex: 0 0 6px; background: currentColor; box-shadow: none; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glass-card-header { margin-bottom: 12px; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glass-title { font-size: clamp(23px, 4.5vw, 29px); line-height: 1.55; text-wrap: balance; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glass-subtitle { font-size: 14px; line-height: 1.8; margin-top: 8px; }
+
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .loading-cyber-stage { width: 90px; height: 90px; margin: 6px auto 22px; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .loading-cyber-ambient-glow { display: none; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .loading-cyber-ring { border-color: color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: none; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .loading-cyber-ring.outer { width: 86px; height: 86px; border-top-color: var(--accent); border-bottom-color: var(--accent); }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .loading-cyber-ring.middle { width: 68px; height: 68px; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .loading-cyber-ring.inner { width: 50px; height: 50px; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .loading-cyber-core-badge { width: 44px; height: 44px; border-radius: 13px; background: color-mix(in srgb, var(--accent) 10%, var(--liquid-inset)); border-color: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--accent); box-shadow: inset 0 1px 0 var(--liquid-rim); }
+
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-status-pill {
+    min-width: 0;
+    max-width: 100%;
+    width: fit-content;
+    padding: 8px 12px;
+    margin: 8px auto 18px;
+    line-height: 1.65;
+    font-size: 13px;
+    border-radius: 14px;
+    box-shadow: none;
+    text-align: center;
+  }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-status-pill.pending { color: var(--gate-warning) !important; background: var(--gate-warning-bg) !important; border-color: color-mix(in srgb, var(--gate-warning) 30%, transparent) !important; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-status-pill.blocked { color: var(--gate-error) !important; background: var(--gate-error-bg) !important; border-color: color-mix(in srgb, var(--gate-error) 30%, transparent) !important; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-status-pill.active { color: var(--gate-success) !important; background: var(--gate-success-bg) !important; border-color: color-mix(in srgb, var(--gate-success) 30%, transparent) !important; }
+
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-terminal-card {
+    min-width: 0;
+    margin: 0 0 18px;
+    padding: 16px;
+    background: var(--liquid-inset) !important;
+    border-color: var(--liquid-line) !important;
+    border-radius: 16px !important;
+    color: var(--liquid-body) !important;
+    box-shadow: inset 0 1px 0 var(--liquid-rim) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-terminal-header { flex-wrap: wrap; gap: 8px; align-items: center; color: var(--liquid-ink) !important; font-size: 13px; line-height: 1.75; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-terminal-header > span { flex: 1 1 180px; min-width: 0; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-terminal-code {
+    min-width: 0;
+    background: var(--liquid-field) !important;
+    border-color: var(--liquid-line) !important;
+    color: var(--liquid-ink) !important;
+    -webkit-text-fill-color: currentColor;
+    box-shadow: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .025em;
+    line-height: 1.8;
+    text-align: start;
+    padding: 12px;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    user-select: text;
+  }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-terminal-footer { flex-wrap: wrap; align-items: flex-start; gap: 8px; border-color: var(--liquid-line) !important; color: var(--liquid-muted) !important; font-size: 12px; line-height: 1.8; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-terminal-footer > span:first-child { min-width: 0; flex: 1 1 170px; overflow-wrap: anywhere; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .device-name { color: var(--liquid-ink) !important; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-terminal-footer .hash-badge { color: var(--liquid-muted) !important; background: transparent !important; border-color: var(--liquid-line) !important; letter-spacing: .02em; white-space: nowrap; }
+
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license :is(.cyber-copy-btn, a.cyber-whatsapp-btn, a.cyber-bypass-btn) {
+    color: var(--liquid-ink) !important;
+    background: var(--liquid-inset) !important;
+    border-color: var(--liquid-line) !important;
+    box-shadow: inset 0 1px 0 var(--liquid-rim) !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    text-decoration: none !important;
+    line-height: 1.7;
+    min-height: 44px;
+    border-radius: 12px;
+  }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license :is(.cyber-copy-btn, a.cyber-whatsapp-btn, a.cyber-bypass-btn) :is(span, svg) { color: inherit !important; filter: none; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-copy-btn { padding: 7px 11px; font-size: 12px; white-space: nowrap; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license :is(a.cyber-whatsapp-btn, a.cyber-bypass-btn) { padding: 11px 14px; font-size: 13px; text-align: center; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license :is(a.cyber-whatsapp-btn, a.cyber-bypass-btn) > svg { flex-shrink: 0; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license :is(a.cyber-whatsapp-btn, a.cyber-bypass-btn) > span { min-width: 0; overflow-wrap: anywhere; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glass-primary-btn { height: auto; min-height: 46px; padding: 11px 14px; line-height: 1.7; font-size: 14px; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glass-primary-btn > svg { flex-shrink: 0; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glass-primary-btn > span { min-width: 0; overflow-wrap: anywhere; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .flex.flex-col.gap-3 { display: flex; flex-direction: column; gap: 12px; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .flex.flex-col.gap-3 > .glass-primary-btn { margin-top: 0; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-bypass-footer { margin-top: 20px; padding-top: 16px; border-color: var(--liquid-line) !important; gap: 10px; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-bypass-footer > span { color: var(--liquid-muted) !important; font-size: 12px; line-height: 1.8; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-bypass-btn { justify-content: center; max-width: 100%; }
+  html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-textarea { min-height: 112px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  @media (max-width: 420px) {
+    html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license { padding: 20px 12px 88px; }
+    html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glassy-activation-card { padding: 22px 18px; }
+    html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glass-card-topbar { flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 16px; }
+    html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glass-title { font-size: 23px; }
+    html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-terminal-card { padding: 12px; }
+    html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-terminal-header { align-items: flex-start; }
+    html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-terminal-header > span { flex-basis: 100%; }
+    html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .cyber-terminal-code { padding: 10px; font-size: 12px; }
+    html[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license .glassy-activation-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not(.motion-override)[data-theme] body.liquid-ui .glassy-auth-container.prelogin-license :is(.glass-primary-btn, a.cyber-whatsapp-btn, a.cyber-bypass-btn) { transform: none !important; filter: none !important; }
+  }
+  html[data-theme].no-animations body.liquid-ui .glassy-auth-container.prelogin-license :is(.glass-primary-btn, a.cyber-whatsapp-btn, a.cyber-bypass-btn) { transform: none !important; filter: none !important; }
+}

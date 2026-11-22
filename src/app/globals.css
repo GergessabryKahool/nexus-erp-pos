@@ -1,0 +1,15 @@
+@import './glassy-auth.css';
+@import './tavola-glass.css';
+@import './styles/base-layout.css';
+@import './styles/interactions.css';
+@import './styles/sale-notifications.css';
+@import './styles/cashier.css';
+@import './styles/invoices.css';
+@import './styles/workspace-layouts.css';
+@import './styles/support.css';
+@import './styles/dark-theme.css';
+@import './styles/cashier-theme.css';
+@import './styles/buttons.css';
+@import './styles/loading.css';
+@import './styles/motion.css';
+@import './styles/assistant.css';
