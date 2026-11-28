@@ -2,6 +2,7 @@ import { transaction } from '@/lib/server/db';
 import { calculatePrice } from '@/lib/domain/pricing';
 import { postInventoryMovement } from '@/lib/domain/inventory';
 import { amount } from '@/lib/domain/ledger';
+import { nonNegativeNumber } from '@/lib/domain/validation';
 import { snapshotRecipe, consumeProduct, type Ingredient } from '@/lib/domain/fulfillment';
 import { completeSale, type SaleInput } from '@/lib/domain/sales';
 import { assertActorBranch, type Actor } from '@/lib/server/auth';
@@ -152,6 +153,11 @@ export async function releaseRestaurantTable(tableId: string, actorId: string) {
 
 
 export async function settleRestaurantOrder(orderId:string,body:Record<string,any>,actor:Actor){
+ const payments=Array.isArray(body.payments)?body.payments:[];
+ if(payments.some((payment:Record<string,unknown>)=>payment?.method==='WALLET')){
+  throw new Error('VALIDATION:Wallet payments require a verified wallet transfer and cannot bypass transfer verification.');
+ }
+ const tipTotal=amount(nonNegativeNumber(body.tipTotal??0,'Tip'));
  return transaction(async client=>{
   const order=(await client.query('SELECT * FROM restaurant_orders WHERE id=$1 FOR UPDATE',[orderId])).rows[0];
   if(!order)throw new Error('VALIDATION:Order was not found.');assertActorBranch(actor,order.branch_id);
@@ -160,8 +166,7 @@ export async function settleRestaurantOrder(orderId:string,body:Record<string,an
   if(order.status!=='COMPLETED'||!order.warehouse_id)throw new Error('VALIDATION:Complete the restaurant order before settling it.');
   const items=(await client.query('SELECT i.*,COALESCE(p.sales_unit_id,p.inventory_unit_id) AS unit_id FROM restaurant_order_items i JOIN products p ON p.id=i.product_id WHERE i.restaurant_order_id=$1 ORDER BY i.id',[orderId])).rows;
   const shift=(await client.query("SELECT s.id FROM shifts s JOIN cash_registers r ON r.id=s.cash_register_id WHERE s.user_id=$1 AND s.status='OPEN' AND r.branch_id=$2 ORDER BY s.opened_at DESC LIMIT 1",[actor.id,order.branch_id])).rows[0];
-  const payments=Array.isArray(body.payments)?body.payments:[];
-  return completeSale({branchId:order.branch_id,warehouseId:order.warehouse_id,shiftId:body.shiftId||shift?.id||null,customerId:order.customer_id||body.customerId||null,restaurantOrderId:orderId,stockAlreadyPosted:true,expectedTotal:Number(order.total)+Number(body.tipTotal||0),tipTotal:Number(body.tipTotal||0),notes:order.order_number,
+  return completeSale({branchId:order.branch_id,warehouseId:order.warehouse_id,shiftId:body.shiftId||shift?.id||null,customerId:order.customer_id||body.customerId||null,restaurantOrderId:orderId,stockAlreadyPosted:true,expectedTotal:Number(order.total)+tipTotal,tipTotal,notes:order.order_number,
     items:items.map(item=>({productId:item.product_id,variantId:item.variant_id,unitId:item.unit_id,quantity:Number(item.quantity),sourceItemId:item.id,recipeSnapshot:item.recipe_snapshot,quote:{unitPrice:Number(item.unit_price),taxRate:Number(item.tax_rate),unitCost:Number(item.consumed_cost)/Number(item.quantity)}})),
     payments:payments as SaleInput['payments']},actor.id,client);
  });

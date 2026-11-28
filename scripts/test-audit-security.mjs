@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
@@ -178,7 +178,13 @@ try {
   const live = await actor('audit-live', main.id, ['products.view'], password);
   const saleBody = (method = 'CARD', branch = main, store = warehouse) => ({ requestKey: randomUUID(), branchId: branch.id, warehouseId: store.id,
     expectedTotal: 114, items: [{ productId: product.id, unitId: product.inventory_unit_id, quantity: 1 }], payments: [{ method, amount: 114 }] });
-  const makeSale = async (method = 'WALLET', branch = main, store = warehouse) => (await request('/api/sales', saleBody(method, branch, store), 201)).data;
+  const makeWalletCheckout = async (reference, branch = main, store = warehouse, cookie = adminCookie) => {
+    const res = await request('/api/checkout', {
+      sale: saleBody('WALLET', branch, store),
+      wallet: { provider: 'VODAFONE_CASH', amount: 114, senderPhone: '01012345678', referenceNumber: reference, confirmed: false },
+    }, 201, 'POST', cookie);
+    return (await query('SELECT * FROM wallet_transfers WHERE sale_id=$1', [res.data.sale.id])).rows[0];
+  };
   let firstWallet;
   let manualWallet;
   let machineWallet;
@@ -232,16 +238,20 @@ try {
     await request('/api/sales', { ...body, notes: 'Conflicting replay' }, 409);
   });
   await check('wallet creation enforces finance confirmation permission and linked-target idempotency', async () => {
-    const sale = await makeSale();
-    const body = { saleId: sale.id, provider: 'VODAFONE_CASH', amount: 114, senderPhone: '01012345678', referenceNumber: `AUD${randomBytes(6).toString('hex').toUpperCase()}` };
-    await request('/api/payments/wallet', { ...body, confirmed: true }, 403, 'POST', cashier.cookie);
-    const [first, replay] = await Promise.all([request('/api/payments/wallet', body, 201, 'POST', cashier.cookie), request('/api/payments/wallet', body, 201, 'POST', cashier.cookie)]);
-    ensure(first.data.id === replay.data.id && first.data.status === 'PENDING', 'Wallet creation must recover one pending transfer.');
-    firstWallet = first.data;
-    equal(await count('SELECT count(*) AS count FROM wallet_transfers WHERE sale_id=$1', [sale.id]), 1, 'Wallet target must not duplicate.');
-    await request('/api/payments/wallet', { ...body, referenceNumber: 'DIFFERENT123' }, 409, 'POST', cashier.cookie);
+    await request('/api/sales', saleBody('WALLET'), 400, 'POST', cashier.cookie);
+    const ref = `AUD${randomBytes(6).toString('hex').toUpperCase()}`;
+    const checkout = {
+      sale: saleBody('WALLET'),
+      wallet: { provider: 'VODAFONE_CASH', amount: 114, senderPhone: '01012345678', referenceNumber: ref, confirmed: false },
+    };
+    await request('/api/checkout', { ...checkout, wallet: { ...checkout.wallet, confirmed: true } }, 403, 'POST', cashier.cookie);
+    const [first, replay] = await Promise.all([request('/api/checkout', checkout, 201, 'POST', cashier.cookie), request('/api/checkout', checkout, 201, 'POST', cashier.cookie)]);
+    ensure(first.data.sale.id === replay.data.sale.id && first.data.wallet.status === 'PENDING', 'Wallet checkout must recover one pending transfer.');
+    firstWallet = (await query('SELECT id,provider,merchant_phone,sender_phone,amount,reference_number,status,sale_id,online_order_id,notes,verified_at,verified_by,created_at FROM wallet_transfers WHERE sale_id=$1', [first.data.sale.id])).rows[0];
+    equal(await count('SELECT count(*) AS count FROM wallet_transfers WHERE sale_id=$1', [first.data.sale.id]), 1, 'Wallet target must not duplicate.');
+    await request('/api/checkout', { ...checkout, wallet: { ...checkout.wallet, referenceNumber: 'DIFFERENT123' } }, 409, 'POST', cashier.cookie);
     await request('/api/payments/wallet', { amount: 114 }, 400);
-    ensure(!Object.hasOwn(first.data, 'sms_raw_text') && !Object.hasOwn(first.data, 'receipt_image'), 'Wallet DTO must omit raw private evidence.');
+    ensure(!Object.hasOwn(firstWallet, 'sms_raw_text') && !Object.hasOwn(firstWallet, 'receipt_image'), 'Wallet DTO must omit raw private evidence.');
   });
   await check('wallet reads and manual decisions respect role branch and terminal states', async () => {
     await request('/api/payments/wallet', undefined, 403, 'GET', cashier.cookie);
@@ -255,8 +265,8 @@ try {
     await request('/api/payments/wallet', { transferId: firstWallet.id, action: 'CONFIRM' }, 200, 'PATCH', finance.cookie);
     await request('/api/payments/wallet', { transferId: firstWallet.id, action: 'REJECT' }, 409, 'PATCH', finance.cookie);
     equal(await count("SELECT count(*) AS count FROM audit_logs WHERE entity_id=$1 AND action='WALLET_TRANSFER_VERIFIED'", [firstWallet.id]), 1, 'Manual verification must audit once.');
-    const otherSale = await makeSale('WALLET', other, otherWarehouse);
-    await request('/api/payments/wallet', { saleId: otherSale.id, amount: 114, provider: 'INSTAPAY' }, 403, 'POST', cashier.cookie);
+    const otherTransfer = await makeWalletCheckout(`OTH${randomBytes(6).toString('hex').toUpperCase()}`, other, otherWarehouse);
+    await request('/api/payments/wallet', { transferId: otherTransfer.id, action: 'CONFIRM' }, 403, 'PATCH', finance.cookie);
   });
   await check('unconfigured wallet webhook fails closed without persisting or matching SMS', async () => {
     const before = await count('SELECT count(*) AS count FROM received_sms_alerts');
@@ -264,9 +274,8 @@ try {
     equal(await count('SELECT count(*) AS count FROM received_sms_alerts'), before, 'Unsigned unavailable webhook changed alerts.');
   });
   await check('manual SMS matching uses exact reference and branch and dedupes retries', async () => {
-    const sale = await makeSale();
     const reference = `SMS${randomBytes(6).toString('hex').toUpperCase()}`;
-    manualWallet = (await request('/api/payments/wallet', { saleId: sale.id, provider: 'VODAFONE_CASH', amount: 114, referenceNumber: reference }, 201)).data;
+    manualWallet = await makeWalletCheckout(reference);
     const sms = { sender: 'Vodafone', body: `تم استلام مبلغ 114 ج.م من رقم 01012345678 مرجع: ${reference}` };
     await request('/api/payments/wallet/sms', sms, 403, 'POST', cashier.cookie);
     await request('/api/payments/wallet/sms', sms, 400, 'POST', otherFinance.cookie);
@@ -360,15 +369,20 @@ try {
     await query("UPDATE app_license_state SET device_enforcement='off' WHERE singleton=true");
   });
   await check('authenticated webhook matching dedupes concurrent delivery after fail-closed configuration', async () => {
-    const sale = await makeSale();
     const reference = `HOOK${randomBytes(6).toString('hex').toUpperCase()}`;
-    machineWallet = (await request('/api/payments/wallet', { saleId: sale.id, provider: 'VODAFONE_CASH', amount: 114, referenceNumber: reference }, 201)).data;
+    machineWallet = await makeWalletCheckout(reference);
     const secret = randomBytes(48).toString('base64url');
     await startServer(secret);
     const sms = { sender: 'Vodafone', body: `تم استلام مبلغ 114 ج.م مرجع: ${reference}` };
+    const ts = String(Math.floor(Date.now() / 1000));
+    const sig = `sha256=${createHmac('sha256', secret).update(`${ts}.${JSON.stringify(sms)}`).digest('hex')}`;
     await request('/api/payments/wallet-webhook', sms, 401, 'POST', '');
-    await request('/api/payments/wallet-webhook', sms, 401, 'POST', '', { Authorization: 'Bearer incorrect-synthetic-secret' });
-    const [first, replay] = await Promise.all([request('/api/payments/wallet-webhook', sms, 200, 'POST', '', { Authorization: `Bearer ${secret}` }), request('/api/payments/wallet-webhook', sms, 200, 'POST', '', { Authorization: `Bearer ${secret}` })]);
+    await request('/api/payments/wallet-webhook', sms, 401, 'POST', '', { Authorization: `Bearer ${secret}` });
+    await request('/api/payments/wallet-webhook', sms, 401, 'POST', '', { 'x-webhook-timestamp': ts, 'x-webhook-signature': 'sha256=' + '0'.repeat(64) });
+    const [first, replay] = await Promise.all([
+      request('/api/payments/wallet-webhook', sms, 200, 'POST', '', { 'x-webhook-timestamp': ts, 'x-webhook-signature': sig }),
+      request('/api/payments/wallet-webhook', sms, 200, 'POST', '', { 'x-webhook-timestamp': ts, 'x-webhook-signature': sig }),
+    ]);
     ensure(first.data.matched && replay.data.matched, 'Authenticated exact webhook retry must recover its match.');
     equal(await count('SELECT count(*) AS count FROM received_sms_alerts WHERE matched_transfer_id=$1', [machineWallet.id]), 1, 'Webhook must persist one alert.');
     equal(await count("SELECT count(*) AS count FROM audit_logs WHERE entity_id=$1 AND action='WALLET_SMS_MATCHED'", [machineWallet.id]), 1, 'Webhook must confirm once.');

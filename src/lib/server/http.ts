@@ -36,7 +36,7 @@ export function positiveNumber(value: unknown, label: string): number {
 }
 
 /** All mutation endpoints accept a JSON object, never null, arrays or scalar values. */
-export async function readJsonObject(request: Request, maxBytes = 3 * 1024 * 1024, timeoutMs = 30_000): Promise<Record<string, unknown>> {
+export async function readJsonBodyText(request: Request, maxBytes = 3 * 1024 * 1024, timeoutMs = 30_000): Promise<string> {
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > 12 * 1024 * 1024) throw new Error('Invalid JSON body limit configuration.');
   const contentType = request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
   if (contentType !== 'application/json' && !contentType?.endsWith('+json')) {
@@ -65,15 +65,28 @@ export async function readJsonObject(request: Request, maxBytes = 3 * 1024 * 102
   } finally {
     reader.close();
   }
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks.map(chunk => Buffer.from(chunk))));
+  } catch (error) {
+    if (error instanceof TypeError) throw new SyntaxError('Invalid JSON request.');
+    throw error;
+  }
+}
+
+export function parseJsonObjectText(raw: string): Record<string, unknown> {
   let body: unknown;
   try {
-    body = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks.map(chunk => Buffer.from(chunk)))));
+    body = JSON.parse(raw);
   } catch (error) {
     if (error instanceof SyntaxError || error instanceof TypeError) throw new SyntaxError('Invalid JSON request.');
     throw error;
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('VALIDATION:Request body must be a JSON object.');
   return body as Record<string, unknown>;
+}
+
+export async function readJsonObject(request: Request, maxBytes = 3 * 1024 * 1024, timeoutMs = 30_000): Promise<Record<string, unknown>> {
+  return parseJsonObjectText(await readJsonBodyText(request, maxBytes, timeoutMs));
 }
 
 /** Reads multipart form data through a byte-counting stream before invoking the multipart parser. */

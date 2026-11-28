@@ -17,6 +17,8 @@ node_modules/
 *.enc
 *.pem
 *.key
+*.p12
+*.pfx
 *.zip
 coverage/
 tsconfig.tsbuildinfo

@@ -111,3 +111,24 @@ test('expired enrolled device status stays unauthorized without writing an unsup
   assert.equal('id' in result.device, false);
   assert.equal(statements.some(sql => /SET status\s*=\s*'expired'/u.test(sql)), false);
 }));
+
+test('unauthenticated device checks do not insert when enforcement is off or overwrite metadata on existing devices', async () => isolatedConfig(async (statements, setRows) => {
+  setRows(sql => sql.includes('device_enforcement') ? [{ device_enforcement: 'off' }] : []);
+  const offResult = await getOrRegisterDeviceStatus({ fingerprint: 'ANON-OFF-DEVICE', browser: 'Spoofed', ipAddress: '203.0.113.9', authenticated: false });
+  assert.equal(offResult.authorized, true);
+  assert.equal(offResult.enforcement, 'off');
+  assert.equal(statements.some(sql => sql.includes('INSERT INTO authorized_devices')), false);
+
+  statements.length = 0;
+  setRows(sql => sql.includes('device_enforcement') ? [{ device_enforcement: 'required' }]
+    : sql.startsWith('SELECT id, device_fingerprint') ? [{ id: randomUUID(), device_fingerprint: 'CASHIER-TERM-1', device_name: 'Main Register', status: 'active', expires_at: null }] : []);
+  const anonExisting = await getOrRegisterDeviceStatus({ fingerprint: 'CASHIER-TERM-1', browser: 'Evil', os: 'Attacker', ipAddress: '203.0.113.9', authenticated: false });
+  assert.equal(anonExisting.authorized, true);
+  assert.equal(anonExisting.device.deviceName, '');
+  assert.equal(statements.some(sql => sql.includes('UPDATE authorized_devices')), false);
+
+  statements.length = 0;
+  const authExisting = await getOrRegisterDeviceStatus({ fingerprint: 'CASHIER-TERM-1', browser: 'Chrome', os: 'Windows', authenticated: true });
+  assert.equal(authExisting.device.deviceName, 'Main Register');
+  assert.equal(statements.some(sql => sql.includes('UPDATE authorized_devices')), true);
+}));

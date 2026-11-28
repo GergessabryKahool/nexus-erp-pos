@@ -42,6 +42,7 @@ process.env.SESSION_SECRET =
   "test-only-session-secret-with-at-least-thirty-two-characters";
 
 import { applyPricingRule } from "../src/lib/domain/pricing";
+import { assertQuantityForUnit } from "../src/lib/domain/units";
 import { canRestaurantOrderTransition } from "../src/lib/domain/restaurant";
 import { calculateReturnAmount } from "../src/lib/domain/returns";
 import { parseCsvRecords } from "../src/lib/domain/csv";
@@ -271,9 +272,31 @@ test("returns only refund the unreturned quantity at the original line price", (
     /unreturned sold quantity/
   );
   assert.throws(
+    () => calculateReturnAmount(1, 0, 1.000001, 100),
+    /unreturned sold quantity/
+  );
+  assert.throws(
     () => calculateReturnAmount(4, 0, 0, 80),
     /quantities and amount are invalid/
   );
+  assert.throws(
+    () => calculateReturnAmount(4, 0, 1e100, 80),
+    /quantities and amount are invalid/
+  );
+  assert.throws(
+    () => calculateReturnAmount(1, 0, 0.000001, 10),
+    /non-zero refund/
+  );
+});
+
+test("unit quantity validation enforces integer counts and unit decimal precision", () => {
+  assert.doesNotThrow(() => assertQuantityForUnit(2, { dimension: "COUNT", decimalPrecision: 0 }));
+  assert.doesNotThrow(() => assertQuantityForUnit(1.25, { dimension: "WEIGHT", decimalPrecision: 3 }));
+  assert.throws(() => assertQuantityForUnit(0.5, { dimension: "COUNT", decimalPrecision: 0 }), /whole number/);
+  assert.throws(() => assertQuantityForUnit(0.5, { dimension: "COUNT", decimalPrecision: 3 }), /whole number/);
+  assert.throws(() => assertQuantityForUnit(0.1234, { dimension: "WEIGHT", decimalPrecision: 3 }), /3 decimal places/);
+  assert.throws(() => assertQuantityForUnit(0.0000001, { dimension: "WEIGHT", decimalPrecision: 6 }), /between/);
+  assert.throws(() => assertQuantityForUnit(1_000_001, { dimension: "WEIGHT", decimalPrecision: 3 }), /between/);
 });
 
 test("CSV parsing handles BOM, escaped quotes, and embedded newlines safely", () => {

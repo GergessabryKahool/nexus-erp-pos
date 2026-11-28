@@ -7,6 +7,7 @@ import { assertAuthFields, authEmail, deviceFingerprintValue, passwordResetInput
 import { createSession, readSession } from '../src/lib/security/session';
 import { hashOtpCode, passwordResetEmailConfigured, sendPasswordResetOtpEmail } from '../src/lib/security/password-reset';
 import { trustedClientAddress } from '../src/lib/security/trusted-client-address';
+import { parseUserUpdateRequest } from '../src/lib/security/user-update';
 
 process.env.SESSION_SECRET = 'unit-test-only-strong-session-secret-at-least-thirty-two-characters';
 const clientId = 'unit-test-client.apps.googleusercontent.com';
@@ -112,4 +113,16 @@ test('proxy client parsing rejects malformed IPv6 and canonicalizes equivalent a
   for (const value of ['::::', '1::2::3', '2001:db8:zz::1', '1:2:3:4:5:6:7:8:9', '999.1.2.3', 'a'.repeat(4097)]) {
     assert.equal(trustedClientAddress(value, '1'), null);
   }
+});
+
+test('user updates enforce strict field allow-lists and require permanent system.admin for password resets', () => {
+  const actorId = '11111111-1111-4111-8111-111111111111';
+  const targetId = '22222222-2222-4222-8222-222222222222';
+  const permanentAdmin = { id: actorId, username: 'admin', displayName: 'Admin', branchId: null, permissions: ['system.admin', 'users.manage'] };
+  const tempAdminWithoutPermanent = { id: actorId, username: 'temp', displayName: 'Temp', branchId: null, permissions: ['backend.users', 'users.manage'] };
+
+  assert.throws(() => parseUserUpdateRequest({ active: true, role: 'admin' }, actorId, targetId, permanentAdmin), /Unknown input field/);
+  assert.throws(() => parseUserUpdateRequest({ is_admin: true }, actorId, targetId, permanentAdmin), /Unknown input field/);
+  assert.throws(() => parseUserUpdateRequest({ password: 'new-strong-password' }, actorId, targetId, tempAdminWithoutPermanent), /permanent administrators/);
+  assert.equal(parseUserUpdateRequest({ password: 'new-strong-password' }, actorId, targetId, permanentAdmin).password, 'new-strong-password');
 });

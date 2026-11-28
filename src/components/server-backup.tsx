@@ -47,12 +47,14 @@ export default function ServerBackup({ lang }: { lang: 'ar' | 'en' }) {
         throw new Error(body.error || 'تعذر تجهيز النسخة الاحتياطية.');
       }
 
+      const disposition = response.headers.get('content-disposition') || '';
+      const serverFilename = /filename="([^"]+)"/i.exec(disposition)?.[1];
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       const dateStr = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = format === 'json' ? `nexus-erp-pos-${dateStr}-snapshot.json` : `nexus-erp-pos-${dateStr}.dump`;
+      a.download = serverFilename || (format === 'json' ? `nexus-erp-pos-${dateStr}-snapshot.json` : `nexus-erp-pos-${dateStr}.dump`);
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
 

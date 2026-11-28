@@ -5,11 +5,12 @@ import { positiveNumber, requiredUuid } from '@/lib/server/http';
 import { calculateReturnAmount } from '@/lib/domain/returns';
 import { amount, moveDrawer, paymentAccount, postJournal } from '@/lib/domain/ledger';
 import { postInventoryMovement } from '@/lib/domain/inventory';
-import { convertQuantity } from '@/lib/domain/units';
+import { convertQuantity, assertQuantityPrecision, assertQuantityForUnit } from '@/lib/domain/units';
 import { reversePoints,loyaltyAccount } from '@/lib/domain/crm';
 import { matchDevice } from '@/lib/domain/operations-rules';
 import { deviceIdentifiers } from '@/lib/domain/device-details';
 import { idempotentOperation } from '@/lib/domain/requests';
+import { ValidationError } from '@/lib/server/errors';
 
 type PendingReturn = { id: string; return_number: string };
 
@@ -17,7 +18,7 @@ export async function postSaleReturn(body:Record<string,any>,actor:Actor,existin
  if(pendingReturn&&!existingClient)throw new Error('Draft approval requires an existing transaction.');
  const saleId=requiredUuid(body?.saleId,'Sale');
  if(!Array.isArray(body.items)||!body.items.length||body.items.length>100)throw new Error('VALIDATION:Select 1–100 return lines.');
- const lines=body.items.map((line:Record<string,unknown>)=>({id:requiredUuid(line?.saleItemId,'Sale item'),quantity:positiveNumber(line?.quantity,'Return quantity'),condition:line?.condition||'RESELLABLE',batchId:line?.batchId?requiredUuid(line.batchId,'Batch'):null}));
+ const lines=body.items.map((line:Record<string,unknown>)=>{const quantity=positiveNumber(line?.quantity,'Return quantity');assertQuantityPrecision(quantity,6,'Return quantity');return{id:requiredUuid(line?.saleItemId,'Sale item'),quantity,condition:line?.condition||'RESELLABLE',batchId:line?.batchId?requiredUuid(line.batchId,'Batch'):null};});
  if(new Set(lines.map(line=>line.id)).size!==lines.length||lines.some(line=>!['RESELLABLE','DAMAGED'].includes(String(line.condition))))throw new Error('VALIDATION:Duplicate return line or invalid condition.');
  const requestedMethod=body.refundMethod||'CASH';if(!['CASH','CARD','BANK','WALLET','GIFT'].includes(requestedMethod))throw new Error('VALIDATION:Invalid refund method.');
  const work=async (client:PoolClient)=>{
@@ -29,14 +30,17 @@ export async function postSaleReturn(body:Record<string,any>,actor:Actor,existin
   const method=gift?'GIFT':requestedMethod;if(method==='GIFT'&&!gift)throw new Error('VALIDATION:This sale was not paid with a gift card.');
   const calculated=[];let total=0,tax=0;
   for(const line of lines){
-   const item=(await client.query('SELECT si.*,p.inventory_unit_id,p.track_batches,p.device_details FROM sale_items si JOIN products p ON p.id=si.product_id WHERE si.id=$1 AND si.sale_id=$2 FOR UPDATE OF si',[line.id,saleId])).rows[0];if(!item)throw new Error('VALIDATION:Item does not belong to this sale.');
+   const item=(await client.query('SELECT si.*,p.inventory_unit_id,p.track_batches,p.device_details,u.dimension,u.decimal_precision FROM sale_items si JOIN products p ON p.id=si.product_id JOIN units u ON u.id=si.unit_id WHERE si.id=$1 AND si.sale_id=$2 FOR UPDATE OF si',[line.id,saleId])).rows[0];if(!item)throw new Error('VALIDATION:Item does not belong to this sale.');
+   assertQuantityForUnit(line.quantity,{dimension:item.dimension,decimalPrecision:Number(item.decimal_precision)},'Return quantity');
    let deviceIdentity=item.device_details;
    if(item.bundle_snapshot&&Array.isArray(item.recipe_snapshot)){
+    if(!Number.isInteger(line.quantity))throw new ValidationError('Bundle return quantity must be a whole number.');
     const ids=item.recipe_snapshot.map((component:Record<string,unknown>)=>component.productId).filter((id:unknown)=>typeof id==='string');
     const componentDevices=(await client.query('SELECT device_details FROM products WHERE id=ANY($1::uuid[])',[ids])).rows.filter(component=>deviceIdentifiers(component.device_details).length);
     if(componentDevices.length>1)throw new Error('VALIDATION:This bundle contains more than one identified device; contact an administrator to process its return.');
     if(componentDevices.length)deviceIdentity=componentDevices[0].device_details;
    }
+   if(deviceIdentifiers(deviceIdentity).length&&!Number.isInteger(line.quantity))throw new ValidationError('Serialized device return quantity must be a whole number.');
    if(!existingClient&&deviceIdentifiers(deviceIdentity).length&&!matchDevice(deviceIdentity,body.deviceScans?.[line.id]))throw new Error('VALIDATION:امسح سيريال أو IMEI الجهاز الصحيح قبل اعتماد المرتجع.');
    const returned=Number((await client.query("SELECT COALESCE(SUM(i.quantity),0) AS quantity FROM return_items i JOIN returns r ON r.id=i.return_id WHERE i.sale_item_id=$1 AND r.status='COMPLETED'",[item.id])).rows[0].quantity);
    const value=calculateReturnAmount(Number(item.quantity),returned,line.quantity,Number(item.line_total));total=amount(total+value);tax=amount(tax+Number(item.tax_total)*line.quantity/Number(item.quantity));

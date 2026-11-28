@@ -9,13 +9,30 @@ import { hasSafeHsts, isPlaceholder, isValidCustomerMessageEndpoint, parseProduc
 
 test('shipped secret placeholders are rejected while synthetic test credentials are not', async () => {
   const template = await readFile(new URL('../.env.production.example', import.meta.url), 'utf8');
-  for (const key of ['SESSION_SECRET', 'RESEND_API_KEY', 'CUSTOMER_MESSAGE_TOKEN']) {
+  for (const key of ['SESSION_SECRET', 'RESEND_API_KEY', 'CUSTOMER_MESSAGE_TOKEN', 'BACKUP_ENCRYPTION_KEY']) {
     const value = new RegExp('^' + key + '=(.*)$', 'm').exec(template)?.[1].trim();
     assert.ok(value, key + ' exists in the shipped template');
     assert.equal(isPlaceholder(value), true, key + ' template value must not pass production validation');
   }
+  const devTemplate = await readFile(new URL('../.env.example', import.meta.url), 'utf8');
+  const devBackupKey = /^BACKUP_ENCRYPTION_KEY=(.*)$/m.exec(devTemplate)?.[1].trim();
+  assert.ok(devBackupKey, 'BACKUP_ENCRYPTION_KEY exists in .env.example');
+  assert.equal(isPlaceholder(devBackupKey), true);
   for (const value of [undefined, '', '  ', 'CHANGE_ME', 'change-me-now', 'REPLACE_WITH_PRIVATE_ADAPTER_TOKEN', 'replace-with-a-long-random-secret', 'YOUR_API_KEY', 'your-secret', 'URL_ENCODED_DATABASE_APP_PASSWORD']) assert.equal(isPlaceholder(value), true);
   for (const value of ['synthetic-test-provider-key', 'fixture-key', 'aF9rQn5V2mP8xW7kL0cD3sY6uH4jB1zE']) assert.equal(isPlaceholder(value), false);
+});
+
+test('gitignore excludes secret files, keys, backups and archive bundles, and leaked archive is removed', async () => {
+  const gitignore = await readFile(new URL('../.gitignore', import.meta.url), 'utf8');
+  const lines = new Set(gitignore.split(/\r?\n/).map(line => line.trim()).filter(Boolean));
+  for (const required of ['.env', '.env.local', '.env.production', '*.zip', '*.dump', '*.enc', '*.pem', '*.key', '*.p12', '*.pfx', '.local-backups/']) {
+    assert.equal(lines.has(required), true, `.gitignore must exclude ${required}`);
+  }
+  await assert.rejects(
+    () => readFile(new URL('../nexus.zip', import.meta.url)),
+    error => error?.code === 'ENOENT',
+    'legacy nexus.zip archive containing .env.local must stay removed'
+  );
 });
 
 test('production origin accepts public HTTPS origins and rejects template, private and credentialed values', () => {

@@ -303,11 +303,15 @@ export async function createTurboShipment(
       'SELECT product_name, quantity, unit_name FROM online_order_items WHERE order_id = $1',
       [orderId]
     ),
-    query<{ id: string }>(
-      "SELECT id FROM wallet_transfers WHERE online_order_id = $1 AND status = 'CONFIRMED' LIMIT 1",
+    query<{ id: string; status: string }>(
+      "SELECT id, status FROM wallet_transfers WHERE online_order_id = $1 AND status IN ('PENDING', 'CONFIRMED') ORDER BY created_at DESC LIMIT 1",
       [orderId]
     ),
   ]);
+  const walletTransfer = prepaidWalletRes.rows[0];
+  if (walletTransfer?.status === 'PENDING') {
+    throw new Error('VALIDATION:لا يمكن إرسال شحنة لطلب مرتبط بتحويل محفظة قيد المراجعة. يجب تأكيد أو رفض التحويل من المالية أولاً.');
+  }
   const orderSummary = itemsRes.rows.map(i => `${i.product_name} (${i.quantity} ${i.unit_name})`).join('، ') || 'طلب متجر';
 
   const details = { ...(order.delivery_details || {}) };
@@ -331,7 +335,7 @@ export async function createTurboShipment(
     throw new Error('VALIDATION:يجب إدخال عنوان التوصيل بالتفصيل.');
   }
 
-  const codAmount = prepaidWalletRes.rowCount ? 0 : Math.round(Number(order.total) * 100) / 100;
+  const codAmount = walletTransfer?.status === 'CONFIRMED' ? 0 : Math.round(Number(order.total) * 100) / 100;
   const payload = {
     government,
     area,

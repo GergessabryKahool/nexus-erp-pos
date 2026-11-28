@@ -90,11 +90,16 @@ test('sealed secrets and backup archives encrypt at rest cleanly', () => {
 
     delete process.env.BACKUP_ENCRYPTION_KEY;
     const raw = Buffer.from('PGDMP-TEST-PAYLOAD');
-    assert.equal(encryptBackupPayload(raw).encrypted, false);
+    assert.equal(encryptBackupPayload(raw, { requireEncryption: false }).encrypted, false);
+    assert.throws(() => encryptBackupPayload(raw, { requireEncryption: true }), /required/);
+    process.env.BACKUP_ENCRYPTION_KEY = 'REPLACE_WITH_BACKUP_ENCRYPTION_KEY_MIN_32_CHARS';
+    assert.throws(() => encryptBackupPayload(raw, { requireEncryption: false }), /placeholder/);
+    process.env.BACKUP_ENCRYPTION_KEY = 'too-short';
+    assert.throws(() => encryptBackupPayload(raw, { requireEncryption: false }), /at least 32/);
 
     const backupKey = 'backup-encryption-test-key-32-chars-minimum';
     process.env.BACKUP_ENCRYPTION_KEY = backupKey;
-    const enc = encryptBackupPayload(raw);
+    const enc = encryptBackupPayload(raw, { requireEncryption: true });
     assert.equal(enc.encrypted, true);
     assert.equal(enc.buffer.subarray(0, 5).toString('ascii'), 'ZENC1');
 

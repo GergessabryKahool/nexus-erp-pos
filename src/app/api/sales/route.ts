@@ -6,6 +6,7 @@ import { assertSameOrigin, jsonError, requiredString, requiredUuid } from '@/lib
 import { completeSale } from '@/lib/domain/sales';
 import { parseSaleRequest } from '@/lib/domain/sale-request';
 import { consumeRequestQuota } from '@/lib/server/request-rate-limit';
+import { ValidationError } from '@/lib/server/errors';
 
 export async function GET(request: Request) {
   try {
@@ -28,6 +29,9 @@ export async function POST(request: Request) {
     const quota = await consumeRequestQuota('sales.create', actor.id, 120, 60_000);
     if (!quota.allowed) return NextResponse.json({ error: 'Too many sales requests.' }, { status: 429, headers: { 'Retry-After': '60' } });
     const input = parseSaleRequest(await readJsonObject(request));
+    if (input.payments.some(payment => payment.method === 'WALLET')) {
+      throw new ValidationError('Wallet sales must be submitted through /api/checkout with transfer details.');
+    }
     assertActorBranch(actor, input.branchId);
     await assertWarehouseAccess(actor, input.warehouseId);
     if (input.items.some(item => (item.discount ?? 0) > 0)) await requirePermission('sales.discount');

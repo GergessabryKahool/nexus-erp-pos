@@ -7,7 +7,7 @@ import { ValidationError } from '@/lib/server/errors';
 export function parseCheckoutRequest(value: unknown) {
   const input = inputObject(value, 'Checkout');
   strictFields(input, ['sale', 'wallet']);
-  const sale = parseSaleRequest(input.sale);
+  const sale = parseSaleRequest(input.sale, { allowWallet: true });
   const wallet = input.wallet === undefined ? undefined : parseWalletCheckoutDraft(input.wallet);
   const walletTotal = amount(sale.payments.filter(payment => payment.method === 'WALLET').reduce((sum, payment) => sum + payment.amount, 0));
   if (walletTotal > 0 && !wallet) throw new ValidationError('Wallet payment details are required for checkout.');

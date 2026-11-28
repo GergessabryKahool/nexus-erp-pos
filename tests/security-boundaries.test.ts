@@ -4,6 +4,9 @@ import { Pool } from 'pg';
 import { assertSameOrigin, jsonError, readJsonObject } from '@/lib/server/http';
 import { ConflictError } from '@/lib/server/errors';
 import { parseSaleRequest } from '@/lib/domain/sale-request';
+import { completeSale } from '@/lib/domain/sales';
+import { postSaleReturn } from '@/lib/domain/sale-returns';
+import type { PoolClient } from 'pg';
 import { parsePreferences } from '@/lib/domain/preferences';
 import { parseReceiptRequest, parseRestaurantOrderRequest } from '@/lib/domain/operational-requests';
 import { transaction } from '@/lib/server/db';
@@ -20,8 +23,12 @@ const sale={requestKey:id,branchId:id,warehouseId:id,items:[{productId:id,unitId
 test('public checkout requires replay protection and rejects internal overrides, malformed lines and numeric coercion',()=>{
   assert.equal(parseSaleRequest(sale).requestKey,id);
   for(const value of [{...sale,requestKey:undefined},{...sale,stockAlreadyPosted:true},{...sale,onlineOrderId:id},{...sale,items:[null]},
-    {...sale,items:[{...sale.items[0],quantity:true}]},{...sale,items:[{...sale.items[0],quote:{unitPrice:0}}]},
-    {...sale,payments:[{method:'COURIER',amount:10}]},{...sale,tipTotal:true},{...sale,expectedTotal:'10'},
+    {...sale,items:[{...sale.items[0],quantity:true}]},{...sale,items:[{...sale.items[0],quantity:Number.MIN_VALUE}]},
+    {...sale,items:[{...sale.items[0],quantity:0.0000001}]},{...sale,items:[{...sale.items[0],quantity:1.0000001}]},
+    {...sale,items:[{...sale.items[0],quantity:1_000_001}]},{...sale,items:[{...sale.items[0],quantity:1e100}]},
+    {...sale,items:[{...sale.items[0],quote:{unitPrice:0}}]},
+    {...sale,payments:[{method:'COURIER',amount:10}]},{...sale,payments:[{method:'CARD',amount:1e-10}]},
+    {...sale,tipTotal:true},{...sale,tipTotal:1e12},{...sale,expectedTotal:'10'},
     {...sale,branchId:'not-a-uuid'},{...sale,notes:'x'.repeat(1001)}])assert.throws(()=>parseSaleRequest(value));
 });
 
@@ -102,4 +109,60 @@ test('central conflict mapping returns409 while arbitrary errors have generic me
     assert.equal(JSON.stringify(await response.json()).includes('secret'),false);
     assert.equal(JSON.stringify(log.mock.calls).includes('secret SQL'),false);
   }finally{log.mock.restore();}
+});
+
+test('server checkout and return enforce unit precision, disallow micro-quantity rounding to zero, and block fractional bundles or devices', async () => {
+  const actor: Actor = { id, username: 'cashier', displayName: 'Cashier', branchId: id, permissions: ['sales.create'] };
+
+  function makeSaleMockClient(unit: { dimension: string; decimal_precision: number }, price = 10): PoolClient {
+    return {
+      query: async (sql: string) => {
+        if (sql.includes('FROM warehouses')) return { rowCount: 1, rows: [{ id }] };
+        if (sql.includes('FROM settings')) return { rowCount: 1, rows: [{ value: {} }] };
+        if (sql.includes('FROM units')) return { rowCount: 1, rows: [unit] };
+        if (sql.includes('SELECT category_id, tax_rate FROM products')) return { rowCount: 1, rows: [{ category_id: null, tax_rate: '0' }] };
+        if (sql.includes('FROM product_prices')) return { rowCount: 1, rows: [{ price: String(price), cost: '5' }] };
+        if (sql.includes('FROM pricing_rules')) return { rowCount: 0, rows: [] };
+        if (sql.includes('SELECT device_details FROM products')) return { rowCount: 1, rows: [{ device_details: {} }] };
+        if (sql.includes('FROM recipes')) return { rowCount: 0, rows: [] };
+        return { rowCount: 0, rows: [] };
+      },
+    } as unknown as PoolClient;
+  }
+
+  await assert.rejects(
+    completeSale({ branchId: id, warehouseId: id, items: [{ productId: id, unitId: id, quantity: 0.5 }], payments: [{ method: 'CARD', amount: 5 }] }, id, makeSaleMockClient({ dimension: 'COUNT', decimal_precision: 0 })),
+    /whole number/,
+  );
+
+  await assert.rejects(
+    completeSale({ branchId: id, warehouseId: id, items: [{ productId: id, unitId: id, quantity: 0.000001 }], payments: [{ method: 'CARD', amount: 1 }] }, id, makeSaleMockClient({ dimension: 'WEIGHT', decimal_precision: 6 }, 10)),
+    /too small/,
+  );
+
+  function makeReturnMockClient(row: Record<string, unknown>): PoolClient {
+    return {
+      query: async (sql: string) => {
+        if (sql.includes('FROM sales WHERE')) return { rowCount: 1, rows: [{ id, branch_id: id, warehouse_id: id, customer_id: null }] };
+        if (sql.includes('FROM sale_items')) return { rowCount: 1, rows: [row] };
+        return { rowCount: 0, rows: [] };
+      },
+    } as unknown as PoolClient;
+  }
+
+  await assert.rejects(
+    postSaleReturn({ saleId: id, items: [{ saleItemId: id, quantity: 0.5, condition: 'RESELLABLE' }] }, actor, makeReturnMockClient({
+      id, product_id: id, unit_id: id, quantity: '1', line_total: '100', tax_total: '0',
+      dimension: 'WEIGHT', decimal_precision: 3, bundle_snapshot: true, recipe_snapshot: [{ productId: secondId, unitId: id, quantity: 1 }], device_details: {},
+    })),
+    /Bundle return quantity must be a whole number/,
+  );
+
+  await assert.rejects(
+    postSaleReturn({ saleId: id, items: [{ saleItemId: id, quantity: 0.5, condition: 'RESELLABLE' }] }, actor, makeReturnMockClient({
+      id, product_id: id, unit_id: id, quantity: '1', line_total: '5000', tax_total: '0',
+      dimension: 'WEIGHT', decimal_precision: 3, bundle_snapshot: false, recipe_snapshot: null, device_details: { imei1: '123456789012345' },
+    })),
+    /Serialized device return quantity must be a whole number/,
+  );
 });

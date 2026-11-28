@@ -111,6 +111,7 @@ try {
     APP_BASE_URL: 'https://pos.acme.com',
     TRUSTED_PROXY_HOPS: '1',
     EDGE_RATE_LIMIT_CONFIGURED: 'true',
+    BACKUP_ENCRYPTION_KEY: randomBytes(48).toString('base64url'),
     RESEND_API_KEY: 'synthetic-test-provider-key',
     PASSWORD_RESET_FROM: 'Nexus ERP POS <noreply@acme.com>',
     REQUIRE_CUSTOMER_MESSAGING: 'false',
@@ -131,6 +132,7 @@ try {
     };
     await check('healthy production fixture passes with separate runtime/migration roles', true, /Production preflight passed/);
     await check('exact shipped SESSION_SECRET placeholder is rejected', false, /Set SESSION_SECRET/, { SESSION_SECRET: 'REPLACE_WITH_A_UNIQUE_RANDOM_VALUE_AT_LEAST_32_CHARACTERS' });
+    await check('exact shipped BACKUP_ENCRYPTION_KEY placeholder is rejected', false, /Set BACKUP_ENCRYPTION_KEY/, { BACKUP_ENCRYPTION_KEY: 'REPLACE_WITH_BACKUP_ENCRYPTION_KEY_MIN_32_CHARS' });
     await check('exact shipped Resend key placeholder is rejected', false, /Configure RESEND_API_KEY/, { RESEND_API_KEY: 'REPLACE_WITH_RESEND_API_KEY' });
     await check('shipped adapter token placeholder is rejected', false, /Customer OTP\/status messaging/, { REQUIRE_CUSTOMER_MESSAGING: 'true', CUSTOMER_MESSAGE_ENDPOINT: 'https://messages.acme.com/v1/messages', CUSTOMER_MESSAGE_CHANNEL: 'whatsapp', CUSTOMER_MESSAGE_TOKEN: 'REPLACE_WITH_PRIVATE_ADAPTER_TOKEN' });
     await check('reserved sample adapter endpoint is rejected', false, /Customer OTP\/status messaging/, { REQUIRE_CUSTOMER_MESSAGING: 'true', CUSTOMER_MESSAGE_ENDPOINT: 'https://YOUR-MESSAGING-ADAPTER.example.com/v1/messages', CUSTOMER_MESSAGE_CHANNEL: 'whatsapp', CUSTOMER_MESSAGE_TOKEN: randomBytes(32).toString('base64url') });

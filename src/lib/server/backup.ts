@@ -7,12 +7,28 @@ import { transaction } from '@/lib/server/db';
 
 const execute = promisify(execFile);
 
-/** Encrypts a backup archive with AES-256-GCM when BACKUP_ENCRYPTION_KEY is configured. */
-export function encryptBackupPayload(payload: Buffer): { buffer: Buffer; encrypted: boolean } {
+function isPlaceholderBackupKey(value: string): boolean {
+  return /(?:replace[-_\s]*with|change[-_\s]*me|\byour[-_]|example\.(?:com|org|net))/i.test(value);
+}
+
+/** Encrypts a backup archive with AES-256-GCM; required in production. */
+export function encryptBackupPayload(
+  payload: Buffer,
+  options: { requireEncryption?: boolean } = {},
+): { buffer: Buffer; encrypted: boolean } {
   const secret = process.env.BACKUP_ENCRYPTION_KEY?.trim();
-  if (!secret) return { buffer: payload, encrypted: false };
+  const required = options.requireEncryption ?? process.env.NODE_ENV === 'production';
+  if (!secret) {
+    if (required) {
+      throw new Error('VALIDATION:BACKUP_ENCRYPTION_KEY (>= 32 chars) is required to export backups in production.');
+    }
+    return { buffer: payload, encrypted: false };
+  }
   if (secret.length < 32) {
     throw new Error('VALIDATION:BACKUP_ENCRYPTION_KEY must be at least 32 characters when configured.');
+  }
+  if (isPlaceholderBackupKey(secret)) {
+    throw new Error('VALIDATION:BACKUP_ENCRYPTION_KEY cannot use a placeholder sample value.');
   }
   const key = createHash('sha256').update(secret).digest();
   const iv = randomBytes(12);
@@ -45,9 +61,18 @@ export async function pgDumpBinary() {
 export async function createDatabaseBackup() {
   const connection = new URL(process.env.DATABASE_URL || '');
   const binary = await pgDumpBinary();
+  const pgEnv: NodeJS.ProcessEnv = {
+    ...process.env,
+    PGPASSWORD: decodeURIComponent(connection.password),
+    PGSSLMODE: connection.searchParams.get('sslmode') || (process.env.REQUIRE_DATABASE_TLS === 'true' ? 'verify-full' : 'prefer'),
+  };
+  for (const param of ['sslrootcert', 'sslcert', 'sslkey']) {
+    const value = connection.searchParams.get(param);
+    if (value) pgEnv[`PG${param.toUpperCase()}`] = value;
+  }
   const { stdout } = await execute(binary, ['--format=custom', '--no-owner', '--no-acl', '--host', connection.hostname, '--port', connection.port || '5432', '--username', decodeURIComponent(connection.username), '--dbname', decodeURIComponent(connection.pathname.slice(1))], {
     encoding: 'buffer', windowsHide: true, timeout: 60_000, maxBuffer: 64 * 1024 * 1024,
-    env: { ...process.env, PGPASSWORD: decodeURIComponent(connection.password), PGSSLMODE: connection.searchParams.get('sslmode') || 'prefer' },
+    env: pgEnv,
   });
   if (!stdout.subarray(0, 5).equals(Buffer.from('PGDMP'))) throw new Error('Backup did not produce a PostgreSQL archive.');
   return stdout;

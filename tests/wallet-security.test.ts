@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { authorizeWalletWebhook } from '../src/lib/security/wallet-webhook';
+import { authorizeWalletWebhook, signWalletWebhookPayload } from '../src/lib/security/wallet-webhook';
 import { parseEgyptianWalletSms, parseIncomingWalletSms, parseWalletAction, parseWalletCreate, parseWalletPage, walletAmount } from '../src/lib/domain/wallet-validation';
 import { assertWalletPermission, createPendingWalletTransfer, manualVerifyWalletTransfer, nextWalletStatus, sameWalletRequest, walletVerifyPermissions } from '../src/lib/domain/wallet-payments';
+import { parseSaleRequest } from '../src/lib/domain/sale-request';
+import { settleRestaurantOrder } from '../src/lib/domain/restaurant';
 import type { Actor } from '../src/lib/server/auth';
 import type { WalletTransferRow } from '../src/lib/domain/wallet-types';
 
@@ -15,15 +17,48 @@ const stored: WalletTransferRow = { id: transferId, provider: 'VODAFONE_CASH', m
   notes: null, verified_at: null, verified_by: null, created_at: '2026-10-20T00:00:00Z', branch_id: saleId,
   online_order_number: null, pos_sale_number: 'SALE-EXAMPLE', verified_by_name: null };
 
-test('wallet webhook fails closed when missing, weak, conflicting, or incorrect credentials', () => {
+test('wallet webhook requires HMAC-SHA256 signature with fresh timestamp and rejects static secrets or stale replays', () => {
   const secret = 'test-only-wallet-webhook-secret-32-characters';
-  assert.equal(authorizeWalletWebhook(new Headers(), undefined), 'unavailable');
-  assert.equal(authorizeWalletWebhook(new Headers(), 'short'), 'unavailable');
-  assert.equal(authorizeWalletWebhook(new Headers(), secret), 'unauthorized');
-  assert.equal(authorizeWalletWebhook(new Headers({ authorization: 'Bearer wrong' }), secret), 'unauthorized');
-  assert.equal(authorizeWalletWebhook(new Headers({ authorization: `Bearer ${secret}`, 'x-webhook-secret': secret }), secret), 'unauthorized');
-  assert.equal(authorizeWalletWebhook(new Headers({ authorization: `Bearer ${secret}` }), secret), 'authorized');
-  assert.equal(authorizeWalletWebhook(new Headers({ 'x-webhook-secret': secret }), secret), 'authorized');
+  const rawBody = JSON.stringify({ sender: 'Vodafone', body: 'تم استلام مبلغ 250 ج.م مرجع: VF982341' });
+  const nowMs = 1_700_000_000_000;
+  const ts = String(Math.floor(nowMs / 1000));
+  const sig = signWalletWebhookPayload(rawBody, secret, ts);
+
+  assert.equal(authorizeWalletWebhook(new Headers(), undefined, rawBody, nowMs), 'unavailable');
+  assert.equal(authorizeWalletWebhook(new Headers(), 'short', rawBody, nowMs), 'unavailable');
+  assert.equal(authorizeWalletWebhook(new Headers(), secret, rawBody, nowMs), 'unauthorized');
+  // Static bearer/header secret without HMAC signature must be rejected.
+  assert.equal(authorizeWalletWebhook(new Headers({ authorization: `Bearer ${secret}` }), secret, rawBody, nowMs), 'unauthorized');
+  assert.equal(authorizeWalletWebhook(new Headers({ 'x-webhook-secret': secret }), secret, rawBody, nowMs), 'unauthorized');
+  // Stale or far-future timestamps (> 300s) and tampered body payloads must be rejected.
+  assert.equal(authorizeWalletWebhook(new Headers({ 'x-webhook-timestamp': String(Number(ts) - 301), 'x-webhook-signature': signWalletWebhookPayload(rawBody, secret, Number(ts) - 301) }), secret, rawBody, nowMs), 'unauthorized');
+  assert.equal(authorizeWalletWebhook(new Headers({ 'x-webhook-timestamp': String(Number(ts) + 301), 'x-webhook-signature': signWalletWebhookPayload(rawBody, secret, Number(ts) + 301) }), secret, rawBody, nowMs), 'unauthorized');
+  assert.equal(authorizeWalletWebhook(new Headers({ 'x-webhook-timestamp': ts, 'x-webhook-signature': sig }), secret, rawBody + ' ', nowMs), 'unauthorized');
+  assert.equal(authorizeWalletWebhook(new Headers({ 'x-webhook-timestamp': ts, 'x-webhook-signature': 'sha256=' + '0'.repeat(64) }), secret, rawBody, nowMs), 'unauthorized');
+  // Valid HMAC + fresh timestamp authorizes the exact payload.
+  assert.equal(authorizeWalletWebhook(new Headers({ 'x-webhook-timestamp': ts, 'x-webhook-signature': sig }), secret, rawBody, nowMs), 'authorized');
+});
+
+test('direct POS sales and restaurant settlement reject unverified WALLET payments without wallet transfer records', async () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  assert.throws(
+    () => parseSaleRequest({
+      requestKey: id,
+      branchId: id,
+      warehouseId: id,
+      items: [{ productId: id, unitId: id, quantity: 1 }],
+      payments: [{ method: 'WALLET', amount: 100 }],
+    }),
+    /\/api\/checkout/,
+  );
+  await assert.rejects(
+    settleRestaurantOrder(id, { payments: [{ method: 'WALLET', amount: 100 }] }, cashier),
+    /verified wallet transfer/,
+  );
+  await assert.rejects(
+    settleRestaurantOrder(id, { payments: [{ method: 'CARD', amount: 100 }], tipTotal: -5 }, cashier),
+    /zero or greater/,
+  );
 });
 
 test('wallet creation requires exactly one valid target and rejects privileged or unbounded fields', () => {

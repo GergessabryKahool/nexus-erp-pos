@@ -59,8 +59,10 @@ export async function getOrRegisterDeviceStatus(params: {
   os?: string;
   ipAddress?: string;
   deviceName?: string;
+  authenticated?: boolean;
 }): Promise<DeviceStatusResult> {
   const fingerprint = sanitizeFingerprint(params.fingerprint);
+  const authenticated = Boolean(params.authenticated);
   const browser = params.browser === undefined ? undefined : authString(params.browser, 'Browser', 50);
   const os = params.os === undefined ? undefined : authString(params.os, 'Operating system', 50);
   const name = params.deviceName === undefined ? undefined : authString(params.deviceName, 'Device name', 100);
@@ -80,15 +82,33 @@ export async function getOrRegisterDeviceStatus(params: {
 
   let row = existing.rows[0];
 
+  // Do not let unauthenticated visitors populate or mutate authorized_devices when enforcement is off.
+  if (enforcement === 'off' && !authenticated) {
+    const derivedStatus: DeviceStatus = row
+      ? (row.status === 'active' && row.expires_at && new Date(row.expires_at).getTime() <= Date.now() ? 'expired' : row.status)
+      : 'active';
+    return {
+      authorized: true,
+      status: derivedStatus,
+      enforcement,
+      device: {
+        deviceFingerprint: fingerprint,
+        deviceName: '',
+        expiresAt: null,
+      },
+    };
+  }
+
   if (!row) {
     const defaultName = name || `جهاز جديد (${browser || 'متصفح'} - ${os || 'نظام'})`;
+    const pendingLimit = authenticated ? 500 : 50;
     const pendingCount = Number((await query<{ count: string }>("SELECT COUNT(*)::text AS count FROM authorized_devices WHERE status = 'pending'")).rows[0]?.count || 0);
-    if (pendingCount >= 500) {
+    if (pendingCount >= pendingLimit) {
       return {
         authorized: enforcement === 'off',
         status: 'pending',
         enforcement,
-        device: { deviceFingerprint: fingerprint, deviceName: defaultName.slice(0, 100), expiresAt: null },
+        device: { deviceFingerprint: fingerprint, deviceName: authenticated ? defaultName.slice(0, 100) : '', expiresAt: null },
       };
     }
     const insertRes = await query<{
@@ -111,17 +131,17 @@ export async function getOrRegisterDeviceStatus(params: {
       ]
     );
     row = insertRes.rows[0];
-  } else {
-      // Update last seen and ip
-      await query(
-        `UPDATE authorized_devices
-         SET last_seen_at = now(),
-             ip_address = COALESCE($2, ip_address),
-             browser = COALESCE($3, browser),
-             os = COALESCE($4, os)
-         WHERE id = $1`,
-        [row.id, params.ipAddress || null, browser || null, os || null]
-      );
+  } else if (authenticated) {
+    // Only authenticated sessions may refresh metadata on an already registered device.
+    await query(
+      `UPDATE authorized_devices
+       SET last_seen_at = now(),
+           ip_address = COALESCE($2, ip_address),
+           browser = COALESCE($3, browser),
+           os = COALESCE($4, os)
+       WHERE id = $1`,
+      [row.id, params.ipAddress || null, browser || null, os || null]
+    );
   }
 
   // Migration 030 stores pending/active/blocked only. Expiration is a derived
@@ -136,8 +156,8 @@ export async function getOrRegisterDeviceStatus(params: {
     enforcement,
     device: {
       deviceFingerprint: row.device_fingerprint,
-      deviceName: row.device_name,
-      expiresAt: row.expires_at ? new Date(row.expires_at).toISOString() : null,
+      deviceName: authenticated ? row.device_name : '',
+      expiresAt: authenticated && row.expires_at ? new Date(row.expires_at).toISOString() : null,
     },
   };
 }

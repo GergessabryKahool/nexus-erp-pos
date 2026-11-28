@@ -8,7 +8,8 @@ import { amount, paymentAccount, postJournal } from '@/lib/domain/ledger';
 import { earnPoints, spendGiftCard } from '@/lib/domain/crm';
 import { allocateDiscount } from '@/lib/domain/ticket';
 import { validateBundleDeviceScan } from '@/lib/domain/bundles';
-import { ConflictError } from '@/lib/server/errors';
+import { assertQuantityForUnit } from '@/lib/domain/units';
+import { ConflictError, ValidationError } from '@/lib/server/errors';
 
 export type SaleInput = {
   requestKey?: string; branchId:string;warehouseId:string;shiftId?:string|null;
@@ -51,6 +52,9 @@ export async function completeSale(input:SaleInput,actorId:string,existingClient
     if(coupon&&input.items.some(item=>Number(item.discount)>0))throw new Error('VALIDATION:Reward coupons cannot be combined with a manual discount.');
     const calculated=[];
     for(const item of input.items){
+      const unitRow=(await client.query<{dimension:string;decimal_precision:number}>('SELECT dimension,decimal_precision FROM units WHERE id=$1',[item.unitId])).rows[0];
+      if(!unitRow)throw new ValidationError('Selected unit was not found.');
+      assertQuantityForUnit(item.quantity,{dimension:unitRow.dimension,decimalPrecision:Number(unitRow.decimal_precision)},'Sale quantity');
       const quote=input.stockAlreadyPosted&&item.quote?item.quote:await calculatePrice(client,item.productId,item.unitId,input.branchId,group);
       if(!input.stockAlreadyPosted){
         const productRow=(await client.query<{device_details:Record<string,unknown>}>('SELECT device_details FROM products WHERE id=$1 FOR SHARE',[item.productId])).rows[0];
@@ -71,7 +75,9 @@ export async function completeSale(input:SaleInput,actorId:string,existingClient
         const components=(await client.query('SELECT device_details FROM products WHERE id=ANY($1::uuid[])',[recipe.map(line=>line.productId)])).rows;
         validateBundleDeviceScan(components.map(component=>({deviceDetails:component.device_details})),item.quantity,item.deviceScan);
       }
-      calculated.push({...item,bundleSnapshot:bundle,unitPrice:quote.unitPrice,unitCost:quote.unitCost,taxRate:quote.taxRate,gross:amount(quote.unitPrice*item.quantity),discount:amount(item.discount||0),tax:0,total:0});
+      const gross=amount(quote.unitPrice*item.quantity);
+      if(quote.unitPrice>0&&gross<=0)throw new ValidationError('Quantity is too small for the item price.');
+      calculated.push({...item,bundleSnapshot:bundle,unitPrice:quote.unitPrice,unitCost:quote.unitCost,taxRate:quote.taxRate,gross,discount:amount(item.discount||0),tax:0,total:0});
     }
     const subtotal=amount(calculated.reduce((sum,item)=>sum+item.gross,0));
     if(coupon){

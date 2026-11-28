@@ -30,6 +30,11 @@ const sessionSecret = process.env.SESSION_SECRET || process.env.AUTH_SECRET;
 if (isPlaceholder(sessionSecret) || sessionSecret.length < 32) fail('Set SESSION_SECRET (or AUTH_SECRET) to a unique random value of at least 32 characters.');
 else pass('Session signing secret meets the minimum length and is not a sample value.');
 
+const backupEncryptionKey = process.env.BACKUP_ENCRYPTION_KEY?.trim() || '';
+if (isPlaceholder(backupEncryptionKey) || backupEncryptionKey.length < 32) {
+  fail('Set BACKUP_ENCRYPTION_KEY to a unique random value of at least 32 characters for encrypted backups.');
+} else pass('Backup encryption key meets the minimum length and is not a sample value.');
+
 if (process.env.LICENSE_ENFORCEMENT !== 'required') fail('Set LICENSE_ENFORCEMENT=required for production activation enforcement.');
 else pass('Production license enforcement is required.');
 let licensePublicKey = process.env.LICENSE_PUBLIC_KEY_PEM?.replaceAll('\\n', '\n');

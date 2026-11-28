@@ -393,12 +393,19 @@ export default function BackendPage() {
   async function downloadBackup() { if (downloadingBackup) return; setDownloadingBackup(true);
     setError('');
     try {
-      const response = await fetch('/api/admin/backup', { method: 'POST', credentials: 'include' });
+      const response = await fetch('/api/admin/backup', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ format: 'dump' }),
+      });
       if (!response.ok) throw new Error(await responseError(response, 'تعذر إنشاء النسخة الاحتياطية.'));
+      const disposition = response.headers.get('content-disposition') || '';
+      const serverFilename = /filename="([^"]+)"/i.exec(disposition)?.[1];
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement('a');
       link.href = url;
-      link.download = `nexus-erp-pos-${new Date().toISOString().slice(0, 10)}.dump`;
+      link.download = serverFilename || `nexus-erp-pos-${new Date().toISOString().slice(0, 10)}.dump`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (cause) {

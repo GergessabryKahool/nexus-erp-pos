@@ -1,4 +1,34 @@
 import type { PoolClient } from 'pg';
+import { ValidationError } from '@/lib/server/errors';
+
+export const MIN_QUANTITY = 0.000001;
+export const MAX_QUANTITY = 1_000_000;
+export const MAX_MONETARY_AMOUNT = 100_000_000;
+
+export type UnitPrecision = {
+  dimension: string;
+  decimalPrecision: number;
+};
+
+/** Rejects quantities outside safe numeric bounds or exceeding the allowed decimal precision. */
+export function assertQuantityPrecision(quantity: number, maxDecimals = 6, label = 'Quantity'): void {
+  if (!Number.isFinite(quantity) || quantity < MIN_QUANTITY || quantity > MAX_QUANTITY) {
+    throw new ValidationError(`${label} must be between ${MIN_QUANTITY} and ${MAX_QUANTITY}.`);
+  }
+  const precision = Math.min(6, Math.max(0, Math.trunc(Number(maxDecimals) || 0)));
+  if (precision === 0 ? !Number.isInteger(quantity) : Math.abs(quantity - Number(quantity.toFixed(precision))) > 1e-9) {
+    throw new ValidationError(
+      precision === 0
+        ? `${label} for whole-unit items must be a whole number.`
+        : `${label} cannot have more than ${precision} decimal places.`
+    );
+  }
+}
+
+export function assertQuantityForUnit(quantity: number, unit: UnitPrecision, label = 'Quantity'): void {
+  const precision = unit.dimension === 'COUNT' ? 0 : unit.decimalPrecision;
+  assertQuantityPrecision(quantity, precision, label);
+}
 
 export async function convertQuantity(client: PoolClient, quantity: number, fromUnitId: string, toUnitId: string, productId?: string): Promise<number> {
   if (!Number.isFinite(quantity) || quantity <= 0) throw new Error('VALIDATION:Quantity must be greater than zero.');
