@@ -113,7 +113,7 @@ async function supervisor() {
     fixture.stderr.on('data', value => { output = (output + value).slice(-8192); });
     await bounded('fixture startup', (async () => { while (!output.includes('READY ' + base)) { if (fixture.exitCode !== null) throw new Error('Owned fixture failed to start.'); await delay(100); } })(), 25000);
     metadata = JSON.parse(await readFile(`docs/audit/${fixtureRun}/browser-fixture.json`, 'utf8'));
-    assert.match(metadata.database, /^nexus_browser_\d{13}_[a-f0-9]{12}$/); assert.equal(metadata.base, base);
+    assert.match(metadata.database, /^zain_browser_\d{13}_[a-f0-9]{12}$/); assert.equal(metadata.base, base);
     process.loadEnvFile('.env.local'); const source = new URL(process.env.DATABASE_URL);
     assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(source.hostname)); assert.notEqual(source.pathname, '/' + metadata.database);
     const fixtureUrl = new URL(source); fixtureUrl.pathname = '/' + metadata.database;

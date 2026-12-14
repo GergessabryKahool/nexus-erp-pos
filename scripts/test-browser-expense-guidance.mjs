@@ -62,7 +62,7 @@ try {
     await new Promise(r => setTimeout(r, 100));
   }
   const metadata = JSON.parse(await readFile(`docs/audit/${runId}/browser-fixture.json`, 'utf8'));
-  assert.match(metadata.database, /^nexus_browser_\d{13}_[a-f0-9]{12}$/); assert.equal(metadata.base, base);
+  assert.match(metadata.database, /^zain_browser_\d{13}_[a-f0-9]{12}$/); assert.equal(metadata.base, base);
   process.loadEnvFile('.env.local'); const url = new URL(process.env.DATABASE_URL);
   assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)); assert.notEqual(url.pathname, '/' + metadata.database);
   url.pathname = '/' + metadata.database;

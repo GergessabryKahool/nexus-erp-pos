@@ -6,7 +6,7 @@ import { testReturnDrafts } from './test-return-drafts.mjs';
 import { testResourceLifecycles } from './test-resource-lifecycles.mjs';
 import { testCommerce } from './test-commerce.mjs';
 import assert from 'node:assert/strict';
-import { generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto';
+import { createDecipheriv, createHash, generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { once } from 'node:events';
@@ -25,8 +25,8 @@ import { testLicense } from './test-license.mjs';
 process.loadEnvFile('.env.local');
 const sourceUrl = new URL(process.env.DATABASE_URL);
 if (!['localhost', '127.0.0.1', '[::1]'].includes(sourceUrl.hostname)) throw new Error('Integration tests require local PostgreSQL. No remote database is modified.');
-const testName = `nexus_review_${Date.now()}_${randomBytes(4).toString('hex')}`;
-if (!/^nexus_review_\d+_[a-f0-9]{8}$/.test(testName)) throw new Error('Unsafe test database name.');
+const testName = `gerges_review_${Date.now()}_${randomBytes(4).toString('hex')}`;
+if (!/^gerges_review_\d+_[a-f0-9]{8}$/.test(testName)) throw new Error('Unsafe test database name.');
 const testUrl = new URL(sourceUrl); testUrl.pathname = `/${testName}`;
 const password = randomBytes(24).toString('base64url');
 const apiRegressionsOnly=process.argv.includes('--api-regressions-only');
@@ -37,7 +37,8 @@ const googleAuthBindingsOnly=process.argv.includes('--google-auth-bindings-only'
 const licenseKeyPair=licenseOnly?generateKeyPairSync('ed25519'):null;
 const googleTestKeys=googleAuthBindingsOnly?generateKeyPairSync('rsa',{modulusLength:2048}):null;
 const googleClientId='local-google-audit.apps.googleusercontent.com',googleTestKid='google-local-auth-test';
-const env = { ...process.env, TURBO_API_KEY: process.argv.includes('--commerce-only')?'fixture-key':'', TURBO_CLIENT_CODE: process.argv.includes('--commerce-only')?'fixture-client':'', DATABASE_URL: testUrl.toString(), PGOPTIONS: '-c timezone=UTC', SESSION_SECRET: randomBytes(48).toString('hex'), SEED_ADMIN_PASSWORD: password, SEED_ADMIN_EMAIL: 'review@example.test', APP_BASE_URL: apiRegressionsOnly?'https://example.test':'', RESEND_API_KEY: apiRegressionsOnly?'synthetic-recovery-key':'', PASSWORD_RESET_FROM: apiRegressionsOnly?'fixture@example.test':'', TEST_RECOVERY_TRANSPORT:apiRegressionsOnly?'1':'', CUSTOMER_MESSAGE_ENDPOINT: '', CUSTOMER_MESSAGE_TOKEN: '', CUSTOMER_MESSAGE_CHANNEL: '', LICENSE_ENFORCEMENT:licenseOnly?'required':'off', LICENSE_PUBLIC_KEY_PATH:'', LICENSE_PUBLIC_KEY_PEM:licenseKeyPair?.publicKey.export({type:'spki',format:'pem'}).toString()||'', LICENSE_INSTANCE_SECRET:licenseOnly?randomBytes(48).toString('base64url'):'', LICENSE_INSTANCE_SECRET_PATH:'', ENABLE_PUBLIC_REGISTRATION: 'true', NEXT_TELEMETRY_DISABLED: '1' };
+const backupEncryptionKey = randomBytes(48).toString('base64url');
+const env = { ...process.env, TURBO_API_KEY: process.argv.includes('--commerce-only')?'fixture-key':'', TURBO_CLIENT_CODE: process.argv.includes('--commerce-only')?'fixture-client':'', DATABASE_URL: testUrl.toString(), PGOPTIONS: '-c timezone=UTC', SESSION_SECRET: randomBytes(48).toString('hex'), BACKUP_ENCRYPTION_KEY: backupEncryptionKey, SEED_ADMIN_PASSWORD: password, SEED_ADMIN_EMAIL: 'review@example.test', APP_BASE_URL: apiRegressionsOnly?'https://example.test':'', RESEND_API_KEY: apiRegressionsOnly?'synthetic-recovery-key':'', PASSWORD_RESET_FROM: apiRegressionsOnly?'fixture@example.test':'', TEST_RECOVERY_TRANSPORT:apiRegressionsOnly?'1':'', CUSTOMER_MESSAGE_ENDPOINT: '', CUSTOMER_MESSAGE_TOKEN: '', CUSTOMER_MESSAGE_CHANNEL: '', LICENSE_ENFORCEMENT:licenseOnly?'required':'off', LICENSE_PUBLIC_KEY_PATH:'', LICENSE_PUBLIC_KEY_PEM:licenseKeyPair?.publicKey.export({type:'spki',format:'pem'}).toString()||'', LICENSE_INSTANCE_SECRET:licenseOnly?randomBytes(48).toString('base64url'):'', LICENSE_INSTANCE_SECRET_PATH:'', ENABLE_PUBLIC_REGISTRATION: 'true', NEXT_TELEMETRY_DISABLED: '1' };
 if (process.argv.includes('--commerce-only')) env.TURBO_WEBHOOK_SECRET = randomBytes(48).toString('base64url');
 if (turboPermissionBindingsOnly) env.TURBO_WEBHOOK_SECRET = randomBytes(48).toString('base64url');
 // Unrelated provider credentials never propagate from the operational env into
@@ -821,7 +822,12 @@ try {
   });
   await check('PostgreSQL backup exports a real archive from the isolated database',async()=>{
     const response=await fetch(base+'/api/admin/backup',{method:'POST',headers:{Origin:base,Cookie:cookie,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(60000)});
-    assert.equal(response.status,200);const bytes=Buffer.from(await response.arrayBuffer());assert.equal(bytes.subarray(0,5).toString(),'PGDMP');assert.ok(bytes.length>1000);
+    assert.equal(response.status,200);const rawBytes=Buffer.from(await response.arrayBuffer());
+    assert.equal(rawBytes.subarray(0,5).toString(),'ZENC1');
+    const decipher=createDecipheriv('aes-256-gcm',createHash('sha256').update(backupEncryptionKey).digest(),rawBytes.subarray(5,17));
+    decipher.setAuthTag(rawBytes.subarray(17,33));
+    const bytes=Buffer.concat([decipher.update(rawBytes.subarray(33)),decipher.final()]);
+    assert.equal(bytes.subarray(0,5).toString(),'PGDMP');assert.ok(bytes.length>1000);
     const restoreName=testName+'_restore';const restoreUrl=new URL(sourceUrl);restoreUrl.pathname='/'+restoreName;
     await adminPool.query(`CREATE DATABASE "${restoreName}"`);
     const restored=new pg.Pool({connectionString:restoreUrl.toString()});

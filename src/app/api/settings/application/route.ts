@@ -5,7 +5,7 @@ import { assertSameOrigin, jsonError, readJsonObject } from '@/lib/server/http';
 import { memoryCache } from '@/lib/server/memory-cache';
 
 const defaults = {
-  company: 'Nexus ERP POS', legalName: '', phone: '', email: '', address: '',
+  company: 'Nexus POS', legalName: '', phone: '', email: '', address: '',
   receiptFooter: 'شكرًا لزيارتكم', systemMode: 'hybrid', currency: 'EGP',
   allowCredit: true, customerRequired: false, maxDiscount: 100,
   printAfterSale: false, holdSales: true, barcodeAutoFocus: true, tax: 14, allowNegativeStock: false,

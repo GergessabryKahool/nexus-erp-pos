@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { currentLicenseState, LicenseConfigurationError } from '@/lib/security/license';
 import { activateLicenseCode } from '@/lib/security/license-activation';
 
-const PRODUCT_ID = 'nexus-erp-pos';
+const PRODUCT_ID = 'gerges-pos';
 
 export async function readLicensePrivateKey(): Promise<KeyObject | null> {
   const pemInline = process.env.LICENSE_PRIVATE_KEY_PEM?.trim();

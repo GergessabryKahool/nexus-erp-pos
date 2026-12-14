@@ -37,7 +37,7 @@ function generateRandomHex(length: number): string {
 export function getOrCreateDeviceFingerprint(): string {
   if (typeof window === 'undefined') return 'SERVER-DEVICE';
 
-  const STORAGE_KEY = 'nexus_erp_pos_device_id';
+  const STORAGE_KEY = 'gerges_pos_device_id';
   try {
     let stored = localStorage.getItem(STORAGE_KEY);
     if (stored && stored.startsWith('DEV-') && stored.length >= 16) {

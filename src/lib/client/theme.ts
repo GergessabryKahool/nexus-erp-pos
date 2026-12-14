@@ -10,6 +10,6 @@ export function parseStoredTheme(value: string | null): SiteTheme {
 }
 
 export function readStoredTheme(): SiteTheme {
-  try { return parseStoredTheme(localStorage.getItem('nexus-theme')); }
+  try { return parseStoredTheme(localStorage.getItem('gerges-theme')); }
   catch { return 'dark'; }
 }

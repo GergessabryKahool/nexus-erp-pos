@@ -3,8 +3,8 @@ import { assertActorBranch,type Actor } from '@/lib/server/auth';
 import { unsubscribeToken } from '@/lib/security/unsubscribe';
 export type MailSender=(payload:Record<string,unknown>,key:string)=>Promise<{id:string}>;
 export const resendSender:MailSender=async(payload,key)=>{
- const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify(payload),signal:AbortSignal.timeout(10000)});
- if(!response.ok)throw new Error('Email provider rejected the request ('+response.status+').');const data=await response.json();if(typeof data.id!=='string')throw new Error('Invalid email provider response.');return{id:data.id};
+ const response=await fetch('https://api.resend.com/emails',{method:'POST',redirect:'error',headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify(payload),signal:AbortSignal.timeout(10000)});
+ if(!response.ok){await response.body?.cancel().catch(()=>{});throw new Error('Email provider rejected the request ('+response.status+').');}const data=await response.json();if(typeof data.id!=='string')throw new Error('Invalid email provider response.');return{id:data.id};
 };
 export async function dispatchCampaign(id:string,actor:Actor,sender:MailSender=resendSender){
  if(!process.env.RESEND_API_KEY||!process.env.PASSWORD_RESET_FROM||!process.env.APP_BASE_URL)throw new Error('VALIDATION:Configure RESEND_API_KEY, PASSWORD_RESET_FROM and APP_BASE_URL before sending campaigns.');

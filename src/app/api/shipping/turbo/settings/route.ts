@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireActor } from '@/lib/server/auth';
 import { assertSameOrigin, jsonError, readJsonObject } from '@/lib/server/http';
+import { trustedForwardedValue } from '@/lib/security/trusted-client-address';
 import { getTurboConfig, saveTurboConfig, turbo } from '@/lib/server/turbo';
 
 export async function GET(request: Request) {
@@ -11,8 +12,19 @@ export async function GET(request: Request) {
     }
 
     const config = await getTurboConfig();
-    const url = new URL(request.url);
-    const webhookUrl = `${url.protocol}//${url.host}/api/shipping/turbo/webhook`;
+    let origin: string | null = null;
+    const configuredBase = process.env.APP_BASE_URL?.trim();
+    if (configuredBase) {
+      try { origin = new URL(configuredBase).origin; } catch { origin = null; }
+    }
+    if (!origin) {
+      const forwardedProto = trustedForwardedValue(request.headers.get('x-forwarded-proto'), process.env.TRUSTED_PROXY_HOPS)?.toLowerCase();
+      const forwardedHost = trustedForwardedValue(request.headers.get('x-forwarded-host'), process.env.TRUSTED_PROXY_HOPS);
+      if ((forwardedProto === 'http' || forwardedProto === 'https') && forwardedHost && !/[/?#\s\\@]/.test(forwardedHost)) {
+        origin = `${forwardedProto}://${forwardedHost}`;
+      }
+    }
+    const webhookUrl = `${origin || new URL(request.url).origin}/api/shipping/turbo/webhook`;
 
     const maskedKey = config.apiKey ? '********' : '';
 

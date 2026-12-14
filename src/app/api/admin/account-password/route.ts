@@ -35,7 +35,7 @@ export async function POST(request: Request) {
       if (!user || !(await verifyPassword(currentPassword, user.password_hash))) {
         throw new Error('VALIDATION:Current password is incorrect.');
       }
-      await client.query('UPDATE users SET password_hash=$2,updated_at=now() WHERE id=$1', [actor.id, newHash]);
+      await client.query('UPDATE users SET password_hash=$2,failed_login_count=0,locked_until=NULL,updated_at=now() WHERE id=$1', [actor.id, newHash]);
       await client.query('UPDATE auth_sessions SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL', [actor.id]);
       await client.query('UPDATE password_reset_requests SET used_at=now() WHERE user_id=$1 AND used_at IS NULL', [actor.id]);
       await client.query('UPDATE password_reset_codes SET used_at=now() WHERE user_id=$1 AND used_at IS NULL', [actor.id]);

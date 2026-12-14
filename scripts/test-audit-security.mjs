@@ -12,7 +12,7 @@ import pg from 'pg';
 const BASE = 'http://127.0.0.1:4339';
 const PORT = 4339;
 const REPORT = 'docs/audit/integration-validation.json';
-const DATABASE_PATTERN = /^nexus_audit_\d{13}_[a-f0-9]{12}$/u;
+const DATABASE_PATTERN = /^zain_audit_\d{13}_[a-f0-9]{12}$/u;
 const results = [];
 const startedAt = new Date().toISOString();
 let maintenance;
@@ -61,7 +61,7 @@ async function request(path, body, expected = 200, method = body === undefined ?
 }
 function cookieFrom(response) {
   const entries = response.headers.getSetCookie?.() ?? [response.headers.get('set-cookie') ?? ''];
-  const value = entries.find(entry => entry.startsWith('nexus_session='))?.split(';', 1)[0];
+  const value = entries.find(entry => entry.startsWith('gerges_session='))?.split(';', 1)[0];
   ensure(value && value.length > 30, 'Expected session cookie.');
   return value;
 }
@@ -130,7 +130,7 @@ try {
   maintenanceUrl.pathname = '/postgres';
   maintenanceUrl.search = ''; // Connection-string query parameters cannot redirect host/service.
   maintenanceUrl.hash = '';
-  testName = `nexus_audit_${Date.now()}_${randomBytes(6).toString('hex')}`;
+  testName = `zain_audit_${Date.now()}_${randomBytes(6).toString('hex')}`;
   ensure(DATABASE_PATTERN.test(testName), 'Generated database name rejected.');
   testUrl = new URL(maintenanceUrl);
   testUrl.pathname = `/${testName}`;

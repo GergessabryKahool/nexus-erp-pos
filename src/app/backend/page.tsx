@@ -20,6 +20,8 @@ type BackendUser = {
   active: boolean;
   lastLoginAt: string | null;
   branchName: string | null;
+  googleLinked?: boolean;
+  permissionCount?: number;
   grants: Grant[];
 };
 type Overview = {
@@ -28,6 +30,14 @@ type Overview = {
   applicationSettings: null | {
     company?: string; systemMode?: string; currency?: string; tax?: number; maxDiscount?: number;
     allowCredit?: boolean; customerRequired?: boolean; printAfterSale?: boolean; holdSales?: boolean; barcodeAutoFocus?: boolean;
+  };
+  googleAuth?: {
+    configured: boolean;
+    frontendConfigured: boolean;
+    backendConfigured: boolean;
+    idsMatch: boolean;
+    clientIdPreview: string | null;
+    linkedUsersCount: number;
   };
   grantablePermissions: string[];
   database: { status: string; name: string; version: string; size: string; encoding: string; checkedAt: string };
@@ -93,7 +103,7 @@ export default function BackendPage() {
   const initialAccessLoaded = useRef(false);
 
   useEffect(() => {
-    const t = (document.documentElement.dataset.theme as 'light' | 'dark') || (localStorage.getItem('nexus-theme') as 'light' | 'dark') || 'dark';
+    const t = (document.documentElement.dataset.theme as 'light' | 'dark') || (localStorage.getItem('gerges-theme') as 'light' | 'dark') || 'dark';
     setTheme(t);
     document.documentElement.dataset.theme = t;
   }, []);
@@ -102,13 +112,13 @@ export default function BackendPage() {
     const next = theme === 'light' ? 'dark' : 'light';
     setTheme(next);
     document.documentElement.dataset.theme = next;
-    localStorage.setItem('nexus-theme', next);
+    localStorage.setItem('gerges-theme', next);
   }
 
   useEffect(() => {
     const handleRefresh = () => { void load(true); };
-    window.addEventListener('nexus-bootstrap-refresh', handleRefresh);
-    return () => window.removeEventListener('nexus-bootstrap-refresh', handleRefresh);
+    window.addEventListener('gerges-bootstrap-refresh', handleRefresh);
+    return () => window.removeEventListener('gerges-bootstrap-refresh', handleRefresh);
   }, []);
 
   async function load(background = false) {
@@ -191,7 +201,7 @@ export default function BackendPage() {
   }, [autoRefresh]);
 
   function downloadCsv(filename: string, rows: string[][]) {
-    const csv = rows.map(row => row.map(value => `"${value.replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""')}"`).join(',')).join('\n');
+    const csv = rows.map(row => row.map(value => `"${value.replace(/^(?:[\t\r\n\v\f ]*[=+\-@]|[\t\r\n])/, "'$&").replaceAll('"', '""')}"`).join(',')).join('\n');
     const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -405,7 +415,7 @@ export default function BackendPage() {
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement('a');
       link.href = url;
-      link.download = serverFilename || `nexus-erp-pos-${new Date().toISOString().slice(0, 10)}.dump`;
+      link.download = serverFilename || `nexus-pos-${new Date().toISOString().slice(0, 10)}.dump`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (cause) {
@@ -432,7 +442,7 @@ export default function BackendPage() {
           <div className="glass-card-topbar">
             <div className="glass-badge">
               <span className="badge-dot" />
-              <span>Nexus ERP POS • حماية الباك إند</span>
+              <span>Nexus POS • حماية الباك إند</span>
             </div>
           </div>
 
@@ -530,9 +540,9 @@ export default function BackendPage() {
             setAuthStatus('authorized');
             void load();
           }}
-          systemName="Nexus ERP POS — Backend"
+          systemName="Nexus POS — Backend"
           allowRegister={false}
-          allowSocial={false}
+          allowSocial={true}
           subtitle="لوحة تحكم النظام والإدارة المركزية — تسجيل دخول الإدارة فقط"
         />
       );
@@ -563,7 +573,7 @@ export default function BackendPage() {
 
   return <main className="backend-page" dir="rtl">
     <header className="backend-header">
-      <div><a className="backend-eyebrow backend-home-link" href="/backend" aria-label="الصفحة الرئيسية للباك إند">Nexus ERP POS / Backend</a><h1>لوحة تحكم الباك إند</h1><p>مركز آمن لمراقبة النظام وإدارة الوصول والتشغيل.</p></div>
+      <div><a className="backend-eyebrow backend-home-link" href="/backend" aria-label="الصفحة الرئيسية للباك إند">Nexus POS / Backend</a><h1>لوحة تحكم الباك إند</h1><p>مركز آمن لمراقبة النظام وإدارة الوصول والتشغيل.</p></div>
       <div className="backend-actions">
         <span className="backend-user">{data.actor.displayName} (@{data.actor.username})</span>
         {data.capabilities.license && <a href="#license">الترخيص والتفعيل</a>}
@@ -645,17 +655,38 @@ export default function BackendPage() {
       </>}
     </section>}
 
+    <section className="backend-card">
+      <div className="backend-section-head">
+        <div>
+          <span className="backend-eyebrow">مصادقة Google OAuth</span>
+          <h2>ربط تسجيل الدخول بحساب Google</h2>
+          <p>الحسابات المربوطة تفتح بصلاحياتها الأصلية، وأي حساب جديد عبر Google أو التسجيل المباشر يُنشأ كمستخدم عادي بـ 0 صلاحيات حتى يعتمدها المسؤول.</p>
+        </div>
+        <span className={data.googleAuth?.configured ? 'backend-active' : 'backend-inactive'}>
+          {data.googleAuth?.configured
+            ? (data.googleAuth.idsMatch ? 'مفعل في الموقع والباك إند' : 'مفعل جزئياً')
+            : 'غير مهيأ'}
+        </span>
+      </div>
+      <div className="site-config-summary">
+        <div><span>الواجهة الأمامية (الموقع)</span><strong>{data.googleAuth?.frontendConfigured ? 'مربوط ومفعل' : 'غير مفعل'}</strong></div>
+        <div><span>خادم التحقق (الباك إند)</span><strong>{data.googleAuth?.backendConfigured ? 'مربوط ومفعل' : 'غير مفعل'}</strong></div>
+        <div><span>الحسابات المربوطة بـ Google</span><strong>{Number(data.googleAuth?.linkedUsersCount ?? 0).toLocaleString('en-US')} حساب</strong></div>
+        <div><span>معرّف العميل</span><strong dir="ltr">{data.googleAuth?.clientIdPreview || 'غير مضبوط'}</strong></div>
+      </div>
+    </section>
+
     <section className="backend-stats">{(Object.keys(labels) as Array<keyof Overview['counts']>).map(key => <article className="backend-stat" key={key}><span>{labels[key]}</span><strong>{Number(data.counts[key]).toLocaleString('en-US')}</strong></article>)}</section>
 
     <section className="backend-card quick-actions">
       <div><h2>إجراءات سريعة</h2><p>أدوات مراجعة وتصدير متاحة بحسب صلاحياتك.</p></div>
-      <div className="quick-actions-buttons">{data.capabilities.users && <button onClick={exportUsers}>تصدير الحسابات CSV</button>}{data.capabilities.audit && <button onClick={exportActivity}>تصدير النشاط CSV</button>}{data.capabilities.backup && <button onClick={() => void downloadBackup()}>تنزيل نسخة احتياطية</button>}<button onClick={() => void load()}>فحص قاعدة البيانات الآن</button><label><input type="checkbox" checked={autoRefresh} onChange={event => setAutoRefresh(event.target.checked)} /> تحديث تلقائي كل 30 ثانية</label></div>
+      <div className="quick-actions-buttons">{data.capabilities.users && <button type="button" onClick={exportUsers}>تصدير الحسابات CSV</button>}{data.capabilities.audit && <button type="button" onClick={exportActivity}>تصدير النشاط CSV</button>}{data.capabilities.backup && <button type="button" onClick={() => void downloadBackup()}>تنزيل نسخة احتياطية</button>}<button type="button" onClick={() => void load()}>فحص قاعدة البيانات الآن</button><label><input type="checkbox" checked={autoRefresh} onChange={event => setAutoRefresh(event.target.checked)} /> تحديث تلقائي كل 30 ثانية</label></div>
     </section>
 
     {data.capabilities.users && <section className="backend-card">
-      <div className="backend-section-head"><div><h2>الحسابات</h2><p>بيانات أساسية فقط، بدون كلمات المرور أو الأسرار.</p></div><div className="backend-section-actions"><a href="/?tab=settings-users">إدارة المستخدمين</a><button onClick={exportUsers}>تصدير</button></div></div>
-      <div className="backend-filters"><input value={userSearch} onChange={event => setUserSearch(event.target.value)} placeholder="بحث بالاسم أو المستخدم أو البريد..." /><select value={userFilter} onChange={event => setUserFilter(event.target.value as typeof userFilter)}><option value="all">كل الحالات</option><option value="active">نشط فقط</option><option value="inactive">موقوف فقط</option></select></div>
-      <div className="backend-table-wrap"><table><thead><tr><th>المستخدم</th><th>البريد</th><th>الفرع</th><th>آخر دخول</th><th>الحالة</th>{data.capabilities.userManagement && <th>إجراء</th>}</tr></thead><tbody>{filteredUsers.map(user => <tr key={user.id}><td><strong>{user.displayName}</strong><small>@{user.username}</small></td><td>{user.email || '—'}</td><td>{user.branchName || 'كل الفروع'}</td><td>{user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString('en-GB') : 'لم يدخل بعد'}</td><td><span className={user.active ? 'backend-active' : 'backend-inactive'}>{user.active ? 'نشط' : 'موقوف'}</span></td>{data.capabilities.userManagement && <td><button className="user-toggle" onClick={() => void toggleUser(user.id, user.active)}>{user.active ? 'إيقاف' : 'تفعيل'}</button></td>}</tr>)}{filteredUsers.length === 0 && <tr><td colSpan={data.capabilities.userManagement ? 6 : 5}>لا توجد حسابات مطابقة.</td></tr>}</tbody></table></div>
+      <div className="backend-section-head"><div><h2>الحسابات</h2><p>بيانات أساسية فقط، بدون كلمات المرور أو الأسرار.</p></div><div className="backend-section-actions"><a href="/?tab=settings-users">إدارة المستخدمين</a><button type="button" onClick={exportUsers}>تصدير</button></div></div>
+      <div className="backend-filters"><input aria-label="بحث في الحسابات" value={userSearch} onChange={event => setUserSearch(event.target.value)} placeholder="بحث بالاسم أو المستخدم أو البريد..." /><select aria-label="تصفية الحسابات حسب الحالة" value={userFilter} onChange={event => setUserFilter(event.target.value as typeof userFilter)}><option value="all">كل الحالات</option><option value="active">نشط فقط</option><option value="inactive">موقوف فقط</option></select></div>
+      <div className="backend-table-wrap"><table><thead><tr><th>المستخدم</th><th>البريد</th><th>الفرع</th><th>الربط والصلاحيات</th><th>آخر دخول</th><th>الحالة</th>{data.capabilities.userManagement && <th>إجراء</th>}</tr></thead><tbody>{filteredUsers.map(user => <tr key={user.id}><td><strong>{user.displayName}</strong><small>@{user.username}</small></td><td>{user.email || '—'}</td><td>{user.branchName || 'كل الفروع'}</td><td><div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>{user.googleLinked && <span className="backend-active">Google مربوط</span>}<span className={Number(user.permissionCount ?? 0) === 0 ? 'backend-inactive' : 'backend-active'}>{Number(user.permissionCount ?? 0) === 0 ? '0 صلاحيات (مستخدم عادي)' : `${user.permissionCount} صلاحية`}</span></div></td><td>{user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString('en-GB') : 'لم يدخل بعد'}</td><td><span className={user.active ? 'backend-active' : 'backend-inactive'}>{user.active ? 'نشط' : 'موقوف'}</span></td>{data.capabilities.userManagement && <td><button type="button" className="user-toggle" onClick={() => void toggleUser(user.id, user.active)}>{user.active ? 'إيقاف' : 'تفعيل'}</button></td>}</tr>)}{filteredUsers.length === 0 && <tr><td colSpan={data.capabilities.userManagement ? 7 : 6}>لا توجد حسابات مطابقة.</td></tr>}</tbody></table></div>
     </section>}
 
     {data.capabilities.users && <section className="backend-card">
@@ -670,7 +701,7 @@ export default function BackendPage() {
           <button className="backend-primary" type="submit" disabled={savingGrant}>{savingGrant ? 'جارٍ التسجيل...' : 'منح الصلاحية المؤقتة'}</button>
         </form>
         <div className="backend-table-wrap"><table><thead><tr><th>المستخدم</th><th>الصلاحية</th><th>البداية</th><th>الانتهاء</th><th>الحالة</th><th>ملاحظة</th><th>إجراء</th></tr></thead><tbody>
-          {data.users.flatMap(user => user.grants.map(grant => ({ user, grant }))).map(({ user, grant }) => <tr key={grant.id}><td>{user.displayName}</td><td dir="ltr">{grant.permission}</td><td>{new Date(grant.startsAt).toLocaleString('en-GB')}</td><td>{new Date(grant.expiresAt).toLocaleString('en-GB')}</td><td><span className={grant.active ? 'backend-active' : 'backend-inactive'}>{grant.active ? 'سارية' : 'غير سارية'}</span></td><td>{grant.note || '—'}</td><td><button className="user-toggle" onClick={() => void revokeGrant(grant.id)}>إلغاء المنحة</button></td></tr>)}
+          {data.users.flatMap(user => user.grants.map(grant => ({ user, grant }))).map(({ user, grant }) => <tr key={grant.id}><td>{user.displayName}</td><td dir="ltr">{grant.permission}</td><td>{new Date(grant.startsAt).toLocaleString('en-GB')}</td><td>{new Date(grant.expiresAt).toLocaleString('en-GB')}</td><td><span className={grant.active ? 'backend-active' : 'backend-inactive'}>{grant.active ? 'سارية' : 'غير سارية'}</span></td><td>{grant.note || '—'}</td><td><button type="button" className="user-toggle" onClick={() => void revokeGrant(grant.id)}>إلغاء المنحة</button></td></tr>)}
           {!data.users.some(user => user.grants.length > 0) && <tr><td colSpan={7}>لا توجد منح مسجلة.</td></tr>}
         </tbody></table></div>
       </> : <p className="backend-empty">لا توجد حسابات أو صلاحيات قابلة للمنح ضمن نطاق صلاحياتك.</p>}

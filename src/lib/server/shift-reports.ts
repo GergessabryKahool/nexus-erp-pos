@@ -29,7 +29,7 @@ export async function saveShiftClosureReport(client: PoolClient, shiftId: string
     GROUP BY movement_type,reference_type ORDER BY movement_type,reference_type`, [shiftId])).rows;
   const settings = (await client.query("SELECT value FROM settings WHERE key='application' AND branch_id IS NULL")).rows[0]?.value;
   const report: ShiftClosureReport = {
-    version: 1, id: shift.id, company: settings?.company || 'Nexus ERP POS',
+    version: 1, id: shift.id, company: settings?.company || 'Nexus POS',
     branchName: shift.branch_name, registerName: shift.register_name,
     cashierName: shift.cashier_name, closedByName: shift.closed_by_name || '',
     openedAt: new Date(shift.opened_at).toISOString(), closedAt: new Date(shift.closed_at).toISOString(),

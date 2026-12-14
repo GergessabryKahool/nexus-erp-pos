@@ -34,7 +34,7 @@ try{
  await mkdir(out+'/screenshots',{recursive:true});result.buildId=(await readFile('.next/BUILD_ID','utf8')).trim();
  fixture=spawn(process.execPath,['scripts/review-browser-fixture.mjs','--full-audit'],{env:{...process.env,AUDIT_RUN_ID:runId,BROWSER_AUDIT_PORT:port},windowsHide:true,stdio:['pipe','pipe','pipe']});
  let output='';fixture.stdout.on('data',chunk=>output=(output+chunk).slice(-8192));fixture.stderr.on('data',chunk=>output=(output+chunk).slice(-8192));const started=Date.now();while(!output.includes('READY '+base)){if(fixture.exitCode!==null||Date.now()-started>45000)throw new Error('Owned portal fixture failed to start');await new Promise(resolve=>setTimeout(resolve,100));}
- const metadata=JSON.parse(await readFile(`docs/audit/${runId}/browser-fixture.json`,'utf8'));assert.match(metadata.database,/^nexus_browser_\d{13}_[a-f0-9]{12}$/);
+ const metadata=JSON.parse(await readFile(`docs/audit/${runId}/browser-fixture.json`,'utf8'));assert.match(metadata.database,/^zain_browser_\d{13}_[a-f0-9]{12}$/);
  process.loadEnvFile('.env.local');const url=new URL(process.env.DATABASE_URL);assert.ok(['localhost','127.0.0.1','[::1]'].includes(url.hostname));assert.notEqual(url.pathname,'/'+metadata.database);url.pathname='/'+metadata.database;
  db=new pg.Pool({connectionString:url.toString(),connectionTimeoutMillis:5000,statement_timeout:10000,query_timeout:12000});assert.equal((await db.query('SELECT current_database() AS n')).rows[0].n,metadata.database);
  browser=await chromium.launch({channel:'chrome',headless:true});admin=await browser.newContext();await api(admin,'/api/auth/login',{username:'admin',password});

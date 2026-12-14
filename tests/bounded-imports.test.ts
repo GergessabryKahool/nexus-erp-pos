@@ -17,13 +17,13 @@ test('CSV parsing stops at configured row, field and column bounds, including qu
 });
 
 test('import quota rejects before body parsing and stores only a hashed actor subject',async()=>{
-  const previous=global.__nexusPool;
+  const previous=global.__gergesPool;
   const pool=new Pool();
   const random=mock.method(Math,'random',()=>0.5);
   let returnedCount=11;
   const calls:unknown[][]=[];
   const query=mock.method(pool,'query',async(_sql:string,values:unknown[])=>{calls.push(values);return {rows:[{request_count:returnedCount}]};});
-  global.__nexusPool=pool;
+  global.__gergesPool=pool;
   try{
     const limited=await importQuotaResponse('synthetic-private-actor','products');
     assert.equal(limited?.status,429);
@@ -33,7 +33,7 @@ test('import quota rejects before body parsing and stores only a hashed actor su
     assert.match(String(calls[0][1]),/^[a-f0-9]{64}$/);
     returnedCount=10;
     assert.equal(await importQuotaResponse('synthetic-private-actor','sales'),null);
-  }finally{query.mock.restore();random.mock.restore();global.__nexusPool=previous;await pool.end();}
+  }finally{query.mock.restore();random.mock.restore();global.__gergesPool=previous;await pool.end();}
 });
 
 test('international phone formatting is accepted while text, URLs and overlong values cannot be sanitized into another identity',()=>{

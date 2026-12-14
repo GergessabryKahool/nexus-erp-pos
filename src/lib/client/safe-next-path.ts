@@ -13,8 +13,8 @@ export function safeNextPath(value: string | null | undefined, fallback = '/'): 
   if (!candidate.startsWith('/') || candidate.startsWith('//') || candidate.startsWith('/\\')) return fallback;
   if (/[\u0000-\u001f\u007f\\]/.test(candidate)) return fallback;
   let parsed: URL;
-  try { parsed = new URL(candidate, 'http://nexus.invalid'); } catch { return fallback; }
-  if (parsed.origin !== 'http://nexus.invalid') return fallback;
+  try { parsed = new URL(candidate, 'http://zain.invalid'); } catch { return fallback; }
+  if (parsed.origin !== 'http://zain.invalid') return fallback;
   const pathname = parsed.pathname.toLowerCase();
   if (pathname === '/login' || pathname === '/register' || pathname.startsWith('/api/') || pathname === '/api') return fallback;
   return parsed.pathname + parsed.search + parsed.hash;

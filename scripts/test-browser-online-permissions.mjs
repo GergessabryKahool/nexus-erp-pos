@@ -69,7 +69,7 @@ try {
     await new Promise(resolve=>setTimeout(resolve,100));
   }
   const metadata=JSON.parse(await readFile(`docs/audit/${runId}/browser-fixture.json`,'utf8'));
-  assert.match(metadata.database,/^nexus_browser_\d{13}_[a-f0-9]{12}$/);
+  assert.match(metadata.database,/^zain_browser_\d{13}_[a-f0-9]{12}$/);
   process.loadEnvFile('.env.local');const url=new URL(process.env.DATABASE_URL);
   assert.ok(['localhost','127.0.0.1','[::1]'].includes(url.hostname));assert.notEqual(url.pathname,'/'+metadata.database);url.pathname='/'+metadata.database;
   database=new pg.Pool({connectionString:url.toString(),connectionTimeoutMillis:5000,statement_timeout:10000,query_timeout:12000});

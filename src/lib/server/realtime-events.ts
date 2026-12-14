@@ -9,19 +9,19 @@ export type RealtimeEvent = {
 // Global event bus for the Node.js application process
 declare global {
   // eslint-disable-next-line no-var
-  var __nexusRealtimeEmitter: EventEmitter | undefined;
+  var __gergesRealtimeEmitter: EventEmitter | undefined;
   // eslint-disable-next-line no-var
-  var __nexusRealtimeSlots: { total: number; byUser: Map<string, number> } | undefined;
+  var __gergesRealtimeSlots: { total: number; byUser: Map<string, number> } | undefined;
 }
 
 const MAX_GLOBAL_REALTIME_CONNECTIONS = 200;
 const MAX_USER_REALTIME_CONNECTIONS = 8;
 
 function getSlots() {
-  if (!globalThis.__nexusRealtimeSlots) {
-    globalThis.__nexusRealtimeSlots = { total: 0, byUser: new Map<string, number>() };
+  if (!globalThis.__gergesRealtimeSlots) {
+    globalThis.__gergesRealtimeSlots = { total: 0, byUser: new Map<string, number>() };
   }
-  return globalThis.__nexusRealtimeSlots;
+  return globalThis.__gergesRealtimeSlots;
 }
 
 export function acquireRealtimeSlot(userId: string): (() => void) | null {
@@ -44,11 +44,11 @@ export function acquireRealtimeSlot(userId: string): (() => void) | null {
 }
 
 function getEmitter(): EventEmitter {
-  if (!globalThis.__nexusRealtimeEmitter) {
-    globalThis.__nexusRealtimeEmitter = new EventEmitter();
-    globalThis.__nexusRealtimeEmitter.setMaxListeners(250);
+  if (!globalThis.__gergesRealtimeEmitter) {
+    globalThis.__gergesRealtimeEmitter = new EventEmitter();
+    globalThis.__gergesRealtimeEmitter.setMaxListeners(250);
   }
-  return globalThis.__nexusRealtimeEmitter;
+  return globalThis.__gergesRealtimeEmitter;
 }
 
 export function broadcastRealtimeEvent(eventOrType: RealtimeEvent | string, maybePayload?: Record<string, unknown>) {

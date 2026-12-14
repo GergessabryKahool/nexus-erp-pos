@@ -3,7 +3,7 @@
 CREATE TABLE IF NOT EXISTS wallet_transfers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   provider text NOT NULL DEFAULT 'VODAFONE_CASH' CHECK (provider IN ('VODAFONE_CASH', 'INSTAPAY', 'ETISALAT_CASH', 'ORANGE_CASH', 'WE_PAY', 'BANK_WALLET')),
-  merchant_phone text NOT NULL DEFAULT '01000000000',
+  merchant_phone text NOT NULL DEFAULT '01017667799',
   sender_phone text NOT NULL DEFAULT '',
   amount numeric(18,4) NOT NULL CHECK (amount > 0),
   reference_number text,
@@ -27,7 +27,7 @@ CREATE INDEX IF NOT EXISTS idx_wallet_transfers_online ON wallet_transfers(onlin
 
 CREATE TABLE IF NOT EXISTS received_sms_alerts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  phone text NOT NULL DEFAULT '01000000000',
+  phone text NOT NULL DEFAULT '01017667799',
   sender text NOT NULL DEFAULT 'Vodafone',
   body text NOT NULL,
   extracted_amount numeric(18,4),

@@ -38,15 +38,15 @@ export async function GET(request: Request) {
           AND ($3::uuid IS NULL OR branch_id = $3)
         GROUP BY 1
       )
-      SELECT sold.day,
-        sold."saleCount"::int AS "saleCount",
-        sold.gross_total AS "grossTotal",
+      SELECT COALESCE(sold.day, ret.day) AS day,
+        COALESCE(sold."saleCount", 0)::int AS "saleCount",
+        COALESCE(sold.gross_total, 0) AS "grossTotal",
         COALESCE(ret.returns_total, 0) AS "returnsTotal",
-        (sold.gross_total - COALESCE(ret.returns_total, 0)) AS "netTotal",
-        sold.gross_total AS total,
-        sold."discountTotal",
-        sold."taxTotal"
-      FROM sold LEFT JOIN ret ON ret.day = sold.day
+        (COALESCE(sold.gross_total, 0) - COALESCE(ret.returns_total, 0)) AS "netTotal",
+        COALESCE(sold.gross_total, 0) AS total,
+        COALESCE(sold."discountTotal", 0) AS "discountTotal",
+        COALESCE(sold."taxTotal", 0) AS "taxTotal"
+      FROM sold FULL JOIN ret ON ret.day = sold.day
       ORDER BY 1 DESC`, [from, to, branchId || null]);
     return NextResponse.json({ from, to, rows: report.rows });
   } catch (error) { return jsonError(error); }

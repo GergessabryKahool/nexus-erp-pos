@@ -24,12 +24,12 @@ export function useRestaurantOrders(enabled: boolean, tableId?: string) {
     if (!enabled) return;
     const poll = window.setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 30_000);
     const refreshEvent = () => { void refresh(); };
-    window.addEventListener('nexus-restaurant-refresh', refreshEvent);
+    window.addEventListener('gerges-restaurant-refresh', refreshEvent);
     const unsubscribe = subscribeSharedRealtime(
       type => { if (/^(order:|kitchen:|restaurant:)/.test(type)) void refresh(); },
       connected => setLive(connected),
     );
-    return () => { window.clearInterval(poll); window.removeEventListener('nexus-restaurant-refresh', refreshEvent); unsubscribe(); };
+    return () => { window.clearInterval(poll); window.removeEventListener('gerges-restaurant-refresh', refreshEvent); unsubscribe(); };
   }, [enabled, refresh]);
   return { orders, loading, error, live, refresh };
 }

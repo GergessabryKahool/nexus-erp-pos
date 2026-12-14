@@ -46,8 +46,9 @@ export default function LastSaleToast({
 
   useEffect(() => {
     if (isPaused) return;
+    const safeDuration = Math.max(1000, Number.isFinite(durationMs) ? durationMs : 9000);
     const intervalMs = 100;
-    const step = (intervalMs / durationMs) * 100;
+    const step = (intervalMs / safeDuration) * 100;
     const interval = setInterval(() => {
       setProgress(prev => {
         if (prev <= step) {

@@ -80,7 +80,7 @@ export async function GET(request: Request) {
     return new Response(stream, {
       headers: {
         'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache, no-transform',
+        'Cache-Control': 'private, no-cache, no-store, no-transform',
         'Connection': 'keep-alive',
         'X-Accel-Buffering': 'no',
       }

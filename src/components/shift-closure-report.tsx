@@ -50,13 +50,13 @@ export default function ShiftReport({ shiftId, lang, autoPrint, onClose }: {
         [t('المتوقع عند الإقفال', 'Expected at close'), report.expectedCash],
         [t('المعدود فعليًا', 'Counted cash'), report.actualCash],
         [t('الفرق (+ زيادة / − عجز)', 'Variance (+ over / − short)'), report.variance]
-      ].map(([label, value]) => <div key={String(label)}><span>{label}</span><b>{money(Number(value))} EGP</b></div>)}</div>
+      ].map(([label, value]) => <div key={String(label)}><span>{label}</span><b>{money(Number(value))} {t('ج.م', 'EGP')}</b></div>)}</div>
       <h3>{t('فواتير البيع خلال الوردية', 'Sales invoices in this shift')}</h3>
       <div className="invoice-totals"><div><span>{t('عدد الفواتير', 'Invoice count')}</span><b>{report.sales.count}</b></div>{[
         [t('قبل الخصم والضريبة', 'Subtotal'), report.sales.subtotal], [t('الخصومات', 'Discounts'), report.sales.discount],
         [t('الضريبة', 'Tax'), report.sales.tax], [t('الإكراميات', 'Tips'), report.sales.tips],
         [t('إجمالي الفواتير قبل المرتجعات', 'Invoice total before returns'), report.sales.total]
-      ].map(([label, value]) => <div key={String(label)}><span>{label}</span><b>{money(Number(value))} EGP</b></div>)}</div>
+      ].map(([label, value]) => <div key={String(label)}><span>{label}</span><b>{money(Number(value))} {t('ج.م', 'EGP')}</b></div>)}</div>
       <h3>{t('طرق دفع فواتير البيع', 'Sales payment methods')}</h3>
       <table><thead><tr><th>{t('الطريقة', 'Method')}</th><th>{t('الفواتير', 'Invoices')}</th><th>{t('القيمة', 'Amount')}</th></tr></thead><tbody>{report.payments.map(row => <tr key={row.method}><td>{paymentLabels[row.method] || row.method}</td><td>{row.count}</td><td>{money(row.amount)}</td></tr>)}</tbody></table>
       <p>{t('قيم الدفع قبل المرتجعات. الفاتورة المختلطة تُحسب في كل طريقة دفع استخدمتها.', 'Payments are before returns. Split invoices count under each payment method used.')}</p>

@@ -64,7 +64,7 @@ const groupDefinitions: { id: GroupName; permission: string; title: [string, str
 ];
 
 const initialSettings: AppSettings = {
-  company: 'Nexus ERP POS', legalName: '', phone: '', email: '', address: '', receiptFooter: 'شكرًا لزيارتكم',
+  company: 'Nexus POS', legalName: '', phone: '', email: '', address: '', receiptFooter: 'شكرًا لزيارتكم',
   systemMode: 'hybrid', currency: 'EGP', allowCredit: true, customerRequired: false, maxDiscount: 100,
   printAfterSale: false, holdSales: true, barcodeAutoFocus: true, tax: 14, allowNegativeStock: false,
 };
@@ -129,7 +129,7 @@ export default function ServerSettings({ lang, embedded = false, onSaved }: { la
       setNotice(ar
         ? (result.changed.length ? `تم حفظ ${result.changed.length} إعداد بنجاح.` : 'الإعدادات محدثة بالفعل.')
         : (result.changed.length ? `${result.changed.length} settings saved.` : 'Settings are already up to date.'));
-      window.dispatchEvent(new Event('nexus-bootstrap-refresh'));
+      window.dispatchEvent(new Event('gerges-bootstrap-refresh'));
       onSaved?.();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : (ar ? 'تعذر حفظ الإعدادات.' : 'Could not save settings.'));

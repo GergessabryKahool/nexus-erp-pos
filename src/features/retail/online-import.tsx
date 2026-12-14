@@ -130,7 +130,7 @@ export function OnlineImportPage({ lang, serverBootstrap }: {
             setResults(payload.results);
             setOrders([]);
             setMessage(`${ar ? 'تم استيراد' : 'Imported'} ${payload.imported} ${ar ? 'طلب' : 'orders'} — ${ar ? 'فشل' : 'failed'} ${payload.failed}.`);
-            window.dispatchEvent(new Event('nexus-bootstrap-refresh'));
+            window.dispatchEvent(new Event('gerges-bootstrap-refresh'));
         }
         catch (cause) {
             setError(cause instanceof Error ? cause.message : 'تعذر استيراد الطلبات.');

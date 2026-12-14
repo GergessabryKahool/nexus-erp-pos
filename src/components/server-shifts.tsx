@@ -76,7 +76,7 @@ export default function ShiftWorkspace({ lang, serverBootstrap }: { lang: 'ar' |
     const refresh = () => {
       if (!document.hidden) void load().catch(() => {});
     };
-    window.addEventListener('nexus-bootstrap-refresh', refresh);
+    window.addEventListener('gerges-bootstrap-refresh', refresh);
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', refresh);
     const unsubscribe = subscribeSharedRealtime(type => {
@@ -87,7 +87,7 @@ export default function ShiftWorkspace({ lang, serverBootstrap }: { lang: 'ar' |
     return () => {
       alive = false;
       unsubscribe();
-      window.removeEventListener('nexus-bootstrap-refresh', refresh);
+      window.removeEventListener('gerges-bootstrap-refresh', refresh);
       window.removeEventListener('focus', refresh);
       document.removeEventListener('visibilitychange', refresh);
     };
@@ -119,7 +119,7 @@ export default function ShiftWorkspace({ lang, serverBootstrap }: { lang: 'ar' |
       });
       requestRef.current = null;
       setMessage(success);
-      window.dispatchEvent(new Event('nexus-bootstrap-refresh'));
+      window.dispatchEvent(new Event('gerges-bootstrap-refresh'));
       try { await load(); } catch {
         setError(t('تم الحفظ، لكن تعذر تحديث القائمة. اضغط تحديث.', 'Saved, but the list could not refresh. Click Refresh.'));
       }
@@ -331,7 +331,7 @@ export default function ShiftWorkspace({ lang, serverBootstrap }: { lang: 'ar' |
           onClick={() => {
             setLoading(true);
             setError('');
-            window.dispatchEvent(new Event('nexus-bootstrap-refresh'));
+            window.dispatchEvent(new Event('gerges-bootstrap-refresh'));
             void load().catch(cause => setError(cause.message)).finally(() => setLoading(false));
           }}
         >
@@ -353,7 +353,7 @@ export default function ShiftWorkspace({ lang, serverBootstrap }: { lang: 'ar' |
           <button
             type="button"
             className="primary"
-            onClick={() => window.dispatchEvent(new CustomEvent('nexus-select-branch', { detail: open.branchName }))}
+            onClick={() => window.dispatchEvent(new CustomEvent('gerges-select-branch', { detail: open.branchName }))}
           >
             {t(`ضبط الهيدر على ${open.branchName}`, `Switch header to ${open.branchName}`)}
           </button>

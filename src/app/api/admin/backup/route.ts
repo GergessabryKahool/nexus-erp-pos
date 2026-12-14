@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       return new NextResponse(new Uint8Array(packaged.buffer), {
         headers: {
           'Content-Type': packaged.encrypted ? 'application/octet-stream' : 'application/json',
-          'Content-Disposition': `attachment; filename="nexus-erp-pos-${dateStr}-snapshot${packaged.encrypted ? '.json.enc' : '.json'}"`,
+          'Content-Disposition': `attachment; filename="nexus-pos-${dateStr}-snapshot${packaged.encrypted ? '.json.enc' : '.json'}"`,
           'Cache-Control': 'no-store'
         }
       });
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     return new NextResponse(new Uint8Array(packaged.buffer), {
       headers: {
         'Content-Type': 'application/octet-stream',
-        'Content-Disposition': `attachment; filename="nexus-erp-pos-${dateStr}${packaged.encrypted ? '.dump.enc' : '.dump'}"`,
+        'Content-Disposition': `attachment; filename="nexus-pos-${dateStr}${packaged.encrypted ? '.dump.enc' : '.dump'}"`,
         'Cache-Control': 'no-store'
       }
     });

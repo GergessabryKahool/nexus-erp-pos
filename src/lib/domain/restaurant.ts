@@ -7,6 +7,8 @@ import { snapshotRecipe, consumeProduct, type Ingredient } from '@/lib/domain/fu
 import { completeSale, type SaleInput } from '@/lib/domain/sales';
 import { assertActorBranch, type Actor } from '@/lib/server/auth';
 import { idempotentOperation } from '@/lib/domain/requests';
+import { boundedText, enumValue, finiteNumber, inputObject, optionalUuid, strictFields } from '@/lib/domain/request-validation';
+import { MAX_MONETARY_AMOUNT } from '@/lib/domain/units';
 
 const transitions: Record<string, string[]> = {
   NEW: ['CONFIRMED', 'CANCELLED'], CONFIRMED: ['PREPARING', 'CANCELLED'], PREPARING: ['READY', 'CANCELLED'],
@@ -152,12 +154,31 @@ export async function releaseRestaurantTable(tableId: string, actorId: string) {
 }
 
 
-export async function settleRestaurantOrder(orderId:string,body:Record<string,any>,actor:Actor){
- const payments=Array.isArray(body.payments)?body.payments:[];
- if(payments.some((payment:Record<string,unknown>)=>payment?.method==='WALLET')){
-  throw new Error('VALIDATION:Wallet payments require a verified wallet transfer and cannot bypass transfer verification.');
+export async function settleRestaurantOrder(orderId:string,rawBody:Record<string,unknown>,actor:Actor){
+ const body=inputObject(rawBody,'Restaurant settlement');
+ strictFields(body,['requestKey','shiftId','customerId','tipTotal','payments']);
+ const requestKey=optionalUuid(body.requestKey,'Restaurant settlement request');
+ const shiftId=optionalUuid(body.shiftId,'Shift');
+ const customerId=optionalUuid(body.customerId,'Customer');
+ const rawTip=nonNegativeNumber(body.tipTotal??0,'Tip');
+ if(rawTip>MAX_MONETARY_AMOUNT)throw new Error('VALIDATION:Tip exceeds maximum allowed amount.');
+ const tipTotal=amount(rawTip);
+ if(!Array.isArray(body.payments)||body.payments.length<1||body.payments.length>10){
+  throw new Error('VALIDATION:Restaurant settlement requires 1–10 payments.');
  }
- const tipTotal=amount(nonNegativeNumber(body.tipTotal??0,'Tip'));
+ const payments:SaleInput['payments']=body.payments.map(entry=>{
+  const payment=inputObject(entry,'Payment');
+  strictFields(payment,['method','amount','reference']);
+  if(payment.method==='WALLET'){
+   throw new Error('VALIDATION:Wallet payments require a verified wallet transfer and cannot bypass transfer verification.');
+  }
+  const method=enumValue(payment.method,['CASH','CARD','BANK','CREDIT','GIFT'],'Payment method');
+  return{
+   method,
+   amount:finiteNumber(payment.amount,'Payment amount',0.0001,MAX_MONETARY_AMOUNT),
+   reference:boundedText(payment.reference,'Payment reference',256),
+  };
+ });
  return transaction(async client=>{
   const order=(await client.query('SELECT * FROM restaurant_orders WHERE id=$1 FOR UPDATE',[orderId])).rows[0];
   if(!order)throw new Error('VALIDATION:Order was not found.');assertActorBranch(actor,order.branch_id);
@@ -166,8 +187,8 @@ export async function settleRestaurantOrder(orderId:string,body:Record<string,an
   if(order.status!=='COMPLETED'||!order.warehouse_id)throw new Error('VALIDATION:Complete the restaurant order before settling it.');
   const items=(await client.query('SELECT i.*,COALESCE(p.sales_unit_id,p.inventory_unit_id) AS unit_id FROM restaurant_order_items i JOIN products p ON p.id=i.product_id WHERE i.restaurant_order_id=$1 ORDER BY i.id',[orderId])).rows;
   const shift=(await client.query("SELECT s.id FROM shifts s JOIN cash_registers r ON r.id=s.cash_register_id WHERE s.user_id=$1 AND s.status='OPEN' AND r.branch_id=$2 ORDER BY s.opened_at DESC LIMIT 1",[actor.id,order.branch_id])).rows[0];
-  return completeSale({branchId:order.branch_id,warehouseId:order.warehouse_id,shiftId:body.shiftId||shift?.id||null,customerId:order.customer_id||body.customerId||null,restaurantOrderId:orderId,stockAlreadyPosted:true,expectedTotal:Number(order.total)+tipTotal,tipTotal,notes:order.order_number,
+  return completeSale({requestKey:requestKey||undefined,branchId:order.branch_id,warehouseId:order.warehouse_id,shiftId:shiftId||shift?.id||null,customerId:order.customer_id||customerId||null,restaurantOrderId:orderId,stockAlreadyPosted:true,expectedTotal:Number(order.total)+tipTotal,tipTotal,notes:order.order_number,
     items:items.map(item=>({productId:item.product_id,variantId:item.variant_id,unitId:item.unit_id,quantity:Number(item.quantity),sourceItemId:item.id,recipeSnapshot:item.recipe_snapshot,quote:{unitPrice:Number(item.unit_price),taxRate:Number(item.tax_rate),unitCost:Number(item.consumed_cost)/Number(item.quantity)}})),
-    payments:payments as SaleInput['payments']},actor.id,client);
+    payments},actor.id,client);
  });
 }

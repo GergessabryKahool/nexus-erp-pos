@@ -1,7 +1,7 @@
 // Provider-only sandbox; forwards the generated OTP to an authenticated loopback receiver.
 // The receiver holds it in memory and never persists the code, email body or credentials.
 const database = new URL(process.env.DATABASE_URL || 'postgres://invalid/invalid').pathname.slice(1);
-if (process.env.TEST_AUTH_BROWSER_TRANSPORT !== '1' || !/^nexus_browser_\d{13}_[a-f0-9]{12}$/.test(database)) throw new Error('Auth transport requires an owned browser fixture.');
+if (process.env.TEST_AUTH_BROWSER_TRANSPORT !== '1' || !/^zain_browser_\d{13}_[a-f0-9]{12}$/.test(database)) throw new Error('Auth transport requires an owned browser fixture.');
 const receiver = new URL(process.env.TEST_AUTH_BROWSER_RECEIVER || 'http://invalid/');
 if (receiver.protocol !== 'http:' || receiver.hostname !== '127.0.0.1' || !/^[a-f0-9]{64}$/.test(process.env.TEST_AUTH_BROWSER_RECEIVER_TOKEN || '')) throw new Error('Invalid auth browser receiver.');
 const original = globalThis.fetch;

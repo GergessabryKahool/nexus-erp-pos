@@ -80,7 +80,7 @@ export default function WalletPaymentsPanel({ lang, permissions = [] }: { lang: 
       });
       setNotice(action === 'CONFIRM' ? (ar ? 'تم تأكيد استلام التحويل بنجاح.' : 'Transfer confirmed.') : (ar ? 'تم رفض العملية.' : 'Transfer rejected.'));
       await loadTransfers();
-      window.dispatchEvent(new Event('nexus-bootstrap-refresh'));
+      window.dispatchEvent(new Event('gerges-bootstrap-refresh'));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'فشلت العملية.');
     } finally {
@@ -111,9 +111,9 @@ export default function WalletPaymentsPanel({ lang, permissions = [] }: { lang: 
       }
       if (data.matched) setSmsInput('');
       await loadTransfers();
-      window.dispatchEvent(new Event('nexus-bootstrap-refresh'));
+      window.dispatchEvent(new Event('gerges-bootstrap-refresh'));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'فشلت معالجة رسالة التحويل.');
+      setError(err instanceof Error ? err.message : (ar ? 'فشلت معالجة رسالة التحويل.' : 'Failed to process transfer message.'));
     } finally {
       setMatchingSms(false);
       inFlight.current = false;
@@ -130,7 +130,7 @@ export default function WalletPaymentsPanel({ lang, permissions = [] }: { lang: 
           <p>{ar ? `مطابقة وتأكيد التحويلات المستلمة على رقم الإدارة (${merchantPhone})` : `Verify and match incoming transfers to (${merchantPhone})`}</p>
         </div>
         <div className="page-actions">
-          <button onClick={() => void loadTransfers()} disabled={!canView || loading || busy || matchingSms}>
+          <button type="button" onClick={() => void loadTransfers()} disabled={!canView || loading || busy || matchingSms}>
             <RefreshCw size={16} />
             <span>{ar ? 'تحديث' : 'Refresh'}</span>
           </button>
@@ -212,7 +212,7 @@ export default function WalletPaymentsPanel({ lang, permissions = [] }: { lang: 
                       <b>{t.provider === 'VODAFONE_CASH' ? 'فودافون كاش' : t.provider === 'INSTAPAY' ? 'إنستاباي' : t.provider}</b>
                     </td>
                     <td>{t.sender_phone || '—'}</td>
-                    <td><b style={{ color: 'var(--primary, #104b60)' }}>{Number(t.amount).toFixed(2)} ج.م</b></td>
+                    <td><b style={{ color: 'var(--primary, #104b60)' }}>{Number(t.amount).toFixed(2)} {ar ? 'ج.م' : 'EGP'}</b></td>
                     <td><code>{t.reference_number || '—'}</code></td>
                     <td>
                       {t.online_order_number ? (

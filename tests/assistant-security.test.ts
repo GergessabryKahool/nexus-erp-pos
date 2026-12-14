@@ -19,15 +19,15 @@ async function withSql(
   rowsFor: (sql: string, values: unknown[]) => Row[],
   work: (statements: Statement[]) => Promise<void>,
 ): Promise<void> {
-  const old = global.__nexusPool;
+  const old = global.__gergesPool;
   const statements: Statement[] = [];
   const execute = async (sql: string, values: unknown[] = []) => {
     statements.push({ sql, values });
     const rows = rowsFor(sql, values);
     return { rows, rowCount: rows.length };
   };
-  global.__nexusPool = { query: execute, connect: async () => ({ query: execute, release() {} }) } as unknown as Pool;
-  try { await work(statements); } finally { global.__nexusPool = old; }
+  global.__gergesPool = { query: execute, connect: async () => ({ query: execute, release() {} }) } as unknown as Pool;
+  try { await work(statements); } finally { global.__gergesPool = old; }
 }
 
 test('assistant rejects anonymous and unauthorized ticket access before any database work', async () => withSql(() => [], async statements => {

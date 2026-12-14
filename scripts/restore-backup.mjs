@@ -8,7 +8,7 @@
  * TARGET_DATABASE_URL (never touches production accidentally via DATABASE_URL)
  * and confirms archive integrity before running pg_restore.
  */
-import { readFile, writeFile, unlink } from 'node:fs/promises';
+import { readFile, readdir, writeFile, unlink } from 'node:fs/promises';
 import { createDecipheriv, createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -55,17 +55,46 @@ async function main() {
     return;
   }
 
-  const targetUrl = (process.env.TARGET_DATABASE_URL || '').trim();
-  if (!targetUrl) {
+  const rawTargetUrl = (process.env.TARGET_DATABASE_URL || '').trim();
+  if (!rawTargetUrl) {
     throw new Error('Set TARGET_DATABASE_URL explicitly before using --restore to protect active environments.');
   }
-  const pgRestore = process.env.PG_RESTORE_PATH || 'pg_restore';
+  const targetUrl = new URL(rawTargetUrl);
+  if (!['postgres:', 'postgresql:'].includes(targetUrl.protocol) || !targetUrl.hostname || !targetUrl.pathname.slice(1)) {
+    throw new Error('TARGET_DATABASE_URL must be a valid PostgreSQL connection URL.');
+  }
+  let pgRestore = process.env.PG_RESTORE_PATH;
+  if (!pgRestore && process.platform === 'win32') {
+    const root = join(process.env.ProgramFiles || 'C:/Program Files', 'PostgreSQL');
+    try {
+      const versions = (await readdir(root)).filter(value => /^\d+$/.test(value)).sort((a, b) => Number(b) - Number(a));
+      if (versions.length) pgRestore = join(root, versions[0], 'bin', 'pg_restore.exe');
+    } catch {
+      pgRestore = undefined;
+    }
+  }
+  const pgEnv = {
+    ...process.env,
+    PGPASSWORD: decodeURIComponent(targetUrl.password),
+  };
+  for (const name of ['sslmode', 'sslrootcert', 'sslcert', 'sslkey']) {
+    const value = targetUrl.searchParams.get(name);
+    if (value) pgEnv[`PG${name.toUpperCase()}`] = value;
+  }
   const tempArchive = join(tmpdir(), `nexus-restore-${Date.now()}.dump`);
   try {
     await writeFile(tempArchive, archive);
-    await execFileAsync(pgRestore, ['--clean', '--if-exists', '--no-owner', '--no-acl', '--dbname', targetUrl, tempArchive], {
+    await execFileAsync(pgRestore || 'pg_restore', [
+      '--clean', '--if-exists', '--no-owner', '--no-acl',
+      '--host', targetUrl.hostname,
+      '--port', targetUrl.port || '5432',
+      '--username', decodeURIComponent(targetUrl.username),
+      '--dbname', decodeURIComponent(targetUrl.pathname.slice(1)),
+      tempArchive,
+    ], {
       windowsHide: true,
       timeout: 120_000,
+      env: pgEnv,
     });
     console.log('Database restore completed cleanly via pg_restore.');
   } finally {

@@ -4,13 +4,15 @@ import { query, transaction } from '@/lib/server/db';
 import { assertActorBranch, requirePermission } from '@/lib/server/auth';
 import { assertSameOrigin, jsonError, requiredString, requiredUuid } from '@/lib/server/http';
 import { saveProduct } from '@/lib/domain/products';
+import { optionalUuid } from '@/lib/domain/request-validation';
 
 export async function GET(request: Request) {
   try {
     const actor = await requirePermission('products.view');
     const params = new URL(request.url).searchParams;
-    const search = params.get('q')?.trim() ?? '';
-    const branchId = params.get('branchId') || actor.branchId;
+    const search = (params.get('q')?.trim() ?? '').slice(0, 120);
+    const requestedBranchId = optionalUuid(params.get('branchId'), 'Branch');
+    const branchId = requestedBranchId || actor.branchId;
     if (branchId) assertActorBranch(actor, branchId);
     const result = await query(`SELECT p.id, p.sku, p.name, p.inventory_unit_id AS "inventoryUnitId", p.sales_unit_id AS "salesUnitId", p.tax_rate AS "taxRate",
       p.min_stock AS "minStock", p.reorder_level AS "reorderLevel", p.archived_at AS "archivedAt", p.image_data IS NOT NULL AS "hasImage", pp.price, pp.cost,

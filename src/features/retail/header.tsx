@@ -25,7 +25,7 @@ export function Header({ lang, setLang, branch, setBranch, onMenu, menuOpen = fa
     go?: (id: string) => void;
     systemMode?: ShellMode;
 }) {
-    const branchList = readJSON<string[]>('nexus-branches', defaultBranches);
+    const branchList = readJSON<string[]>('gerges-branches', defaultBranches);
     const activeBranches = Array.from(new Set(['كل الفروع', ...branchList.filter(x => x !== 'كل الفروع')]));
     const [notifications, setNotifications] = useState<ServerNotification[]>([]);
     const [notificationOpen, setNotificationOpen] = useState(false);
@@ -70,10 +70,10 @@ export function Header({ lang, setLang, branch, setBranch, onMenu, menuOpen = fa
             }
         };
         void refreshAvatar();
-        window.addEventListener('nexus-avatar-refresh', refreshAvatar);
+        window.addEventListener('gerges-avatar-refresh', refreshAvatar);
         return () => {
             activeFlag = false;
-            window.removeEventListener('nexus-avatar-refresh', refreshAvatar);
+            window.removeEventListener('gerges-avatar-refresh', refreshAvatar);
         };
     }, []);
 
@@ -110,12 +110,12 @@ export function Header({ lang, setLang, branch, setBranch, onMenu, menuOpen = fa
             }
         });
         const timer = window.setInterval(refresh, 60000);
-        window.addEventListener('nexus-notifications-refresh', refresh);
+        window.addEventListener('gerges-notifications-refresh', refresh);
         document.addEventListener('visibilitychange', refresh);
         return () => {
             window.clearInterval(timer);
             unsubscribe();
-            window.removeEventListener('nexus-notifications-refresh', refresh);
+            window.removeEventListener('gerges-notifications-refresh', refresh);
             document.removeEventListener('visibilitychange', refresh);
             notificationRequest.current?.abort();
             notificationRequest.current = null;
@@ -177,7 +177,7 @@ export function Header({ lang, setLang, branch, setBranch, onMenu, menuOpen = fa
                 const data = await response.json().catch(() => ({})) as { error?: string };
                 if (!response.ok) throw new Error(data.error || 'تعذر تحديث حالة الإشعار.');
                 setNotifications(current => current.map(item => item.id === notification.id ? { ...item, readAt: new Date().toISOString() } : item));
-                window.dispatchEvent(new Event('nexus-notifications-refresh'));
+                window.dispatchEvent(new Event('gerges-notifications-refresh'));
             } catch (cause) {
                 setNotificationError(cause instanceof Error ? cause.message : 'تعذر تحديث حالة الإشعار.');
                 return false;
@@ -191,13 +191,13 @@ export function Header({ lang, setLang, branch, setBranch, onMenu, menuOpen = fa
         setNotificationOpen(false);
         const destination = notification.entityType ? notificationDestinations[notification.entityType.toLowerCase()] : undefined;
         if (destination === 'support' && notification.entityId) {
-            try { sessionStorage.setItem('nexus-open-support-ticket', notification.entityId); } catch { }
-            window.dispatchEvent(new CustomEvent('nexus-support-open', { detail: notification.entityId }));
-            window.dispatchEvent(new CustomEvent('nexus-go', { detail: destination }));
+            try { sessionStorage.setItem('gerges-open-support-ticket', notification.entityId); } catch { }
+            window.dispatchEvent(new CustomEvent('gerges-support-open', { detail: notification.entityId }));
+            window.dispatchEvent(new CustomEvent('gerges-go', { detail: destination }));
         } else if (destination) {
-            window.dispatchEvent(new CustomEvent('nexus-go', { detail: destination }));
+            window.dispatchEvent(new CustomEvent('gerges-go', { detail: destination }));
         } else {
-            window.dispatchEvent(new CustomEvent('nexus-go', { detail: 'notifications' }));
+            window.dispatchEvent(new CustomEvent('gerges-go', { detail: 'notifications' }));
         }
     };
 
@@ -219,7 +219,7 @@ export function Header({ lang, setLang, branch, setBranch, onMenu, menuOpen = fa
     }, [active]);
     const shortcuts = shellShortcuts(user.permissions, systemMode);
     const activeShortcut = activeShellShortcut(active);
-    const navigate = (id: string) => go ? go(id) : window.dispatchEvent(new CustomEvent('nexus-go', { detail: id }));
+    const navigate = (id: string) => go ? go(id) : window.dispatchEvent(new CustomEvent('gerges-go', { detail: id }));
 
     const portalTarget = typeof document !== 'undefined'
         ? (document.querySelector('.desco-shell') || document.body)
@@ -278,7 +278,7 @@ export function Header({ lang, setLang, branch, setBranch, onMenu, menuOpen = fa
                 className="notification-view-all"
                 onClick={() => {
                     setNotificationOpen(false);
-                    window.dispatchEvent(new CustomEvent('nexus-go', { detail: 'notifications' }));
+                    window.dispatchEvent(new CustomEvent('gerges-go', { detail: 'notifications' }));
                 }}
             >
                 {lang === 'ar' ? 'عرض مركز الإشعارات' : 'View all notifications'}
@@ -289,7 +289,7 @@ export function Header({ lang, setLang, branch, setBranch, onMenu, menuOpen = fa
     return <header className="header desco-header" dir="ltr">
       <div className="desco-brand"><button type="button" className="mobile-menu" onClick={onMenu} aria-label={lang === 'ar' ? 'فتح القائمة' : 'Open menu'} aria-controls="desco-navigation-drawer" aria-expanded={menuOpen}><Menu size={20}/></button><button type="button" className="desco-brand-button" onClick={() => navigate(shellHomeDestination(user.permissions, systemMode))} aria-label={lang === 'ar' ? 'العودة إلى الرئيسية' : 'Go to home'}><span className="desco-brand-symbol"><Sparkles size={23}/></span><span className="desco-brand-copy" dir={lang === 'ar' ? 'rtl' : 'ltr'}><strong>{brandDisplay(company)}</strong><small key={`${active}-${lang}`} className="desco-current-location">{tr(currentTrail[currentTrail.length - 1], lang)}</small></span></button></div>
       <nav className="desco-header-tabs" aria-label={lang === 'ar' ? 'التنقل السريع' : 'Quick navigation'} dir={lang === 'ar' ? 'rtl' : 'ltr'}>{shortcuts.map(item => <button type="button" key={item.id} className={`desco-topnav-link ${activeShortcut === item.id ? 'active' : ''}`} aria-current={activeShortcut === item.id ? 'page' : undefined} onClick={() => navigate(item.destination)}>{lang === 'ar' ? item.ar : item.en}</button>)}</nav>
-      <div className="head-actions desco-header-actions"><select className="desco-branch-select" aria-label={lang === 'ar' ? 'الفرع الحالي' : 'Current branch'} title={lang === 'ar' ? 'الفرع الحالي' : 'Current branch'} dir={lang === 'ar' ? 'rtl' : 'ltr'} value={branch} onChange={e => { setBranch(e.target.value); writeJSON('nexus-branch', e.target.value); window.dispatchEvent(new Event('nexus-bootstrap-refresh')); }}>{activeBranches.map(b => <option key={b} value={b}>{lang === 'en' && b === 'كل الفروع' ? 'All branches' : b}</option>)}</select><button type="button" className="lang-switch" onClick={() => { const next = lang === 'ar' ? 'en' : 'ar'; document.documentElement.lang = next; setLang(next); }} title={lang === 'ar' ? 'التبديل إلى الإنجليزية' : 'Switch to Arabic'} aria-label={lang === 'ar' ? 'التبديل إلى الإنجليزية' : 'Switch to Arabic'}><Globe2 size={16}/><span className="desco-action-label">{lang === 'ar' ? 'EN' : 'ع'}</span></button><button type="button" className="icon-btn" onClick={() => { const next = theme === 'light' ? 'dark' : 'light'; setTheme(next); localStorage.setItem('nexus-theme', next); document.documentElement.dataset.theme = next; }} title={theme === 'light' ? (lang === 'ar' ? 'التبديل إلى الوضع الداكن' : 'Switch to dark mode') : (lang === 'ar' ? 'التبديل إلى الوضع الفاتح' : 'Switch to light mode')} aria-label={lang === 'ar' ? 'تبديل الوضع' : 'Toggle theme'}>{theme === 'light' ? <Moon key="moon" className="desco-theme-icon" size={17}/> : <Sun key="sun" className="desco-theme-icon" size={17}/>}</button>{canViewNotifications && <div className="notification-control" ref={notificationRef} onBlur={event => { if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget) && !notificationPanelRef.current?.contains(event.relatedTarget)) setNotificationOpen(false); }}>
+      <div className="head-actions desco-header-actions"><select className="desco-branch-select" aria-label={lang === 'ar' ? 'الفرع الحالي' : 'Current branch'} title={lang === 'ar' ? 'الفرع الحالي' : 'Current branch'} dir={lang === 'ar' ? 'rtl' : 'ltr'} value={branch} onChange={e => { setBranch(e.target.value); writeJSON('gerges-branch', e.target.value); window.dispatchEvent(new Event('gerges-bootstrap-refresh')); }}>{activeBranches.map(b => <option key={b} value={b}>{lang === 'en' && b === 'كل الفروع' ? 'All branches' : b}</option>)}</select><button type="button" className="lang-switch" onClick={() => { const next = lang === 'ar' ? 'en' : 'ar'; document.documentElement.lang = next; setLang(next); }} title={lang === 'ar' ? 'التبديل إلى الإنجليزية' : 'Switch to Arabic'} aria-label={lang === 'ar' ? 'التبديل إلى الإنجليزية' : 'Switch to Arabic'}><Globe2 size={16}/><span className="desco-action-label">{lang === 'ar' ? 'EN' : 'ع'}</span></button><button type="button" className="icon-btn" onClick={() => { const next = theme === 'light' ? 'dark' : 'light'; setTheme(next); localStorage.setItem('gerges-theme', next); document.documentElement.dataset.theme = next; }} title={theme === 'light' ? (lang === 'ar' ? 'التبديل إلى الوضع الداكن' : 'Switch to dark mode') : (lang === 'ar' ? 'التبديل إلى الوضع الفاتح' : 'Switch to light mode')} aria-label={lang === 'ar' ? 'تبديل الوضع' : 'Toggle theme'}>{theme === 'light' ? <Moon key="moon" className="desco-theme-icon" size={17}/> : <Sun key="sun" className="desco-theme-icon" size={17}/>}</button>{canViewNotifications && <div className="notification-control" ref={notificationRef} onBlur={event => { if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget) && !notificationPanelRef.current?.contains(event.relatedTarget)) setNotificationOpen(false); }}>
     <button type="button" className={`icon-btn notification-trigger ${notificationOpen ? 'selected' : ''}`} onClick={() => { const next = !notificationOpen; setNotificationOpen(next); if (next) void loadNotifications(); }} aria-label={lang === 'ar' ? 'الإشعارات' : 'Notifications'} aria-expanded={notificationOpen} aria-controls="notification-menu">
       <Bell size={17}/>{unreadCount > 0 && <span className="notification-count">{unreadCount > 99 ? '99+' : unreadCount}</span>}
     </button>

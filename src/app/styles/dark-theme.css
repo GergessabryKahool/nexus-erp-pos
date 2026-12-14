@@ -124,7 +124,7 @@ html[data-theme='dark'] select:focus,
 html[data-theme='dark'] textarea:focus {
   border-color: color-mix(in srgb, var(--primary) 80%, transparent) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent) !important;
-  outline: none !important;
+  outline: 2px solid transparent !important;
 }
 
 /* Typography & Headings */

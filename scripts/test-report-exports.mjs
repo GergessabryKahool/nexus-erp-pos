@@ -29,7 +29,7 @@ try{
  fixture=spawn(process.execPath,['scripts/review-browser-fixture.mjs','--full-audit'],{env:{...process.env,AUDIT_RUN_ID:runId,BROWSER_AUDIT_PORT:String(port)},windowsHide:true,stdio:['pipe','pipe','pipe']});
  let output='';fixture.stdout.on('data',c=>output=(output+c).slice(-8192));fixture.stderr.on('data',c=>output=(output+c).slice(-8192));
  await new Promise((resolve,reject)=>{const start=Date.now(),timer=setInterval(()=>{if(output.includes('READY '+base)){clearInterval(timer);resolve();}else if(fixture.exitCode!==null||Date.now()-start>40000){clearInterval(timer);reject(new Error('Owned report fixture did not start: '+output.slice(-500)));}},100);});
- const metadata=JSON.parse(await readFile(`docs/audit/${runId}/browser-fixture.json`,'utf8'));assert.match(metadata.database,/^nexus_browser_\d{13}_[a-f0-9]{12}$/);
+ const metadata=JSON.parse(await readFile(`docs/audit/${runId}/browser-fixture.json`,'utf8'));assert.match(metadata.database,/^zain_browser_\d{13}_[a-f0-9]{12}$/);
  process.loadEnvFile('.env.local');const url=new URL(process.env.DATABASE_URL);assert.ok(['localhost','127.0.0.1','[::1]'].includes(url.hostname));assert.notEqual(url.pathname,'/'+metadata.database);url.pathname='/'+metadata.database;
  db=new pg.Pool({connectionString:url.toString(),connectionTimeoutMillis:5000,statement_timeout:10000,query_timeout:12000});assert.equal((await db.query('SELECT current_database() AS n')).rows[0].n,metadata.database);
  const branch=(await db.query("SELECT id FROM branches WHERE code='MAIN'")).rows[0].id;

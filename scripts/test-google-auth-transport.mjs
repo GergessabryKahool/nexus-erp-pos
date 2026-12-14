@@ -2,7 +2,7 @@
 // No private signing key is accepted from the environment or written to disk.
 import { appendFile } from 'node:fs/promises';
 const database=new URL(process.env.DATABASE_URL||'postgres://invalid/invalid').pathname.slice(1);
-if(process.env.TEST_GOOGLE_AUTH_TRANSPORT!=='1'||!/^nexus_review_\d+_[a-f0-9]{8}$/.test(database))throw new Error('Google transport requires an owned integration database.');
+if(process.env.TEST_GOOGLE_AUTH_TRANSPORT!=='1'||!/^gerges_review_\d+_[a-f0-9]{8}$/.test(database))throw new Error('Google transport requires an owned integration database.');
 const jwks=JSON.parse(process.env.TEST_GOOGLE_AUTH_JWKS||'{}');
 if(!Array.isArray(jwks.keys)||jwks.keys.length!==1||jwks.keys.some(k=>k.kty!=='RSA'||k.alg!=='RS256'||k.use!=='sig'||!k.n||!k.e||['d','p','q','dp','dq','qi'].some(secret=>secret in k)))throw new Error('Only one synthetic public RSA JWK is permitted.');
 const original=globalThis.fetch,official='https://www.googleapis.com/oauth2/v3/certs';

@@ -59,12 +59,13 @@ export async function testShifts({ request, check, database, boot, main, other, 
   const saleBody = { branchId: main.id, warehouseId: warehouse.id, shiftId: shift.id,
     items: [{ productId: product.id, unitId: unit.id, quantity: 1 }] };
   await check('closing report captures sales, split payments, cash refunds and reconciliation once', async () => {
-    const cashSale = (await request('/api/sales', { ...saleBody, payments: [{ method: 'CASH', amount: 114 }] }, 201, 'POST', cashier.cookie)).data;
+    const cashSale = (await request('/api/sales', { ...saleBody, items: [{ productId: product.id, unitId: unit.id, quantity: 2 }], payments: [{ method: 'CASH', amount: 228 }] }, 201, 'POST', cashier.cookie)).data;
     await request('/api/sales', { ...saleBody, payments: [{ method: 'CARD', amount: 114 }] }, 201, 'POST', cashier.cookie);
     await request('/api/sales', { ...saleBody, payments: [{ method: 'CASH', amount: 14 }, { method: 'CARD', amount: 100 }] }, 201, 'POST', cashier.cookie);
     const item = (await database.query('SELECT id FROM sale_items WHERE sale_id=$1', [cashSale.id])).rows[0];
-    await request('/api/returns', { saleId: cashSale.id, items: [{ saleItemId: item.id, quantity: 0.5 }], refundMethod: 'CASH' }, 201, 'POST', cashier.cookie);
-    const body = { action: 'close', shiftId: shift.id, expectedCash: 186, actualCash: 184, notes: 'Counted twice; short 2', requestKey: randomUUID() };
+    await request('/api/returns', { saleId: cashSale.id, items: [{ saleItemId: item.id, quantity: 0.5 }], refundMethod: 'CASH' }, 400, 'POST', cashier.cookie);
+    await request('/api/returns', { saleId: cashSale.id, items: [{ saleItemId: item.id, quantity: 1 }], refundMethod: 'CASH' }, 201, 'POST', cashier.cookie);
+    const body = { action: 'close', shiftId: shift.id, expectedCash: 243, actualCash: 241, notes: 'Counted twice; short 2', requestKey: randomUUID() };
     const closed = await Promise.all([post(body), post(body)]);
     assert.equal(closed[0].data.reportId, shift.id);
     assert.deepEqual(closed[0].data, closed[1].data);
@@ -72,14 +73,14 @@ export async function testShifts({ request, check, database, boot, main, other, 
     assert.equal(savedReport.cashierName, 'cashier');
     assert.equal(savedReport.closedByName, 'cashier');
     assert.equal(savedReport.openingCash, 100);
-    assert.equal(savedReport.expectedCash, 186);
-    assert.equal(savedReport.actualCash, 184);
+    assert.equal(savedReport.expectedCash, 243);
+    assert.equal(savedReport.actualCash, 241);
     assert.equal(savedReport.variance, -2);
     assert.equal(savedReport.notes, body.notes);
-    assert.deepEqual(savedReport.sales, { count: 3, subtotal: 300, discount: 0, tax: 42, tips: 0, total: 342 });
-    assert.deepEqual(savedReport.payments, [{ method: 'CARD', count: 2, amount: 214 }, { method: 'CASH', count: 2, amount: 128 }]);
+    assert.deepEqual(savedReport.sales, { count: 3, subtotal: 400, discount: 0, tax: 56, tips: 0, total: 456 });
+    assert.deepEqual(savedReport.payments, [{ method: 'CARD', count: 2, amount: 214 }, { method: 'CASH', count: 2, amount: 242 }]);
     assert.equal(savedReport.openingCash + savedReport.movements.reduce((sum, row) => sum + row.amount, 0), savedReport.expectedCash);
-    assert.equal(savedReport.movements.find(row => row.type === 'REFUND').amount, -57);
+    assert.equal(savedReport.movements.find(row => row.type === 'REFUND').amount, -114);
     assert.equal((await database.query('SELECT count(*)::int AS count FROM shift_closure_reports WHERE shift_id=$1', [shift.id])).rows[0].count, 1);
     assert.equal((await database.query("SELECT count(*)::int AS count FROM cash_movements WHERE shift_id=$1 AND movement_type='CLOSING'", [shift.id])).rows[0].count, 1);
     await post({ ...body, requestKey: randomUUID() }, 400);

@@ -54,7 +54,7 @@ export default function ServerBackup({ lang }: { lang: 'ar' | 'en' }) {
       const a = document.createElement('a');
       const dateStr = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = serverFilename || (format === 'json' ? `nexus-erp-pos-${dateStr}-snapshot.json` : `nexus-erp-pos-${dateStr}.dump`);
+      a.download = serverFilename || (format === 'json' ? `nexus-pos-${dateStr}-snapshot.json` : `nexus-pos-${dateStr}.dump`);
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
 

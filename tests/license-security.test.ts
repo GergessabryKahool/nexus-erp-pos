@@ -17,18 +17,18 @@ const configurationNames = [
 type Row = Record<string, unknown>;
 
 async function isolatedConfig(work: (statements: string[], setRows: (rows: (sql: string) => Row[]) => void) => Promise<void>): Promise<void> {
-  const oldPool = global.__nexusPool;
+  const oldPool = global.__gergesPool;
   const oldEnv = Object.fromEntries(configurationNames.map(name => [name, process.env[name]]));
   const statements: string[] = [];
   let rowsFor = (_sql: string): Row[] => [];
   for (const name of configurationNames) delete process.env[name];
-  global.__nexusPool = {
+  global.__gergesPool = {
     async query(sql: string) { statements.push(sql); const rows = rowsFor(sql); return { rows, rowCount: rows.length }; },
   } as unknown as Pool;
   memoryCache.clear();
   try { await work(statements, rows => { rowsFor = rows; }); }
   finally {
-    global.__nexusPool = oldPool;
+    global.__gergesPool = oldPool;
     memoryCache.clear();
     for (const name of configurationNames) { const value = oldEnv[name]; if (value === undefined) delete process.env[name]; else process.env[name] = value; }
   }
@@ -65,7 +65,7 @@ test('existing DB public keys and instance secrets continue validating offline l
   const secret = 'a'.repeat(48);
   const fingerprint = installationFingerprint(installationId, secret)!;
   const now = Math.floor(Date.now() / 1000);
-  const payload = Buffer.from(JSON.stringify({ version: 1, product: 'nexus-erp-pos', licenseId: randomUUID(), instanceFingerprint: fingerprint, issuedAt: now - 60, expiresAt: now + 3600 }));
+  const payload = Buffer.from(JSON.stringify({ version: 1, product: 'gerges-pos', licenseId: randomUUID(), instanceFingerprint: fingerprint, issuedAt: now - 60, expiresAt: now + 3600 }));
   const activationCode = `${payload.toString('base64url')}.${sign(null, payload, pair.privateKey).toString('base64url')}`;
   setRows(sql => sql.includes('installation_id AS') ? [{ installationId, activationCode, enforcement: 'required' }]
     : sql.includes('public_key') ? [{ public_key: pair.publicKey.export({ type: 'spki', format: 'pem' }) }]

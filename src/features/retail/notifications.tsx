@@ -50,7 +50,7 @@ export function NotificationsPage({ lang }: {
                 if (!response.ok)
                     throw new Error(data.error || (ar ? 'تعذر تحديث الإشعار.' : 'Could not update notification.'));
                 setNotes(current => current.map(item => item.id === note.id ? { ...item, readAt: new Date().toISOString() } : item));
-                window.dispatchEvent(new Event('nexus-notifications-refresh'));
+                window.dispatchEvent(new Event('gerges-notifications-refresh'));
             }
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : (ar ? 'تعذر تحديث الإشعار.' : 'Could not update notification.'));
@@ -61,15 +61,15 @@ export function NotificationsPage({ lang }: {
         const destination = note.entityType ? notificationDestinations[note.entityType.toLowerCase()] : undefined;
         if (destination === 'support' && note.entityId) {
             try {
-                sessionStorage.setItem('nexus-open-support-ticket', note.entityId);
+                sessionStorage.setItem('gerges-open-support-ticket', note.entityId);
             }
             catch { }
             ;
-            window.dispatchEvent(new CustomEvent('nexus-support-open', { detail: note.entityId }));
-            window.dispatchEvent(new CustomEvent('nexus-go', { detail: destination }));
+            window.dispatchEvent(new CustomEvent('gerges-support-open', { detail: note.entityId }));
+            window.dispatchEvent(new CustomEvent('gerges-go', { detail: destination }));
         }
         else if (destination)
-            window.dispatchEvent(new CustomEvent('nexus-go', { detail: destination }));
+            window.dispatchEvent(new CustomEvent('gerges-go', { detail: destination }));
     };
     const markAll = async () => {
         if (mutating.current || loading || !unread) return;
@@ -84,7 +84,7 @@ export function NotificationsPage({ lang }: {
             if (!response.ok)
                 throw new Error(data.error || (ar ? 'تعذر تحديث الإشعارات.' : 'Could not update notifications.'));
             setNotes(current => current.map(note => ({ ...note, readAt: note.readAt || new Date().toISOString() })));
-            window.dispatchEvent(new Event('nexus-notifications-refresh'));
+            window.dispatchEvent(new Event('gerges-notifications-refresh'));
         }
         catch (cause) {
             setError(cause instanceof Error ? cause.message : (ar ? 'تعذر تحديث الإشعارات.' : 'Could not update notifications.'));

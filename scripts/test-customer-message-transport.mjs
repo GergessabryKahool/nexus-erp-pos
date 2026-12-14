@@ -1,7 +1,7 @@
 // Provider-only sandbox. No real recipient, credential or remote service.
 import { appendFile } from 'node:fs/promises';
 const database = new URL(process.env.DATABASE_URL || 'postgres://invalid/invalid').pathname.slice(1);
-if (process.env.TEST_CUSTOMER_MESSAGE_TRANSPORT !== '1' || !/^nexus_browser_\d{13}_[a-f0-9]{12}$/.test(database)) throw new Error('Customer transport requires an owned browser fixture.');
+if (process.env.TEST_CUSTOMER_MESSAGE_TRANSPORT !== '1' || !/^zain_browser_\d{13}_[a-f0-9]{12}$/.test(database)) throw new Error('Customer transport requires an owned browser fixture.');
 const original = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const raw = typeof input === 'string' || input instanceof URL ? String(input) : input.url, url = new URL(raw);

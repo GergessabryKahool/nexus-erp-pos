@@ -22,7 +22,7 @@ function Page({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [theme, setTheme] = useState<'light'|'dark'>('dark');
   useEffect(() => {
-    const t = (document.documentElement.dataset.theme as 'light'|'dark') || (localStorage.getItem('nexus-theme') as 'light'|'dark') || 'dark';
+    const t = (document.documentElement.dataset.theme as 'light'|'dark') || (localStorage.getItem('gerges-theme') as 'light'|'dark') || 'dark';
     setTheme(t);
     document.documentElement.dataset.theme = t;
   }, []);
@@ -30,7 +30,7 @@ function Page({ children }: { children: React.ReactNode }) {
     const next = theme === 'light' ? 'dark' : 'light';
     setTheme(next);
     document.documentElement.dataset.theme = next;
-    localStorage.setItem('nexus-theme', next);
+    localStorage.setItem('gerges-theme', next);
   };
 
   return (
@@ -225,7 +225,7 @@ export function CustomerReviewModerationPage() {
   const [theme, setTheme] = useState<'light'|'dark'>('dark');
 
   useEffect(() => {
-    const t = (document.documentElement.dataset.theme as 'light'|'dark') || (localStorage.getItem('nexus-theme') as 'light'|'dark') || 'dark';
+    const t = (document.documentElement.dataset.theme as 'light'|'dark') || (localStorage.getItem('gerges-theme') as 'light'|'dark') || 'dark';
     setTheme(t);
     document.documentElement.dataset.theme = t;
   }, []);
@@ -234,7 +234,7 @@ export function CustomerReviewModerationPage() {
     const next = theme === 'light' ? 'dark' : 'light';
     setTheme(next);
     document.documentElement.dataset.theme = next;
-    localStorage.setItem('nexus-theme', next);
+    localStorage.setItem('gerges-theme', next);
   };
 
   const load=useCallback(async()=>{
@@ -321,5 +321,5 @@ export function DigitalReceiptPage() {
     finally{setLoading(false);}
   },[params.id]);
   useEffect(()=>{void load();},[load]);
-  return <Page><header className="page-title"><div><span className="eyebrow">إيصال رقمي</span><h1>تفاصيل مشترياتك</h1><p>يمكنك طباعة الإيصال أو اختيار الحفظ بصيغة PDF من نافذة الطباعة.</p></div><button disabled={!receipt||loading} onClick={()=>window.print()}>طباعة / حفظ PDF</button></header>{loading&&<div className="card" role="status">جارٍ تحميل الإيصال…</div>}{error&&<div><p className="server-error" role="alert">{error}</p><div className="page-actions"><button disabled={loading} onClick={()=>void load()}>إعادة المحاولة</button><a href="/customer">العودة إلى فواتيري</a></div></div>}{receipt&&<article className="card digital-receipt"><h2>{receipt.company||'Nexus ERP POS'}</h2><p>فاتورة: <bdi>{receipt.sale_number}</bdi></p><p>{receipt.branch_name} · {localDate(receipt.completed_at)}</p><p>طريقة الدفع: {receipt.payments.map((payment:Row)=>payment.method).join('، ')||'—'}</p><div className="table-wrap"><table aria-label="أصناف الفاتورة"><thead><tr><th scope="col">الصنف</th><th scope="col">الكمية</th><th scope="col">سعر الوحدة</th><th scope="col">الإجمالي</th></tr></thead><tbody>{receipt.items.map((item:Row)=><tr key={item.id}><td>{item.product_name}</td><td>{item.quantity} {item.unit_name}</td><td>{cash(item.unit_price)}</td><td>{cash(item.line_total)}</td></tr>)}</tbody><tfoot><tr><th colSpan={3} scope="row">الإجمالي</th><th>{cash(receipt.total)}</th></tr></tfoot></table></div>{receipt.receipt_footer&&<p>{receipt.receipt_footer}</p>}<p>شكرًا لزيارتكم</p></article>}</Page>;
+  return <Page><header className="page-title"><div><span className="eyebrow">إيصال رقمي</span><h1>تفاصيل مشترياتك</h1><p>يمكنك طباعة الإيصال أو اختيار الحفظ بصيغة PDF من نافذة الطباعة.</p></div><button disabled={!receipt||loading} onClick={()=>window.print()}>طباعة / حفظ PDF</button></header>{loading&&<div className="card" role="status">جارٍ تحميل الإيصال…</div>}{error&&<div><p className="server-error" role="alert">{error}</p><div className="page-actions"><button disabled={loading} onClick={()=>void load()}>إعادة المحاولة</button><a href="/customer">العودة إلى فواتيري</a></div></div>}{receipt&&<article className="card digital-receipt"><h2>{receipt.company||'Nexus POS'}</h2><p>فاتورة: <bdi>{receipt.sale_number}</bdi></p><p>{receipt.branch_name} · {localDate(receipt.completed_at)}</p><p>طريقة الدفع: {receipt.payments.map((payment:Row)=>payment.method).join('، ')||'—'}</p><div className="table-wrap"><table aria-label="أصناف الفاتورة"><thead><tr><th scope="col">الصنف</th><th scope="col">الكمية</th><th scope="col">سعر الوحدة</th><th scope="col">الإجمالي</th></tr></thead><tbody>{receipt.items.map((item:Row)=><tr key={item.id}><td>{item.product_name}</td><td>{item.quantity} {item.unit_name}</td><td>{cash(item.unit_price)}</td><td>{cash(item.line_total)}</td></tr>)}</tbody><tfoot><tr><th colSpan={3} scope="row">الإجمالي</th><th>{cash(receipt.total)}</th></tr></tfoot></table></div>{receipt.receipt_footer&&<p>{receipt.receipt_footer}</p>}<p>شكرًا لزيارتكم</p></article>}</Page>;
 }

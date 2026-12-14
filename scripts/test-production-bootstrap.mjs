@@ -113,7 +113,7 @@ try {
     EDGE_RATE_LIMIT_CONFIGURED: 'true',
     BACKUP_ENCRYPTION_KEY: randomBytes(48).toString('base64url'),
     RESEND_API_KEY: 'synthetic-test-provider-key',
-    PASSWORD_RESET_FROM: 'Nexus ERP POS <noreply@acme.com>',
+    PASSWORD_RESET_FROM: 'Gerges POS <noreply@acme.com>',
     REQUIRE_CUSTOMER_MESSAGING: 'false',
     CUSTOMER_MESSAGE_ENDPOINT: '',
     CUSTOMER_MESSAGE_TOKEN: '',

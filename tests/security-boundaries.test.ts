@@ -82,18 +82,18 @@ test('carrier trust restricts destinations and webhook credentials fail closed',
 
 test('transaction rollback preserves the business failure and evicts a broken connection',async()=>{
   const pool=new Pool();
-  const previous=global.__nexusPool;
+  const previous=global.__gergesPool;
   const original=new Error('synthetic business failure');
   const rollback=new Error('synthetic rollback failure');
   const calls:string[]=[];let releaseError:Error|undefined;
   const client={query:async(sql:string)=>{calls.push(sql);if(sql==='ROLLBACK')throw rollback;},release:(error?:Error)=>{releaseError=error;}};
   const stub=mock.method(pool,'connect',async()=>client);
-  global.__nexusPool=pool;
+  global.__gergesPool=pool;
   try{
     await assert.rejects(transaction(async()=>{throw original;}),error=>error===original);
     assert.deepEqual(calls,['BEGIN','ROLLBACK']);
     assert.equal(releaseError,rollback);
-  }finally{stub.mock.restore();global.__nexusPool=previous;await pool.end();}
+  }finally{stub.mock.restore();global.__gergesPool=previous;await pool.end();}
 });
 
 test('no-permission accounts cannot obtain bootstrap data before any database query',async()=>{

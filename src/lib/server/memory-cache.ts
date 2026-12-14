@@ -82,14 +82,14 @@ class MemoryCache {
 // Global singleton instance across Next.js re-evaluations
 declare global {
   // eslint-disable-next-line no-var
-  var __nexusMemoryCache: MemoryCache | undefined;
+  var __gergesMemoryCache: MemoryCache | undefined;
 }
 
 export function getMemoryCache(): MemoryCache {
-  if (!global.__nexusMemoryCache) {
-    global.__nexusMemoryCache = new MemoryCache();
+  if (!global.__gergesMemoryCache) {
+    global.__gergesMemoryCache = new MemoryCache();
   }
-  return global.__nexusMemoryCache;
+  return global.__gergesMemoryCache;
 }
 
 export const memoryCache = getMemoryCache();

@@ -4,13 +4,28 @@ import { canViewSales, canViewInventory, canViewShifts } from './assistant-permi
 import { getLiveSystemStats } from './assistant-reports';
 import { salesIntent, inventoryIntent, shiftsIntent } from './assistant-report-intents';
 import { queryComplaintStatus, createComplaintTicket } from './assistant-support';
-import { generalAssistantReply } from './assistant-provider';
+import { generalAssistantReply, assistantProviderConfigured } from './assistant-provider';
 import { parseAssistantChat } from './assistant-input';
 import { hasPermission, supportPermissions } from './support';
+import { supportCategories, supportPriorities } from '@/lib/domain/support';
 export * from './assistant-types';
 export * from './assistant-permissions';
 export * from './assistant-reports';
 export * from './assistant-support';
+
+export async function assistantStatusPayload(actor?: Actor | null) {
+  const canSales = canViewSales(actor), canInventory = canViewInventory(actor), canShifts = canViewShifts(actor);
+  const canSupport = Boolean(actor && supportPermissions.some(permission => hasPermission(actor, permission)));
+  const stats = canSales || canInventory || canShifts || canSupport ? await getLiveSystemStats(actor) : null;
+  return {
+    status: 'ready' as const,
+    hasGeminiKey: Boolean(actor) && assistantProviderConfigured(),
+    actor: actor ? { ...actor, canSales, canInventory, canShifts } : null,
+    stats,
+    categories: supportCategories,
+    priorities: supportPriorities,
+  };
+}
 
 /**
  * Natural language intent classifier and response generator for Built-in Engine
@@ -183,7 +198,7 @@ export async function handleAssistantQuery(
     };
   }
 
-  const providerReply = await generalAssistantReply(request);
+  const providerReply = actor ? await generalAssistantReply(request) : null;
   if (providerReply) return { reply: providerReply, suggestedActions: ['الرئيسية'] };
 
   // Default intelligent assistant response

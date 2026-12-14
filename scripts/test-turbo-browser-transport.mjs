@@ -1,7 +1,7 @@
 // Only the external carrier transport is synthetic; application API/auth/SQL are real.
 import { appendFile } from 'node:fs/promises';
 const database=new URL(process.env.DATABASE_URL||'postgres://invalid/invalid').pathname.slice(1);
-if(process.env.TEST_TURBO_BROWSER_TRANSPORT!=='1'||!/^nexus_browser_\d{13}_[a-f0-9]{12}$/.test(database))throw new Error('Turbo browser transport requires an owned fixture.');
+if(process.env.TEST_TURBO_BROWSER_TRANSPORT!=='1'||!/^zain_browser_\d{13}_[a-f0-9]{12}$/.test(database))throw new Error('Turbo browser transport requires an owned fixture.');
 const port=Number(process.env.BROWSER_AUDIT_PORT);
 if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('Turbo browser transport requires an explicit owned listener.');
 const original=globalThis.fetch;

@@ -50,7 +50,7 @@ export default function LoginPage() {
       onAuthenticated={(_actor: ServerActor) => {
         router.push(returnPath());
       }}
-      systemName="Nexus ERP POS"
+      systemName="Nexus POS"
       lang={lang}
       onToggleLang={() => setLang(prev => (prev === 'ar' ? 'en' : 'ar'))}
     />

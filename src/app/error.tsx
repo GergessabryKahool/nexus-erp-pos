@@ -5,11 +5,15 @@ import { useEffect } from 'react';
 // without exposing stack traces or server details to the user.
 export default function RouteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    console.error('Route error boundary', error.digest || error.name, error.message);
+    if (process.env.NODE_ENV !== 'production') {
+      console.error('Route error boundary', error.digest || error.name, error.message);
+    } else {
+      console.error('Route error boundary', error.digest || 'ERR_ROUTE_BOUNDARY');
+    }
     const isChunkError = error.name === 'ChunkLoadError' || /Loading chunk|dynamically imported module|Failed to fetch/i.test(error.message || '');
     if (isChunkError && typeof window !== 'undefined') {
       try {
-        const key = 'nexus_chunk_recovery_at';
+        const key = 'gerges_chunk_recovery_at';
         const last = Number(sessionStorage.getItem(key) || '0');
         if (Date.now() - last > 15000) {
           sessionStorage.setItem(key, String(Date.now()));

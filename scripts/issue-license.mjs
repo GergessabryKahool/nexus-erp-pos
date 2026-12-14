@@ -18,7 +18,7 @@ try {
   let args = options(process.argv.slice(2));
   if (process.argv.length <= 2) {
     const localAppData = process.env.LOCALAPPDATA || process.env.USERPROFILE || process.cwd();
-    const defaultKeyPath = join(localAppData, 'NexusErpPos', 'license-private.pem');
+    const defaultKeyPath = join(localAppData, 'GergesPOS', 'license-private.pem');
     const prompt = createInterface({ input: stdin, output: stdout });
     try {
       console.log('Guided license code issuance. The private key must stay on this trusted computer.');
@@ -43,7 +43,7 @@ try {
   const issuedAt = Math.floor(Date.now() / 1000);
   const claims = {
     version: 1,
-    product: 'nexus-erp-pos',
+    product: 'gerges-pos',
     licenseId: randomUUID(),
     instanceFingerprint: fingerprint,
     issuedAt,

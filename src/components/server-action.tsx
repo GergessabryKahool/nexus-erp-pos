@@ -39,7 +39,7 @@ export default function ServerAction({ action, lang }: { action: string; lang: '
   useEffect(() => { setError(''); setNotice(''); setData(null); setResult(null); requestKey.current = ''; void load(); }, [load]);
   async function save(event: FormEvent) {
     event.preventDefault(); if (busy) return; setBusy(true); setError(''); setNotice('');
-    try { if(!requestKey.current)requestKey.current=requestId(); const payload=Object.fromEntries(Object.entries(form).map(([key,value])=>[key,data?.fields.find(field=>field.key===key)?.type==='datetime-local'&&value?new Date(String(value)).toISOString():value])); const saved=await serverApi<Record<string,unknown>>('/api/actions/' + action, { method: 'POST', body: JSON.stringify({...payload,requestKey:requestKey.current}) }); requestKey.current=''; setResult(saved); setNotice(ar ? 'تم حفظ العملية.' : 'Operation saved.'); setVersion(value => value + 1); await load(); window.dispatchEvent(new Event('nexus-bootstrap-refresh')); }
+    try { if(!requestKey.current)requestKey.current=requestId(); const payload=Object.fromEntries(Object.entries(form).map(([key,value])=>[key,data?.fields.find(field=>field.key===key)?.type==='datetime-local'&&value?new Date(String(value)).toISOString():value])); const saved=await serverApi<Record<string,unknown>>('/api/actions/' + action, { method: 'POST', body: JSON.stringify({...payload,requestKey:requestKey.current}) }); requestKey.current=''; setResult(saved); setNotice(ar ? 'تم حفظ العملية.' : 'Operation saved.'); setVersion(value => value + 1); await load(); window.dispatchEvent(new Event('gerges-bootstrap-refresh')); }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Operation failed.'); }
     finally { setBusy(false); }
   }

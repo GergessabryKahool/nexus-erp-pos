@@ -55,6 +55,11 @@ else pass('Demo seed credentials are absent from the runtime environment.');
 for (const name of ['BOOTSTRAP_ADMIN_PASSWORD', 'BOOTSTRAP_ADMIN_EMAIL', 'BOOTSTRAP_ADMIN_USERNAME']) {
   if (process.env[name]) fail(`Remove ${name} after the one-time administrator bootstrap.`);
 }
+if (process.env.ENABLE_PUBLIC_REGISTRATION === 'true') {
+  warn('Public self-registration is enabled (ENABLE_PUBLIC_REGISTRATION=true); confirm open account creation is intended.');
+} else {
+  pass('Public self-registration is disabled in production.');
+}
 
 const sender = process.env.PASSWORD_RESET_FROM?.trim() || '';
 const senderAddress = /<([^<>\s]+@[^<>\s]+)>/.exec(sender)?.[1] || sender;

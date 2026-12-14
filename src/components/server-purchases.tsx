@@ -26,7 +26,7 @@ export default function ServerPurchases({ lang, bootstrap }: { lang: 'ar' | 'en'
   useEffect(() => { void load(); }, []);
   async function submit(path: string, body: unknown, method = 'POST') {
     if (submitting.current) return; submitting.current=true; setBusy(true); setError(''); setNotice('');
-    try { await serverApi(path, { method, body: JSON.stringify(body) }); setNotice(ar ? 'تم الحفظ.' : 'Saved.'); if (path.endsWith('/orders') && method === 'POST') {setItems([]);purchaseKey.current='';}if(path.endsWith('/receipts')){if(receiving)receiptRequests.current.delete(receiving.id);setReceiving(null);receiptKey.current='';} await load(); window.dispatchEvent(new Event('nexus-bootstrap-refresh')); }
+    try { await serverApi(path, { method, body: JSON.stringify(body) }); setNotice(ar ? 'تم الحفظ.' : 'Saved.'); if (path.endsWith('/orders') && method === 'POST') {setItems([]);purchaseKey.current='';}if(path.endsWith('/receipts')){if(receiving)receiptRequests.current.delete(receiving.id);setReceiving(null);receiptKey.current='';} await load(); window.dispatchEvent(new Event('gerges-bootstrap-refresh')); }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Save failed'); }
     finally { submitting.current=false;setBusy(false); }
   }

@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { signingSecret } from './signing-secret';
 
-export const SESSION_COOKIE = 'nexus_session';
+export const SESSION_COOKIE = 'gerges_session';
 const MAX_AGE_SECONDS = 60 * 60 * 8;
 
 export type SessionPayload = { sub: string; exp: number; nonce: string; credentialVersion: string; deviceFingerprint?: string };

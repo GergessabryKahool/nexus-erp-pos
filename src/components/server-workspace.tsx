@@ -95,7 +95,7 @@ function UserPermissionSummary({ permissions, lang }: { permissions: string[]; l
 function exportRows(data: Data, lang: 'ar' | 'en') {
   const cell = (value: unknown) => {
     let text = String(value ?? '');
-    if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+    if (/^(?:[\t\r\n\v\f ]*[=+\-@]|[\t\r\n])/.test(text)) text = `'${text}`;
     return `"${text.replaceAll('"', '""')}"`;
   };
   const rows = [data.fields.map(field => field[lang]), ...data.rows.map(row => data.fields.map(field => row[field.key]))];
@@ -129,7 +129,7 @@ export function ServerResourcePage({ resource, lang }: { resource: string; lang:
     setBusy(true); setError(''); setNotice('');
     try {
       await serverApi(`/api/resources/${resource}`, { method: form.id ? 'PATCH' : 'POST', body: JSON.stringify(Object.fromEntries(Object.entries(form).map(([key,value])=>[key,data?.fields.find(field=>field.key===key)?.type==='datetime-local'&&value?new Date(String(value)).toISOString():value]))) });
-      setForm(null); setNotice(ar ? 'تم الحفظ.' : 'Saved.'); await load(); window.dispatchEvent(new Event('nexus-bootstrap-refresh'));
+      setForm(null); setNotice(ar ? 'تم الحفظ.' : 'Saved.'); await load(); window.dispatchEvent(new Event('gerges-bootstrap-refresh'));
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Save failed'); }
     finally { setBusy(false); }
   }
@@ -142,7 +142,7 @@ export function ServerResourcePage({ resource, lang }: { resource: string; lang:
   }
   async function runCommand(id:string,command:Command){
     if(busy||!window.confirm(command[lang]+'؟'))return;setBusy(true);setError('');
-    try{await serverApi('/api/actions/'+command.action,{method:'POST',body:JSON.stringify({id,...command.body,requestKey:requestId()})});setNotice(ar?'تم حفظ العملية.':'Operation saved.');await load();window.dispatchEvent(new Event('nexus-bootstrap-refresh'));}
+    try{await serverApi('/api/actions/'+command.action,{method:'POST',body:JSON.stringify({id,...command.body,requestKey:requestId()})});setNotice(ar?'تم حفظ العملية.':'Operation saved.');await load();window.dispatchEvent(new Event('gerges-bootstrap-refresh'));}
     catch(cause){setError(cause instanceof Error?cause.message:'Operation failed.');}finally{setBusy(false);}
   }
   const searchTerm = search.trim().toLowerCase();
@@ -207,7 +207,7 @@ export function ServerWorkflowPage({ view, lang, bootstrap, branchId, nodeId }: 
   useEffect(() => { void load(); }, [load]);
   async function mutate(path: string, body: unknown, method = 'POST') {
     if (busy) return; setBusy(true); setError(''); setNotice('');
-    try { await serverApi(path, { method, body: JSON.stringify(body) }); setForm(null); setNotice(ar ? 'تم حفظ العملية.' : 'Operation saved.'); await load(); window.dispatchEvent(new Event('nexus-bootstrap-refresh')); }
+    try { await serverApi(path, { method, body: JSON.stringify(body) }); setForm(null); setNotice(ar ? 'تم حفظ العملية.' : 'Operation saved.'); await load(); window.dispatchEvent(new Event('gerges-bootstrap-refresh')); }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Operation failed'); }
     finally { setBusy(false); }
   }

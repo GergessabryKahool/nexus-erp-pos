@@ -43,7 +43,7 @@ export default function ActiveShifts({ lang, branchId, canView, onOpen }: {
     };
 
     void load();
-    window.addEventListener('nexus-bootstrap-refresh', load);
+    window.addEventListener('gerges-bootstrap-refresh', load);
     window.addEventListener('focus', load);
     document.addEventListener('visibilitychange', load);
     const unsubscribe = subscribeSharedRealtime(type => {
@@ -57,7 +57,7 @@ export default function ActiveShifts({ lang, branchId, canView, onOpen }: {
       seqRef.current++;
       clearInterval(timer);
       unsubscribe();
-      window.removeEventListener('nexus-bootstrap-refresh', load);
+      window.removeEventListener('gerges-bootstrap-refresh', load);
       window.removeEventListener('focus', load);
       document.removeEventListener('visibilitychange', load);
     };
@@ -76,7 +76,7 @@ export default function ActiveShifts({ lang, branchId, canView, onOpen }: {
             {otherBranchShift && (
               <button
                 type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent('nexus-select-branch', { detail: otherBranchShift.branchName }))}
+                onClick={() => window.dispatchEvent(new CustomEvent('gerges-select-branch', { detail: otherBranchShift.branchName }))}
               >
                 {ar ? `الانتقال لفرع الوردية (${otherBranchShift.branchName})` : `Switch to ${otherBranchShift.branchName}`}
               </button>

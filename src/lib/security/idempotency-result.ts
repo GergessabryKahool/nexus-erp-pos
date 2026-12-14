@@ -12,7 +12,7 @@ export interface EncryptedIdempotencyResult {
 
 const MAX_BYTES = 1024 * 1024;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const key = () => createHmac('sha256', signingSecret()).update('nexus:idempotency-result:aes-256-gcm:v1').digest();
+const key = () => createHmac('sha256', signingSecret()).update('zain:idempotency-result:aes-256-gcm:v1').digest();
 
 function contextBytes(context: IdempotencyResultContext): Buffer {
   if (!uuid.test(context.actorId) || !uuid.test(context.requestKey) || !/^[a-z][a-z0-9-]{0,63}$/.test(context.operation)) throw new Error('Invalid saved operation context.');

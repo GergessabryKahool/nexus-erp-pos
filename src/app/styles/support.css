@@ -129,7 +129,7 @@
 .support-reply-form button { min-height:37px; padding:8px 12px; font-size:11px; }
 .support-selected-files { display:flex; flex-wrap:wrap; gap:7px; }
 .support-selected-files > span { display:flex; align-items:center; gap:6px; max-width:100%; padding:5px 8px; border:1px solid var(--line); border-radius:8px; background:var(--surface-soft); color:var(--text); font-size:10px; overflow-wrap:anywhere; }
-.support-selected-files button { display:grid; place-items:center; width:22px; height:22px; min-height:0; padding:2px; border:0; background:transparent; color:var(--muted); }
+.support-selected-files button { display:grid; place-items:center; width:24px; height:24px; min-height:24px; padding:2px; border:0; background:transparent; color:var(--muted); }
 .support-attachment-list { display:grid; gap:8px; margin-top:10px; }
 .support-attachment { display:flex; align-items:center; gap:9px; min-width:0; padding:8px; border:1px solid var(--line); border-radius:9px; background:var(--card); }
 .support-attachment > a { display:grid; place-items:center; flex:none; width:62px; height:52px; overflow:hidden; border-radius:7px; background:var(--surface-soft); }

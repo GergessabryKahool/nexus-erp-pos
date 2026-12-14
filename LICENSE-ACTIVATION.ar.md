@@ -15,27 +15,27 @@
 نفّذ الخطوة على جهاز موثوق لإصدار التراخيص، وليس على خادم الموقع. احفظ المفتاح الخاص خارج مجلد المشروع، واحتفظ بنسخة مشفّرة منه. لا ترفع المفتاح الخاص إلى Git أو خادم التطبيق أو مجلد النشر.
 
 ```powershell
-npm run license:keygen -- --private-key-path "C:\Licenses\nexus-license-private.pem" --public-key-path "C:\Licenses\nexus-license-public.pem"
+npm run license:keygen -- --private-key-path "C:\Licenses\gerges-license-private.pem" --public-key-path "C:\Licenses\gerges-license-public.pem"
 ```
 
 أنشئ سر تثبيت طويلًا على خادم التطبيق، وخزّنه خارج مجلد المشروع بصلاحيات قراءة لحساب الخدمة فقط:
 
 ```powershell
-npm run license:instance-secret -- --output-path "C:\ProgramData\Nexus ERP POS\license-instance.secret"
+npm run license:instance-secret -- --output-path "C:\ProgramData\Gerges POS\license-instance.secret"
 ```
 
 أضف إعدادات الخادم التالية إلى مدير الأسرار أو بيئة تشغيل الخدمة. احتفظ بسر التثبيت نفسه بعد إعادة التشغيل أو تحديث التطبيق، وشاركه بين نسخ التطبيق التي تستخدم قاعدة البيانات نفسها. لا تضع المفتاح الخاص هنا.
 
 ```dotenv
 LICENSE_ENFORCEMENT=required
-LICENSE_PUBLIC_KEY_PATH=C:/secure/nexus-license-public.pem
+LICENSE_PUBLIC_KEY_PATH=C:/secure/gerges-license-public.pem
 LICENSE_INSTANCE_SECRET_PATH=C:/secure/license-instance.secret
 ```
 
 بعد ضبطها، أعد تشغيل التطبيق وسجّل كمسؤول. ستظهر بصمة التثبيت في صفحة الترخيص. انسخها إلى جهاز إصدار التراخيص وأنشئ كودًا بتاريخ انتهاء UTC:
 
 ```powershell
-npm run license:issue -- --private-key-path "C:\Licenses\nexus-license-private.pem" --fingerprint "<بصمة التثبيت من لوحة الأدمن>" --expires-at "2027-12-31T23:59:59.000Z"
+npm run license:issue -- --private-key-path "C:\Licenses\gerges-license-private.pem" --fingerprint "<بصمة التثبيت من لوحة الأدمن>" --expires-at "2027-12-31T23:59:59.000Z"
 ```
 
 ألصق الكود الناتج في صفحة **الترخيص والتفعيل** واضغط **التحقق وتفعيل الموقع**. الكود مرتبط ببصمة التثبيت؛ لن يعمل على قاعدة/سر تثبيت مختلفين. إصدار كود بديل هو وسيلة التجديد أو الاستبدال. مسح التفعيل محليًا لا يلغي الكود من جهاز الإصدار.

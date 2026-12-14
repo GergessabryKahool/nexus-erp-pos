@@ -98,7 +98,7 @@ export async function getBootstrapData(actor: Actor, params: URLSearchParams) {
     const appSettings = await memoryCache.getOrSet('settings:application', async () => {
       const row = (await query<{ value: Record<string, unknown> }>("SELECT value FROM settings WHERE key='application' AND branch_id IS NULL")).rows[0];
       return {
-        company: 'Nexus ERP POS', legalName: '', phone: '', email: '', address: '',
+        company: 'Nexus POS', legalName: '', phone: '', email: '', address: '',
         receiptFooter: 'شكرًا لزيارتكم', systemMode: 'hybrid', currency: 'EGP',
         allowCredit: true, customerRequired: false, maxDiscount: 100,
         printAfterSale: false, holdSales: true, barcodeAutoFocus: true, tax: 14, allowNegativeStock: false,

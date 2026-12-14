@@ -21,7 +21,7 @@
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 20px;
-  --font-family: 'Cairo', Tahoma, Arial, sans-serif;
+  --font-family: var(--font-cairo), 'Cairo', Tahoma, Arial, sans-serif;
   --state-ok-bg: rgba(16, 185, 129, 0.15);
   --state-warn-bg: rgba(245, 158, 11, 0.15);
   --state-error-bg: rgba(239, 68, 68, 0.15);

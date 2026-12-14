@@ -18,22 +18,22 @@ export default function AppOverlays() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const applyMotion = () => {
       let preferences: { showAnimations?: boolean; respectReducedMotion?: boolean } = {};
-      try { preferences = JSON.parse(localStorage.getItem('nexus-settings') || '{}') || {}; } catch {}
+      try { preferences = JSON.parse(localStorage.getItem('gerges-settings') || '{}') || {}; } catch {}
       const enabled = preferences.showAnimations !== false;
       const override = enabled && preferences.respectReducedMotion === false;
       document.documentElement.classList.toggle('no-animations', !enabled);
       document.documentElement.classList.toggle('motion-override', override);
       document.documentElement.classList.toggle('motion-enabled', enabled && (!reduced.matches || override));
     };
-    const onStorage = (event: StorageEvent) => { if (event.key === 'nexus-settings' || event.key === null) applyMotion(); };
+    const onStorage = (event: StorageEvent) => { if (event.key === 'gerges-settings' || event.key === null) applyMotion(); };
     applyMotion();
     reduced.addEventListener('change', applyMotion);
     window.addEventListener('storage', onStorage);
-    window.addEventListener('nexus-motion-preferences', applyMotion);
+    window.addEventListener('gerges-motion-preferences', applyMotion);
     return () => {
       reduced.removeEventListener('change', applyMotion);
       window.removeEventListener('storage', onStorage);
-      window.removeEventListener('nexus-motion-preferences', applyMotion);
+      window.removeEventListener('gerges-motion-preferences', applyMotion);
     };
   }, []);
   const isPublicRoute = pathname.startsWith('/login') || pathname.startsWith('/register') || pathname.startsWith('/license') || pathname.startsWith('/customer') || pathname.startsWith('/book') || pathname.startsWith('/reviews') || pathname.startsWith('/track') || pathname.startsWith('/reservation');

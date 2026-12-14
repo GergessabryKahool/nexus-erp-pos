@@ -41,9 +41,9 @@ test('device DTO derives expired active enrollments without changing pending or 
 });
 
 test('paged listing keeps global pending and registered totals independent of the displayed status/page', async () => {
-  const original = global.__nexusPool;
+  const original = global.__gergesPool;
   const calls: Array<{ sql: string; values: unknown[] }> = [];
-  global.__nexusPool = { async query(sql: string, values: unknown[] = []) {
+  global.__gergesPool = { async query(sql: string, values: unknown[] = []) {
     calls.push({ sql, values });
     return { rows: sql.includes('device_enforcement') ? [{ device_enforcement: 'required' }]
       : sql.includes('AS registered_count') ? [{ registered_count: '23', pending_count: '7', total_count: '3' }] : [row] };
@@ -60,15 +60,15 @@ test('paged listing keeps global pending and registered totals independent of th
     const stats = calls.find(call => call.sql.includes('AS registered_count'));
     assert.deepEqual(stats?.values, ['blocked']);
     assert.equal(stats?.sql.includes('LIMIT'), false);
-  } finally { global.__nexusPool = original; }
+  } finally { global.__gergesPool = original; }
 });
 
 test('invalid device page input fails before any database access', async () => {
-  const original = global.__nexusPool;
+  const original = global.__gergesPool;
   let accesses = 0;
-  global.__nexusPool = { async query() { accesses += 1; throw new Error('Database must not be accessed.'); } } as unknown as Pool;
+  global.__gergesPool = { async query() { accesses += 1; throw new Error('Database must not be accessed.'); } } as unknown as Pool;
   try { await assert.rejects(listAuthorizedDevices(new URLSearchParams('limit=100000')), /VALIDATION:/); assert.equal(accesses, 0); }
-  finally { global.__nexusPool = original; }
+  finally { global.__gergesPool = original; }
 });
 
 test('device frontend requests the server page status and size with credentials and abort support', async () => {

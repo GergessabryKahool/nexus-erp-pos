@@ -333,7 +333,7 @@ export default function ServerInvoice({
                             <span className="item-name">{item.name}</span>
                             <div className="item-sub">
                               <span className="sku-tag">{item.sku}</span>
-                              {item.discount > 0 && <span className="discount-tag">{ar ? 'خصم:' : 'Discount:'} {money(item.discount)} ج.م</span>}
+                              {item.discount > 0 && <span className="discount-tag">{ar ? 'خصم:' : 'Discount:'} {money(item.discount)} {ar ? 'ج.م' : 'EGP'}</span>}
                             </div>
                             {item.bundleComponents && item.bundleComponents.length > 0 && (
                               <div className="bundle-contents">
@@ -360,8 +360,8 @@ export default function ServerInvoice({
                           </td>
                           <td className="col-qty">{item.quantity}</td>
                           <td className="col-unit">{item.unit || (ar ? 'قطعة' : 'Pcs')}</td>
-                          <td className="col-price">{money(item.unitPrice)} ج.م</td>
-                          <td className="col-total">{money(item.total)} ج.م</td>
+                          <td className="col-price">{money(item.unitPrice)} {ar ? 'ج.م' : 'EGP'}</td>
+                          <td className="col-total">{money(item.total)} {ar ? 'ج.م' : 'EGP'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -391,33 +391,33 @@ export default function ServerInvoice({
                   <div className="a4-totals-box">
                     <div className="totals-row">
                       <span>{ar ? 'المجموع قبل الخصم:' : 'Subtotal:'}</span>
-                      <b>{money(invoice.subtotal)} ج.م</b>
+                      <b>{money(invoice.subtotal)} {ar ? 'ج.م' : 'EGP'}</b>
                     </div>
                     {invoice.discount > 0 && (
                       <div className="totals-row discount-row">
                         <span>{ar ? 'إجمالي الخصم:' : 'Discount:'}</span>
-                        <b>-{money(invoice.discount)} ج.م</b>
+                        <b>-{money(invoice.discount)} {ar ? 'ج.م' : 'EGP'}</b>
                       </div>
                     )}
                     <div className="totals-row">
                       <span>{ar ? 'ضريبة القيمة المضافة:' : 'VAT:'}</span>
-                      <b>{money(invoice.vat)} ج.م</b>
+                      <b>{money(invoice.vat)} {ar ? 'ج.م' : 'EGP'}</b>
                     </div>
                     {Boolean(invoice.tip && invoice.tip > 0) && (
                       <div className="totals-row">
                         <span>{ar ? 'الإكرامية:' : 'Tip:'}</span>
-                        <b>{money(invoice.tip)} ج.م</b>
+                        <b>{money(invoice.tip)} {ar ? 'ج.م' : 'EGP'}</b>
                       </div>
                     )}
                     {Boolean(invoice.shipping && invoice.shipping > 0) && (
                       <div className="totals-row">
                         <span>{ar ? 'مصاريف التوصيل:' : 'Delivery:'}</span>
-                        <b>{money(Number(invoice.shipping || 0))} ج.م</b>
+                        <b>{money(Number(invoice.shipping || 0))} {ar ? 'ج.م' : 'EGP'}</b>
                       </div>
                     )}
                     <div className="totals-row grand-total-row">
                       <span>{ar ? 'صافي الفاتورة الإجمالي:' : 'Grand Total:'}</span>
-                      <b>{money(invoice.total)} ج.م</b>
+                      <b>{money(invoice.total)} {ar ? 'ج.م' : 'EGP'}</b>
                     </div>
                   </div>
                 </section>
@@ -500,33 +500,33 @@ export default function ServerInvoice({
                 <div className="thermal-totals">
                   <div className="thermal-row">
                     <span>{ar ? 'المجموع:' : 'Subtotal:'}</span>
-                    <span>{money(invoice.subtotal)} ج.م</span>
+                    <span>{money(invoice.subtotal)} {ar ? 'ج.م' : 'EGP'}</span>
                   </div>
                   {invoice.discount > 0 && (
                     <div className="thermal-row">
                       <span>{ar ? 'الخصم:' : 'Discount:'}</span>
-                      <span>-{money(invoice.discount)} ج.م</span>
+                      <span>-{money(invoice.discount)} {ar ? 'ج.م' : 'EGP'}</span>
                     </div>
                   )}
                   <div className="thermal-row">
                     <span>{ar ? 'ضريبة القيمة المضافة:' : 'VAT:'}</span>
-                    <span>{money(invoice.vat)} ج.م</span>
+                    <span>{money(invoice.vat)} {ar ? 'ج.م' : 'EGP'}</span>
                   </div>
                   {Boolean(invoice.tip && invoice.tip > 0) && (
                     <div className="thermal-row">
                       <span>{ar ? 'إكرامية:' : 'Tip:'}</span>
-                      <span>{money(invoice.tip)} ج.م</span>
+                      <span>{money(invoice.tip)} {ar ? 'ج.م' : 'EGP'}</span>
                     </div>
                   )}
                   {Boolean(invoice.shipping && invoice.shipping > 0) && (
                     <div className="thermal-row">
                       <span>{ar ? 'توصيل:' : 'Delivery:'}</span>
-                      <span>{money(Number(invoice.shipping || 0))} ج.م</span>
+                      <span>{money(Number(invoice.shipping || 0))} {ar ? 'ج.م' : 'EGP'}</span>
                     </div>
                   )}
                   <div className="thermal-row thermal-grand-row">
                     <span>{ar ? 'الإجمالي النهائي:' : 'Total:'}</span>
-                    <b>{money(invoice.total)} ج.م</b>
+                    <b>{money(invoice.total)} {ar ? 'ج.م' : 'EGP'}</b>
                   </div>
                 </div>
 

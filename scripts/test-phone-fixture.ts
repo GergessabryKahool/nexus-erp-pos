@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import { getDb,transaction } from '../src/lib/server/db';
 import { resetPhoneShop,phoneShopCatalog } from './phone-shop-fixture';
 const database=new URL(process.env.DATABASE_URL||'').pathname.slice(1);
-if(!/^nexus_review_\d+_[a-f0-9]{8}$/.test(database))throw new Error('Only isolated review databases may run this fixture test.');
+if(!/^gerges_review_\d+_[a-f0-9]{8}$/.test(database))throw new Error('Only isolated review databases may run this fixture test.');
 async function run(){
  const fingerprint=async()=>createHash('sha256').update(JSON.stringify((await getDb().query('SELECT * FROM users ORDER BY id')).rows)).digest('hex');
  const before=await fingerprint();const branchCount=(await getDb().query('SELECT count(*)::int AS n FROM branches')).rows[0].n;

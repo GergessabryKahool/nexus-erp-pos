@@ -31,7 +31,7 @@ export async function testLicense({ request, check, database, main, privateKey, 
   });
 
   const now = Math.floor(Date.now() / 1000);
-  const claims = { version: 1, product: 'nexus-erp-pos', licenseId: randomUUID(), instanceFingerprint: initial.fingerprint, issuedAt: now, expiresAt: now + 86_400 };
+  const claims = { version: 1, product: 'gerges-pos', licenseId: randomUUID(), instanceFingerprint: initial.fingerprint, issuedAt: now, expiresAt: now + 86_400 };
   const payload = Buffer.from(JSON.stringify(claims));
   const code = `${payload.toString('base64url')}.${sign(null, payload, privateKey).toString('base64url')}`;
   const foreignPayload = Buffer.from(JSON.stringify({ ...claims, licenseId: randomUUID(), instanceFingerprint: 'f'.repeat(64) }));

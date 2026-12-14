@@ -15,7 +15,7 @@ function options(args) {
 try {
   const args = process.argv.length <= 2
     ? (() => {
-      const outputDir = join(process.env.LOCALAPPDATA || process.env.USERPROFILE || process.cwd(), 'NexusErpPos');
+      const outputDir = join(process.env.LOCALAPPDATA || process.env.USERPROFILE || process.cwd(), 'GergesPOS');
       return { '--private-key-path': join(outputDir, 'license-private.pem'), '--public-key-path': join(outputDir, 'license-public.pem') };
     })()
     : options(process.argv.slice(2));

@@ -2,7 +2,7 @@ import { Pool, type PoolClient, type QueryResultRow } from 'pg';
 
 declare global {
   // eslint-disable-next-line no-var
-  var __nexusPool: Pool | undefined;
+  var __gergesPool: Pool | undefined;
 }
 
 function createPool() {
@@ -14,8 +14,8 @@ function createPool() {
 }
 
 export function getDb(): Pool {
-  if (!global.__nexusPool) global.__nexusPool = createPool();
-  return global.__nexusPool;
+  if (!global.__gergesPool) global.__gergesPool = createPool();
+  return global.__gergesPool;
 }
 
 export async function query<T extends QueryResultRow = QueryResultRow>(text: string, values: unknown[] = []) {

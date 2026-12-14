@@ -24,10 +24,17 @@ export async function verifyGoogleIdToken(
     });
     if (payload.email_verified !== true || (payload.azp !== undefined && payload.azp !== clientId)) throw new GoogleIdentityError();
     const email = authEmail(payload.email);
+    const emailDomain = email.slice(email.lastIndexOf('@') + 1);
     const subject = authString(payload.sub, 'Google subject', 255);
     const name = payload.name === undefined ? undefined : authString(payload.name, 'Google name', 100);
-    const authoritativeEmail = email.endsWith('@gmail.com')
-      || (typeof payload.hd === 'string' && payload.hd.length > 0 && payload.hd.length <= 253);
+    let hostedDomain: string | null = null;
+    if (payload.hd !== undefined) {
+      if (typeof payload.hd !== 'string') throw new GoogleIdentityError();
+      hostedDomain = payload.hd.trim().toLowerCase();
+      if (!hostedDomain || hostedDomain.length > 253) throw new GoogleIdentityError();
+    }
+    const isConsumerGmail = (emailDomain === 'gmail.com' || emailDomain === 'googlemail.com') && hostedDomain === null;
+    const authoritativeEmail = isConsumerGmail || (hostedDomain !== null && hostedDomain === emailDomain);
     return { subject, email, name, authoritativeEmail };
   } catch { throw new GoogleIdentityError(); }
 }

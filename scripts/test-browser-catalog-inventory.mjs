@@ -51,7 +51,7 @@ try {
   fixture = spawn(process.execPath, ['scripts/review-browser-fixture.mjs', '--full-audit'], { env: { ...process.env, BROWSER_AUDIT_PORT: '4343', AUDIT_RUN_ID: runId }, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
   let output = ''; fixture.stdout.on('data', chunk => output = (output + chunk).slice(-8192)); fixture.stderr.on('data', chunk => output = (output + chunk).slice(-8192));
   await new Promise((resolve, reject) => { const start = Date.now(); const timer = setInterval(() => { if (output.includes('READY ' + base)) { clearInterval(timer); resolve(); } else if (fixture.exitCode !== null || Date.now() - start > 45000) { clearInterval(timer); reject(new Error('Owned fixture failed to start: ' + output.slice(-600))); } }, 100); });
-  const metadata = JSON.parse(await readFile(`docs/audit/${runId}/browser-fixture.json`, 'utf8')); assert.match(metadata.database, /^nexus_browser_\d{13}_[a-f0-9]{12}$/);
+  const metadata = JSON.parse(await readFile(`docs/audit/${runId}/browser-fixture.json`, 'utf8')); assert.match(metadata.database, /^zain_browser_\d{13}_[a-f0-9]{12}$/);
   process.loadEnvFile('.env.local'); const url = new URL(process.env.DATABASE_URL); assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)); assert.notEqual(url.pathname, '/' + metadata.database); url.pathname = '/' + metadata.database;
   db = new pg.Pool({ connectionString: url.toString(), connectionTimeoutMillis: 5000, statement_timeout: 10000, query_timeout: 12000 }); assert.equal((await db.query('SELECT current_database() n')).rows[0].n, metadata.database);
   warehouseId = (await db.query("SELECT w.id FROM warehouses w JOIN branches b ON b.id=w.branch_id WHERE b.code='MAIN' AND w.active ORDER BY w.name LIMIT 1")).rows[0].id;

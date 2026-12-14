@@ -119,7 +119,7 @@ export default function ServerProducts({lang,bootstrap,initialCreate=false,initi
   }
   async function save(event:FormEvent){
     event.preventDefault();if(!draft||busy)return;setBusy(true);setError('');
-    try {await serverApi('/api/products',{method:draft.id?'PATCH':'POST',body:JSON.stringify({...draft,bundleEnabled:Boolean(draft.bundleEnabled),bundleItems:bundleItems.map(item=>({productId:item.productId,quantity:Number(item.quantity)})),deviceDetails:device,...(imageDataUrl!==undefined?{imageDataUrl}: {})})});setDraft(null);setBundleItems([]);setImageDataUrl(undefined);setNotice(t('تم حفظ المنتج وصورته ومواصفاته ووحداته.','Product, photo, specifications, and units saved.'));await load();window.dispatchEvent(new Event('nexus-bootstrap-refresh'));}
+    try {await serverApi('/api/products',{method:draft.id?'PATCH':'POST',body:JSON.stringify({...draft,bundleEnabled:Boolean(draft.bundleEnabled),bundleItems:bundleItems.map(item=>({productId:item.productId,quantity:Number(item.quantity)})),deviceDetails:device,...(imageDataUrl!==undefined?{imageDataUrl}: {})})});setDraft(null);setBundleItems([]);setImageDataUrl(undefined);setNotice(t('تم حفظ المنتج وصورته ومواصفاته ووحداته.','Product, photo, specifications, and units saved.'));await load();window.dispatchEvent(new Event('gerges-bootstrap-refresh'));}
     catch(cause){setError(cause instanceof Error?cause.message:'Save failed.');}finally{setBusy(false);}
   }
   async function chooseProductImage(file:File|null){
@@ -132,18 +132,18 @@ export default function ServerProducts({lang,bootstrap,initialCreate=false,initi
   function completed(result:ProductLifecycleResult){
     setLifecycle(null);
     setNotice(result.outcome==='DELETED'?t('تم حذف المنتج نهائيًا.','Product permanently deleted.'):result.outcome==='ARCHIVED'?t('تم نقل المنتج إلى الأرشيف مع الاحتفاظ بسجلاته.','Product archived; its records are preserved.'):t('تمت استعادة المنتج. ستجده في الأصناف النشطة.','Product restored. Find it under active products.'));
-    void load();window.dispatchEvent(new Event('nexus-bootstrap-refresh'));
+    void load();window.dispatchEvent(new Event('gerges-bootstrap-refresh'));
   }
   const active=products.filter(product=>!product.archivedAt);
   const visible=products.filter(product=>filter==='archived'?Boolean(product.archivedAt):!product.archivedAt).filter(product=>filter!=='phones'||product.deviceDetails?.type==='PHONE').filter(product=>filter!=='expiry'||Number(product.expiredQuantity)>0||Number(product.expiringQuantity)>0).filter(product=>`${product.name} ${product.sku} ${product.barcode||''} ${product.cutName||''} ${product.meatType||''} ${Object.values(product.deviceDetails||{}).join(' ')}`.toLowerCase().includes(search.trim().toLowerCase()));
   const money=(amount:unknown)=>Number(amount||0).toLocaleString(ar?'ar-EG':'en-EG',{style:'currency',currency:'EGP',maximumFractionDigits:2});
-  const goBatches=()=>window.dispatchEvent(new CustomEvent('nexus-go',{detail:'inventory-batches'}));
+  const goBatches=()=>window.dispatchEvent(new CustomEvent('gerges-go',{detail:'inventory-batches'}));
   const input=(key:string,type='text',extra:Record<string,unknown>={})=><input type={type} value={value(key)} onChange={event=>set(key,event.target.value)} {...extra}/>;
   const select=(key:string,options:{id:string;name:string}[],placeholder=t('بدون تحديد','Not specified'))=><select value={value(key)} onChange={event=>set(key,event.target.value)}><option value="">{placeholder}</option>{options.map(option=><option key={option.id} value={option.id}>{option.name}</option>)}</select>;
   const numberField=(key:string,label:string,help?:string,min=0,max?:number)=><Field label={label} help={help}>{input(key,'number',{min,max,step:'any'})}</Field>;
   function exportCsv(){
     const headers=['SKU','Name','Brand','Condition','Storage','Price','Stock','Expiry'];
-    const cell=(v:unknown)=>'"'+String(v??'').replace(/^[=+\-@\t\r]/,"'$&").replaceAll('"','""')+'"';
+    const cell=(v:unknown)=>'"'+String(v??'').replace(/^(?:[\t\r\n\v\f ]*[=+\-@]|[\t\r\n])/,"'$&").replaceAll('"','""')+'"';
     const csv=[headers,...visible.map(row=>[row.sku,row.name,row.deviceDetails?.brand||row.cutName||'',row.deviceDetails?.condition||'',row.storageCondition,row.price,row.stock,row.nextExpiry].map(cell))].join('\r\n');
     const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='products.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }

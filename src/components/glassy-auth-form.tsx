@@ -30,7 +30,7 @@ interface GlassyAuthFormProps {
 
 export default function GlassyAuthForm({
   onAuthenticated,
-  systemName = 'Nexus ERP POS',
+  systemName = 'Nexus POS',
   lang = 'ar',
   onToggleLang,
   initialMode = 'signin',

@@ -91,7 +91,7 @@ export function RetailHome({ serverBootstrap, onLoadCatalog }: {
         void loadCatalog();
         return () => { ++catalogRequestVersion.current; };
     }, [ready, active, needsCatalog, serverBootstrap?.catalogLoaded, loadCatalog]);
-    useEffect(() => { setLang(readJSON('nexus-lang', 'ar')); const savedTheme = serverBootstrap?.preferences?.theme ?? readStoredTheme(); setTheme(savedTheme); document.documentElement.dataset.theme = savedTheme; setBranch(readJSON('nexus-branch', 'كل الفروع')); setUsers(seedUsers); localStorage.removeItem('nexus-users'); setSettings({ ...defaultSettings, ...serverBootstrap?.appSettings, ...serverBootstrap?.preferences?.appearance }); setLang(serverBootstrap?.preferences?.language || readJSON('nexus-lang', 'ar')); setReady(true); }, []);
+    useEffect(() => { setLang(readJSON('gerges-lang', 'ar')); const savedTheme = serverBootstrap?.preferences?.theme ?? readStoredTheme(); setTheme(savedTheme); document.documentElement.dataset.theme = savedTheme; setBranch(readJSON('gerges-branch', 'كل الفروع')); setUsers(seedUsers); localStorage.removeItem('gerges-users'); setSettings({ ...defaultSettings, ...serverBootstrap?.appSettings, ...serverBootstrap?.preferences?.appearance }); setLang(serverBootstrap?.preferences?.language || readJSON('gerges-lang', 'ar')); setReady(true); }, []);
     useEffect(() => {
         const restoreWorkspace = () => {
             const destination = workspaceFromSearch(window.location.search, homeDestination);
@@ -104,25 +104,25 @@ export function RetailHome({ serverBootstrap, onLoadCatalog }: {
         window.addEventListener('popstate', restoreWorkspace);
         return () => window.removeEventListener('popstate', restoreWorkspace);
     }, [homeDestination]);
-    useEffect(() => { const h = (e: Event) => { const id = (e as CustomEvent).detail; if (typeof id === 'string') go(id); }; window.addEventListener('nexus-go', h); return () => window.removeEventListener('nexus-go', h); }, [go]);
+    useEffect(() => { const h = (e: Event) => { const id = (e as CustomEvent).detail; if (typeof id === 'string') go(id); }; window.addEventListener('gerges-go', h); return () => window.removeEventListener('gerges-go', h); }, [go]);
     useEffect(() => {
         const onSelectBranch = (e: Event) => {
             const nextBranch = (e as CustomEvent).detail;
             if (typeof nextBranch === 'string' && nextBranch.trim()) {
                 setBranch(nextBranch);
-                writeJSON('nexus-branch', nextBranch);
-                window.dispatchEvent(new Event('nexus-bootstrap-refresh'));
+                writeJSON('gerges-branch', nextBranch);
+                window.dispatchEvent(new Event('gerges-bootstrap-refresh'));
             }
         };
-        window.addEventListener('nexus-select-branch', onSelectBranch);
-        return () => window.removeEventListener('nexus-select-branch', onSelectBranch);
+        window.addEventListener('gerges-select-branch', onSelectBranch);
+        return () => window.removeEventListener('gerges-select-branch', onSelectBranch);
     }, []);
     useEffect(() => { if (ready) {
-        writeJSON('nexus-settings', settings);
-        window.dispatchEvent(new Event('nexus-motion-preferences'));
+        writeJSON('gerges-settings', settings);
+        window.dispatchEvent(new Event('gerges-motion-preferences'));
     } }, [settings, ready]);
     useEffect(() => { if (!ready)
-        return; const root = document.documentElement; const dark = theme === 'dark'; localStorage.setItem('nexus-lang', lang); root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr'; localStorage.setItem('nexus-theme', theme); root.dataset.theme = theme; if (dark) {
+        return; const root = document.documentElement; const dark = theme === 'dark'; localStorage.setItem('gerges-lang', lang); root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr'; localStorage.setItem('gerges-theme', theme); root.dataset.theme = theme; if (dark) {
         root.style.setProperty('--gold', '#fbbf24');
         root.style.setProperty('--muted', '#94a3b8');
         root.style.setProperty('--line', 'rgba(148, 163, 184, 0.12)');
@@ -199,5 +199,5 @@ export function RetailHome({ serverBootstrap, onLoadCatalog }: {
     const retryCatalog = () => { if (needsCatalog) void loadCatalog(); };
     const keyedContent = <div key={active} className="page-transition-enter" style={{ display: 'contents' }}>{needsCatalog && catalogLoading ? <LoadingScreen label={lang === 'ar' ? 'جارٍ تجهيز بيانات المنتجات' : 'Loading product data'} subtitle={lang === 'ar' ? 'يتم مزامنة الأصناف والأسعار مع الخادم' : 'Synchronizing catalog items with the server'}/> : needsCatalog && catalogError ? <ErrorState title={lang === 'ar' ? 'تعذر تحميل بيانات الصفحة' : 'Page data could not be loaded'} message={catalogError} action={retryCatalog} actionLabel={lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}/> : content}</div>;
     const preferenceSaveStatus = preferenceSaveError && <div className="server-error preferences-save-status" role="alert"><span>{lang === 'ar' ? 'تعذر حفظ التفضيلات. إعدادات العرض الحالية ما زالت مطبقة.' : 'Preferences could not be saved. Your current display settings are still applied.'}</span><button type="button" disabled={preferenceSaving} onClick={() => { setPreferenceSaving(true); setPreferenceRetry(value => value + 1); }}>{preferenceSaving ? (lang === 'ar' ? 'جارٍ إعادة المحاولة…' : 'Retrying…') : (lang === 'ar' ? 'إعادة المحاولة' : 'Retry')}</button></div>;
-    return <div className="app desco-shell"><Sidebar permissions={user.permissions} systemMode={settings.systemMode} lang={lang} expanded={expanded} setExpanded={setExpanded} active={active} setActive={go} mobile={mobile} setMobile={setMobile} company={settings.company} logo={settings.logo}/><main className="content"><Header lang={lang} setLang={setLang} branch={branch} setBranch={setBranch} onMenu={() => setMobile(current => !current)} menuOpen={mobile} user={user} theme={theme} setTheme={setTheme} company={settings.company} systemMode={settings.systemMode} onProfile={() => go('profile')} active={active} go={go}/>{lastInvoice && <LastSaleToast sale={lastInvoice} lang={lang} onClose={() => setLastInvoice(null)} onViewInvoice={saleId => setPreviewSaleId(saleId)}/>}{previewSaleId && <ServerInvoice key={previewSaleId} saleId={previewSaleId} lang={lang} onClose={() => setPreviewSaleId('')}/>}<div className="workspace">{preferenceSaveStatus}<ActiveShifts lang={lang} branchId={selectedBranchId} canView={user.permissions.includes('cash.view') || user.permissions.includes('system.admin')} onOpen={() => go('shifts')}/>{['settings', 'settings-general'].includes(active) && <details className="account-appearance-disclosure"><summary>{lang === 'ar' ? 'تخصيص مظهر حسابك' : 'Customize your account appearance'}<small>{lang === 'ar' ? 'تفضيلات شخصية محفوظة لحسابك فقط' : 'Personal preferences saved for your account only'}</small></summary><DesignControls lang={lang} theme={theme} settings={settings} setSettings={setSettings}/></details>}{keyedContent}</div><footer>{brandDisplay(settings.company)} • POS & Inventory • {theme === 'dark' ? (lang === 'ar' ? 'الوضع الداكن' : 'Dark mode') : (lang === 'ar' ? 'الوضع الفاتح' : 'Light mode')} • {lang === 'ar' ? 'العمليات المعتمدة محفوظة في قاعدة البيانات' : 'Connected operations saved in the database'}</footer></main></div>;
+    return <div className="app desco-shell"><Sidebar permissions={user.permissions} systemMode={settings.systemMode} lang={lang} expanded={expanded} setExpanded={setExpanded} active={active} setActive={go} mobile={mobile} setMobile={setMobile} company={settings.company} logo={settings.logo}/><main className="content"><Header lang={lang} setLang={setLang} branch={branch} setBranch={setBranch} onMenu={() => setMobile(current => !current)} menuOpen={mobile} user={user} theme={theme} setTheme={setTheme} company={settings.company} systemMode={settings.systemMode} onProfile={() => go('profile')} active={active} go={go}/>{lastInvoice && <LastSaleToast sale={lastInvoice} lang={lang} onClose={() => setLastInvoice(null)} onViewInvoice={saleId => setPreviewSaleId(saleId)}/>}{previewSaleId && <ServerInvoice key={previewSaleId} saleId={previewSaleId} lang={lang} onClose={() => setPreviewSaleId('')}/>}<div className="workspace">{preferenceSaveStatus}<ActiveShifts lang={lang} branchId={selectedBranchId} canView={user.permissions.includes('cash.view') || user.permissions.includes('system.admin')} onOpen={() => go('shifts')}/>{['settings', 'settings-general'].includes(active) && <details className="account-appearance-disclosure"><summary>{lang === 'ar' ? 'تخصيص مظهر حسابك' : 'Customize your account appearance'}<small>{lang === 'ar' ? 'تفضيلات شخصية محفوظة لحسابك فقط' : 'Personal preferences saved for your account only'}</small></summary><DesignControls lang={lang} theme={theme} settings={settings} setSettings={setSettings}/></details>}{keyedContent}</div><footer>{brandDisplay(settings.company)} • POS & Inventory • {theme === 'dark' ? (lang === 'ar' ? 'الوضع الداكن' : 'Dark mode') : (lang === 'ar' ? 'الوضع الفاتح' : 'Light mode')} • {lang === 'ar' ? 'العمليات المعتمدة محفوظة في قاعدة البيانات' : 'Connected operations saved in the database'} • {lang === 'ar' ? 'تصميم وتطوير: ' : 'Design by '}<a href="https://gergessabrykahool.github.io/Gerges-sabry/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary, #9bbcff)', textDecoration: 'underline', fontWeight: 600 }}>Gerges Sabry</a></footer></main></div>;
 }

@@ -12,9 +12,9 @@ const actor: Actor = { id: randomUUID(), branchId, username: 'fixture', displayN
 type Statement = { sql: string; values: unknown[] };
 
 test('assistant sales queries use Cairo half-open completion ranges for day, month and exactly seven calendar dates', async () => {
-  const originalPool = global.__nexusPool;
+  const originalPool = global.__gergesPool;
   const statements: Statement[] = [];
-  global.__nexusPool = {
+  global.__gergesPool = {
     async query(sql: string, values: unknown[] = []) {
       statements.push({ sql, values });
       return { rows: [{ count: '0', total: '0', subtotal: '0', tax: '0', discount: '0', name: 'Fixture', qty: '0', revenue: '0', method: 'CARD' }], rowCount: 1 };
@@ -45,25 +45,25 @@ test('assistant sales queries use Cairo half-open completion ranges for day, mon
         assert.doesNotMatch(sql, /CURRENT_DATE|created_at|date_trunc/u);
       }
     }
-  } finally { global.__nexusPool = originalPool; }
+  } finally { global.__gergesPool = originalPool; }
 });
 
 test('assistant report clocks preserve permission boundaries and administrator branch scope', async () => {
-  const originalPool = global.__nexusPool;
+  const originalPool = global.__gergesPool;
   const valuesSeen: unknown[][] = [];
-  global.__nexusPool = { async query(_sql: string, values: unknown[] = []) { valuesSeen.push(values); return { rows: [], rowCount: 0 }; } } as unknown as Pool;
+  global.__gergesPool = { async query(_sql: string, values: unknown[] = []) { valuesSeen.push(values); return { rows: [], rowCount: 0 }; } } as unknown as Pool;
   try {
     await assert.rejects(getSalesReport({ ...actor, permissions: [] }, new Date('2026-07-15T12:00:00Z')));
     assert.equal(valuesSeen.length, 0);
     await getSalesReport({ ...actor, permissions: ['system.admin'] }, new Date('2026-07-15T12:00:00Z'));
     assert.ok(valuesSeen.every(values => values[0] === null));
-  } finally { global.__nexusPool = originalPool; }
+  } finally { global.__gergesPool = originalPool; }
 });
 
 const runDatabaseFixture = process.env.RUN_ASSISTANT_REPORT_DB_TESTS === '1';
 
 test('isolated PostgreSQL executes assistant reports across UTC offsets, Cairo DST boundaries and completed-sale states', { skip: !runDatabaseFixture }, async () => {
-  const originalPool = global.__nexusPool;
+  const originalPool = global.__gergesPool;
   const databasePattern = /^assistant_report_audit_\d{13}_[a-f0-9]{12}$/u;
   const databaseName = `assistant_report_audit_${Date.now()}_${randomBytes(6).toString('hex')}`;
   let maintenance: Pool | undefined;
@@ -107,7 +107,7 @@ test('isolated PostgreSQL executes assistant reports across UTC offsets, Cairo D
     await fixture.query("INSERT INTO units VALUES($1,'Piece')", [unitId]);
     const captured: Statement[] = [];
     const isolated = fixture;
-    global.__nexusPool = { async query(sql: string, values: unknown[] = []) { captured.push({ sql, values }); return isolated.query(sql, values); } } as unknown as Pool;
+    global.__gergesPool = { async query(sql: string, values: unknown[] = []) { captured.push({ sql, values }); return isolated.query(sql, values); } } as unknown as Pool;
     for (const scenario of scenarios) {
       await fixture.query('TRUNCATE sales,sale_items,sale_payments');
       const dayStart = Date.parse(scenario.day[0]), dayEnd = Date.parse(scenario.day[1]);
@@ -162,7 +162,7 @@ test('isolated PostgreSQL executes assistant reports across UTC offsets, Cairo D
     if (error instanceof assert.AssertionError) throw error;
     throw new Error('Isolated assistant report database validation failed.');
   } finally {
-    global.__nexusPool = originalPool;
+    global.__gergesPool = originalPool;
     await fixture?.end();
     if (created) {
       assert.match(databaseName, databasePattern);

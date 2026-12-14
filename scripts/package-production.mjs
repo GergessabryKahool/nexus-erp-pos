@@ -11,10 +11,10 @@ const outputDirectory = resolve(root, process.env.RELEASE_DIRECTORY || 'release-
 const sourcePackage = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const stamp = new Date().toISOString().replaceAll(/[-:]/g, '').replaceAll('.', '').replace('T', '-').replace('Z', 'Z');
 const temporaryRoot = resolve(tmpdir());
-const releaseName = process.env.RELEASE_NAME || `nexus-pos-production-${sourcePackage.version}-${stamp}`;
+const releaseName = process.env.RELEASE_NAME || `zain-pos-production-${sourcePackage.version}-${stamp}`;
 if (!/^[a-z0-9][a-z0-9._-]{0,150}$/i.test(releaseName)) throw new Error('Use a plain release filename without a path.');
 const archive = join(outputDirectory, `${releaseName}.zip`);
-const stage = await mkdtemp(join(temporaryRoot, 'nexus-erp-pos-release-'));
+const stage = await mkdtemp(join(temporaryRoot, 'gerges-pos-release-'));
 
 try {
   await mkdir(outputDirectory, { recursive: true });
@@ -124,7 +124,7 @@ try {
     if (localSecrets.some(secret => bytes.includes(Buffer.from(secret)))) throw new Error(`Local credentials found in release file: ${relative(stage, file)}.`);
     manifestFiles.push({ path: relative(stage, file).replaceAll('\\', '/'), bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
   }
-  await writeFile(join(stage, 'RELEASE-MANIFEST.json'), JSON.stringify({ product: 'Nexus ERP POS', version: sourcePackage.version, createdAt: new Date().toISOString(), containsBusinessData: false, requiresNodeAndPostgreSQL: true, files: manifestFiles }, null, 2) + '\n');
+  await writeFile(join(stage, 'RELEASE-MANIFEST.json'), JSON.stringify({ product: 'Zain POS', version: sourcePackage.version, createdAt: new Date().toISOString(), containsBusinessData: false, requiresNodeAndPostgreSQL: true, files: manifestFiles }, null, 2) + '\n');
 
   const tarCommand = process.platform === 'win32' ? 'tar.exe' : 'tar';
   await execFile(tarCommand, ['-a', '-c', '-f', archive, '-C', stage, '.'], { windowsHide: true, timeout: 120000, maxBuffer: 4 * 1024 * 1024 });
@@ -145,6 +145,6 @@ try {
   console.log(`Production release package created and inspected: ${archive}`);
   console.log('The archive excludes local secrets, demo seed/reset scripts, test accounts, backups, build caches, dependency folders and old ZIP packages.');
 } finally {
-  if (dirname(resolve(stage)) !== temporaryRoot || !basename(stage).startsWith('nexus-erp-pos-release-')) throw new Error('Unsafe staging cleanup target.');
+  if (dirname(resolve(stage)) !== temporaryRoot || !basename(stage).startsWith('gerges-pos-release-')) throw new Error('Unsafe staging cleanup target.');
   await rm(stage, { recursive: true, force: true });
 }

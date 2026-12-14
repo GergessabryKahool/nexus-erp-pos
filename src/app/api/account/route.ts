@@ -11,6 +11,7 @@ import { issueAuthSession, revokeAuthSession } from '@/lib/server/auth-sessions'
 import { authCookieOptions } from '@/lib/security/cookies';
 import { currentLicenseState } from '@/lib/security/license';
 import { consumeRequestQuota } from '@/lib/server/request-rate-limit';
+import { strictFields } from '@/lib/domain/request-validation';
 
 export async function GET(request: Request) {
   try {
@@ -178,12 +179,13 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: 'Too many account update attempts. Try again later.' }, { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': '900' } });
     }
     const body = await readJsonObject(request);
+    strictFields(body, ['username', 'displayName', 'email', 'currentPassword', 'newPassword', 'confirmPassword']);
     const deviceFingerprint = await currentSessionDeviceFingerprint(actor);
     const previousSessionToken = (await cookies()).get(SESSION_COOKIE)?.value;
     const displayName = requiredString(body.displayName, 'Name');
-    if (displayName.length > 150) throw new Error('VALIDATION:Name is too long.');
+    if (displayName.length > 150 || /[\u0000-\u001F\u007F]/u.test(displayName)) throw new Error('VALIDATION:Name is invalid or too long.');
     const email = requiredString(body.email, 'Email').toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) throw new Error('VALIDATION:Invalid email.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || /[\u0000-\u001F\u007F]/u.test(email)) throw new Error('VALIDATION:Invalid email.');
     if (body.newPassword !== undefined && typeof body.newPassword !== 'string') throw new Error('VALIDATION:كلمة المرور الجديدة غير صحيحة.');
     const password = body.newPassword ? newPasswordValue(body.newPassword) : '';
     if (password && body.confirmPassword !== undefined && body.confirmPassword !== password) throw new Error('VALIDATION:تأكيد كلمة المرور غير مطابق.');
@@ -191,21 +193,23 @@ export async function PATCH(request: Request) {
     const saved = await transaction(async client => {
       const user = (await client.query('SELECT password_hash,email FROM users WHERE id=$1 AND active=true FOR UPDATE', [actor.id])).rows[0];
       if (!user) throw new Error('VALIDATION:Account unavailable.');
-      if ((password || email !== user.email) && (typeof body.currentPassword !== 'string' || !(await verifyPassword(body.currentPassword, user.password_hash)))) throw new Error('VALIDATION:كلمة المرور الحالية غير صحيحة.');
+      const emailChanged = email !== String(user.email || '').toLowerCase();
+      if ((password || emailChanged) && (typeof body.currentPassword !== 'string' || !(await verifyPassword(body.currentPassword, user.password_hash)))) throw new Error('VALIDATION:كلمة المرور الحالية غير صحيحة.');
       const account = (await client.query('UPDATE users SET display_name=$2,email=$3,password_hash=COALESCE($4,password_hash),failed_login_count=CASE WHEN $4::text IS NOT NULL THEN 0 ELSE failed_login_count END,locked_until=CASE WHEN $4::text IS NOT NULL THEN NULL ELSE locked_until END,updated_at=now() WHERE id=$1 RETURNING username,display_name AS "displayName",email', [actor.id, displayName, email, newHash])).rows[0];
-      if (newHash) {
+      if (newHash || emailChanged) {
         await client.query('UPDATE auth_sessions SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL', [actor.id]);
-      }
-      if (newHash || email !== user.email) {
         await client.query('UPDATE password_reset_requests SET used_at=now() WHERE user_id=$1 AND used_at IS NULL', [actor.id]);
         await client.query('UPDATE password_reset_codes SET used_at=now() WHERE user_id=$1 AND used_at IS NULL', [actor.id]);
       }
-      await client.query("INSERT INTO audit_logs (user_id,action,entity_type,entity_id,after_data) VALUES ($1,'ACCOUNT_UPDATED','user',$1,$2)", [actor.id, JSON.stringify({ displayName, email, passwordChanged: Boolean(password) })]);
-      return { credential: newHash || user.password_hash, account };
+      await client.query("INSERT INTO audit_logs (user_id,action,entity_type,entity_id,after_data) VALUES ($1,'ACCOUNT_UPDATED','user',$1,$2)", [actor.id, JSON.stringify({ displayName, email, passwordChanged: Boolean(password), emailChanged })]);
+      return { credential: newHash || user.password_hash, account, rotateSession: Boolean(newHash || emailChanged) };
     });
     const response = NextResponse.json({ ok: true, account: saved.account }, { headers: { 'Cache-Control': 'no-store' } });
-    const session = await issueAuthSession(actor.id, saved.credential, deviceFingerprint);
-    response.cookies.set(SESSION_COOKIE, session.token, authCookieOptions(request, session.maxAge));
+    if (saved.rotateSession || !previousSessionToken) {
+      if (!saved.rotateSession && previousSessionToken) await revokeAuthSession(previousSessionToken);
+      const session = await issueAuthSession(actor.id, saved.credential, deviceFingerprint);
+      response.cookies.set(SESSION_COOKIE, session.token, authCookieOptions(request, session.maxAge));
+    }
     return response;
   } catch (error) {
     return jsonError(error);

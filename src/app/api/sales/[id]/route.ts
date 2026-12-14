@@ -26,7 +26,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       id: sale.sale_number,
       serverId: sale.id,
       date: sale.completed_at || sale.created_at,
-      company: settings.company || 'Nexus ERP POS',
+      company: settings.company || 'Nexus POS',
       customer: sale.customer_name || 'عميل نقدي / Cash customer',
       branch: sale.branch_name,
       channel: sale.channel,

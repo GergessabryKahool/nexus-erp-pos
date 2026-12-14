@@ -68,8 +68,8 @@ export default function RestaurantWorkspace({ lang, bootstrap, nodeId }: { lang:
       const result = await operation(controller.signal);
       if (controller.signal.aborted || !mounted.current) return null;
       setNotice(success(result));
-      window.dispatchEvent(new Event('nexus-restaurant-refresh')); 
-      window.dispatchEvent(new Event('nexus-bootstrap-refresh'));
+      window.dispatchEvent(new Event('gerges-restaurant-refresh')); 
+      window.dispatchEvent(new Event('gerges-bootstrap-refresh'));
       return result;
     } catch (cause) {
       if (mounted.current) { failure?.(cause); setError(controller.signal.aborted ? (ar ? 'تعذر تأكيد نتيجة العملية. أعد المحاولة بنفس الطلب بعد التحقق من حالته.' : 'The operation result was not confirmed. Check its state and retry the same request.') : cause instanceof Error ? cause.message : (ar ? 'تعذر حفظ العملية.' : 'The operation could not be saved.')); }
@@ -100,7 +100,7 @@ export default function RestaurantWorkspace({ lang, bootstrap, nodeId }: { lang:
   function release(table: RestaurantTable) { if (can('restaurant.tables')) void run(signal => releaseRestaurantTable(table.id, signal), () => ar ? 'تم تحرير الطاولة على الخادم.' : 'Table released on the server.'); }
   const activeAllowed = tabs.some(item => item.id === tab && item.allowed);
   return <div className="page restaurant-page" dir={ar ? 'rtl' : 'ltr'}>
-    <header className="page-title"><div><h1><ChefHat size={24}/> {ar ? 'إدارة المطعم' : 'Restaurant workspace'}</h1><p>{ar ? 'آخر 100 طلب متاح من الخادم. الأرقام تخص البيانات المحملة والفرع المختار.' : 'Latest 100 accessible server orders. Metrics cover the loaded data and selected branch.'}</p></div><div className="page-actions">{canReadOrders && <button type="button" disabled={busy || ordersLoading} onClick={() => { void refresh(); window.dispatchEvent(new Event('nexus-bootstrap-refresh')); }}><RefreshCw size={16}/>{ar ? 'تحديث' : 'Refresh'}</button>}{canCreate && <button type="button" className="primary" disabled={busy} onClick={openCreate}><Plus size={16}/>{ar ? 'طلب جديد' : 'New order'}</button>}</div></header>
+    <header className="page-title"><div><h1><ChefHat size={24}/> {ar ? 'إدارة المطعم' : 'Restaurant workspace'}</h1><p>{ar ? 'آخر 100 طلب متاح من الخادم. الأرقام تخص البيانات المحملة والفرع المختار.' : 'Latest 100 accessible server orders. Metrics cover the loaded data and selected branch.'}</p></div><div className="page-actions">{canReadOrders && <button type="button" disabled={busy || ordersLoading} onClick={() => { void refresh(); window.dispatchEvent(new Event('gerges-bootstrap-refresh')); }}><RefreshCw size={16}/>{ar ? 'تحديث' : 'Refresh'}</button>}{canCreate && <button type="button" className="primary" disabled={busy} onClick={openCreate}><Plus size={16}/>{ar ? 'طلب جديد' : 'New order'}</button>}</div></header>
     <nav className="toolbar accounting-tabs" aria-label={ar ? 'شاشات المطعم' : 'Restaurant views'}>{tabs.filter(item => item.allowed).map(item => <button type="button" key={item.id} className={tab === item.id ? 'selected' : ''} onClick={() => setTab(item.id)}>{ar ? item.ar : item.en}</button>)}</nav>
     {error && <div className="server-error" role="alert">{error}</div>}{notice && <div className="server-success" role="status">{notice}</div>}
     {['overview', 'orders', 'floor'].includes(tab) && <div className="toolbar"><label className="field"><span>{ar ? 'الفرع' : 'Branch'}</span><select value={branchId} disabled={Boolean(bootstrap.actor.branchId)} onChange={event => setBranchId(event.target.value)}><option value="">{ar ? 'الفروع المتاحة' : 'Accessible branches'}</option>{bootstrap.branches.map(branch => <option key={branch.id} value={branch.id}>{branch.name}</option>)}</select></label>{canReadOrders && <small>{live ? (ar ? 'تحديث مباشر متصل' : 'Live updates connected') : (ar ? 'تحديث دوري كل 30 ثانية' : 'Refresh every 30 seconds')}</small>}</div>}

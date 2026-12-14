@@ -38,7 +38,10 @@ export async function deliverCustomerMessage(phone: string, message: string, ide
     }),
     signal: AbortSignal.timeout(10000)
   });
-  if (!response.ok) throw new Error(`CONFIG:Customer messaging provider returned HTTP ${response.status}.`);
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {});
+    throw new Error(`CONFIG:Customer messaging provider returned HTTP ${response.status}.`);
+  }
 }
 
 export async function enqueueCustomerMessage(client: PoolClient, phone: string, message: string, sourceType: string, sourceId?: string | null) {

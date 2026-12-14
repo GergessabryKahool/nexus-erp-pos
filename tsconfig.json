@@ -35,13 +35,18 @@
     ".next-audit/types/**/*.ts",
     ".next-browser-review/types/**/*.ts",
     ".next-dev/types/**/*.ts",
+    ".next-review-20261021-continued/types/**/*.ts",
     ".next-review-20261021-final/types/**/*.ts",
     ".next-review-20261021/types/**/*.ts",
     ".next/types/**/*.ts",
-    "next-env.d.ts",
-    ".next-review-20261021-continued/types/**/*.ts"
+    "next-env.d.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "merged_v14",
+    "zain",
+    "nexus-erp-pos",
+    "Gerges-sabry",
+    ".local-backups"
   ]
 }

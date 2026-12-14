@@ -25,7 +25,8 @@ export async function GET() {
         ),
       ]);
       const maintenance = maintenanceResult.rows[0]?.value ?? defaultSetting;
-      const systemName = (appResult.rows[0]?.value?.company || '').trim() || 'نيكسوس';
+      const rawCompany = (appResult.rows[0]?.value?.company || '').trim();
+      const systemName = !rawCompany || /^(zain(\s+pos)?|زين)$/i.test(rawCompany) ? 'نيكسوس' : rawCompany;
       return {
         ...maintenance,
         systemName,

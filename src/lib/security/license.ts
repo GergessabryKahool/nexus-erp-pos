@@ -10,7 +10,7 @@ import { memoryCache } from '@/lib/server/memory-cache';
 import { LicenseConfigurationError, readLicensePublicKey, readLicensePrivateKey, readLicenseInstanceSecret } from './license-keys';
 export { LicenseConfigurationError, readLicensePublicKey, readLicensePrivateKey, readLicenseInstanceSecret } from './license-keys';
 
-const PRODUCT_ID = 'nexus-erp-pos';
+const PRODUCT_ID = 'gerges-pos';
 const MAX_CODE_LENGTH = 12_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const FINGERPRINT = /^[0-9a-f]{64}$/;
@@ -43,7 +43,7 @@ function canonicalBase64Url(value: string) {
 export function installationFingerprint(installationId: string, secret: string) {
   if (!UUID.test(installationId) || secret.trim().length < 32) return null;
   return createHmac('sha256', secret.trim())
-    .update('nexus-erp-pos-license-instance-v1\0')
+    .update('gerges-pos-license-instance-v1\0')
     .update(installationId.toLowerCase())
     .digest('hex');
 }

@@ -38,7 +38,16 @@ export async function middleware(req: NextRequest) {
   // Middleware response headers otherwise replace the route's sandbox policy.
   const isSupportAttachment = req.method === 'GET' && /^\/api\/support\/[^/]+\/attachments\/[^/]+$/u.test(req.nextUrl.pathname);
   res.headers.set('Content-Security-Policy', isSupportAttachment ? "default-src 'none'; sandbox" : policy);
-  if (!req.nextUrl.pathname.startsWith('/api/')) res.headers.set('Cache-Control', 'private, no-store');
+  const isCrawlerMetadata = req.nextUrl.pathname === '/robots.txt' || req.nextUrl.pathname === '/sitemap.xml';
+  if (isCrawlerMetadata) {
+    res.headers.set('Cache-Control', 'public, max-age=3600');
+  } else if (!req.nextUrl.pathname.startsWith('/api/')) {
+    res.headers.set('Cache-Control', 'private, no-store');
+  }
+  const noIndexPath = /^\/(?:api|backend|operations|sales-portal|manage|customer|track|reservation|login|register)(?:\/|$)/u.test(req.nextUrl.pathname);
+  if (noIndexPath) {
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  }
   const isCacheableApi = /^\/api\/(?:products\/[^/]+\/image|account\/avatar|system\/status)$/u.test(req.nextUrl.pathname)
     && ['GET', 'HEAD'].includes(req.method);
   if (req.nextUrl.pathname.startsWith('/api/') && !isCacheableApi) res.headers.set('Cache-Control', 'no-store');

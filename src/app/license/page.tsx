@@ -3,8 +3,9 @@ import Link from 'next/link';
 import { ShieldCheck, Terminal, ArrowRight, KeyRound, Globe, Cpu } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'دليل الترخيص والتفعيل | Nexus ERP POS',
-  description: 'خطوات تفعيل وتأمين نسخة Nexus ERP POS بأمان.',
+  title: 'دليل الترخيص والتفعيل',
+  description: 'خطوات تفعيل وتأمين نسخة Nexus POS بأمان.',
+  alternates: { canonical: '/license' },
 };
 
 export default function LicenseGuidePage() {
@@ -31,7 +32,7 @@ export default function LicenseGuidePage() {
           <div className="glass-card-topbar">
             <div className="glass-badge">
               <span className="badge-dot" />
-              <span>Nexus ERP POS • دليل الأمان والترخيص</span>
+              <span>Nexus POS • دليل الأمان والترخيص</span>
             </div>
 
             <Link href="/" className="cyan-link text-xs flex items-center gap-1">

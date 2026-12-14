@@ -5,7 +5,7 @@ import sharp from 'sharp';
 export async function testAccount({request,check,database,main,adminCookie}) {
   // This suite tests its own gate configuration; do not inherit another suite's gate.
   const gateBefore=(await database.query('SELECT enabled,password_hash,session_duration_minutes,updated_by,updated_at FROM backend_access_settings WHERE singleton=true')).rows[0];
-  adminCookie=adminCookie.split(';').map(value=>value.trim()).filter(value=>value.startsWith('nexus_session=')).join('; ');
+  adminCookie=adminCookie.split(';').map(value=>value.trim()).filter(value=>value.startsWith('gerges_session=')).join('; ');
   await database.query('UPDATE backend_access_settings SET enabled=false,password_hash=NULL WHERE singleton=true');
   try {
   const suffix=randomBytes(4).toString('hex'),username=`account_${suffix}`,original='Oldpass8';

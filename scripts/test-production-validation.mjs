@@ -29,9 +29,9 @@ test('gitignore excludes secret files, keys, backups and archive bundles, and le
     assert.equal(lines.has(required), true, `.gitignore must exclude ${required}`);
   }
   await assert.rejects(
-    () => readFile(new URL('../nexus.zip', import.meta.url)),
+    () => readFile(new URL('../zain.zip', import.meta.url)),
     error => error?.code === 'ENOENT',
-    'legacy nexus.zip archive containing .env.local must stay removed'
+    'legacy zain.zip archive containing .env.local must stay removed'
   );
 });
 
@@ -89,7 +89,7 @@ test('HSTS requires a valid unique max-age of at least one year', () => {
 
 test('actual smoke CLI validates stubbed HTTPS responses and rejects unsafe origins before fetching', async () => {
   const temporaryRoot = await realpath(tmpdir());
-  const temporary = await mkdtemp(join(temporaryRoot, 'nexus-smoke-cli-'));
+  const temporary = await mkdtemp(join(temporaryRoot, 'zain-smoke-cli-'));
   try {
     const preload = join(temporary, 'stub-fetch.mjs');
     await writeFile(preload, [
@@ -155,7 +155,7 @@ test('actual smoke CLI validates stubbed HTTPS responses and rejects unsafe orig
     assert.equal(credentialed.output.includes(credential), false, 'rejected URL credentials must not appear in CLI output');
   } finally {
     const resolved = await realpath(temporary);
-    if (dirname(resolved) !== temporaryRoot || !basename(resolved).startsWith('nexus-smoke-cli-')) throw new Error('Unsafe smoke test cleanup target.');
+    if (dirname(resolved) !== temporaryRoot || !basename(resolved).startsWith('zain-smoke-cli-')) throw new Error('Unsafe smoke test cleanup target.');
     await rm(resolved, { recursive: true, force: true });
   }
 });

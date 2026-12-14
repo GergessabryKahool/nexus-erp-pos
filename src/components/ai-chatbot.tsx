@@ -79,7 +79,8 @@ export default function AiChatbot({ initialOpen = false }: { initialOpen?: boole
   const { canQuery: canQueryTickets, canCreate: canCreateTickets } = assistantSupportAccess(actor?.permissions || []);
   const [systemName, setSystemName] = useState<string>(() => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('nexus_system_name') || 'نيكسوس';
+      const stored = (localStorage.getItem('gerges_system_name') || '').trim();
+      return !stored || /^(zain(\s+pos)?|زين)$/i.test(stored) ? 'نيكسوس' : stored;
     }
     return 'نيكسوس';
   });
@@ -181,7 +182,8 @@ export default function AiChatbot({ initialOpen = false }: { initialOpen?: boole
         }
         setHasGeminiKey(Boolean(data.hasGeminiKey));
 
-        const currentSysName = (typeof window !== 'undefined' && localStorage.getItem('nexus_system_name')) || systemName || 'نيكسوس';
+        const storedSysName = (typeof window !== 'undefined' && localStorage.getItem('gerges_system_name')) || '';
+        const currentSysName = !storedSysName.trim() || /^(zain(\s+pos)?|زين)$/i.test(storedSysName.trim()) ? (systemName || 'نيكسوس') : storedSysName.trim();
         const currentActor: ActorInfo | null = data.actor || null;
         setActor(currentActor);
 
@@ -249,9 +251,9 @@ export default function AiChatbot({ initialOpen = false }: { initialOpen?: boole
     };
     const onSessionChange = () => refreshSession();
     refreshSession(true);
-    window.addEventListener('nexus-session-changed', onSessionChange);
+    window.addEventListener('gerges-session-changed', onSessionChange);
     return () => {
-      window.removeEventListener('nexus-session-changed', onSessionChange);
+      window.removeEventListener('gerges-session-changed', onSessionChange);
       sessionRequest.current?.abort();
       speechRecognitionRef.current?.abort();
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -669,15 +671,19 @@ export default function AiChatbot({ initialOpen = false }: { initialOpen?: boole
                         {msg.sender === 'assistant' && (
                           <div className="ai-msg-tools">
                             <button
+                              type="button"
                               onClick={() => speakMessage(msg.id, msg.text)}
                               className={`ai-tool-btn ${speakingMsgId === msg.id ? 'active' : ''}`}
+                              aria-label={speakingMsgId === msg.id ? 'إيقاف الصوت' : 'استمع للرد بصوت'}
                               title={speakingMsgId === msg.id ? 'إيقاف الصوت' : 'استمع للرد بصوت'}
                             >
                               {speakingMsgId === msg.id ? <VolumeX size={13} /> : <Volume2 size={13} />}
                             </button>
                             <button
+                              type="button"
                               onClick={() => copyMessage(msg.id, msg.text)}
                               className="ai-tool-btn"
+                              aria-label="نسخ الرد"
                               title="نسخ الرد"
                             >
                               {copiedId === msg.id ? <Check size={13} color="var(--ok)" /> : <Copy size={13} />}
@@ -740,6 +746,7 @@ export default function AiChatbot({ initialOpen = false }: { initialOpen?: boole
                   type="button"
                   className={`ai-mic-btn ${isListening ? 'listening' : ''}`}
                   onClick={toggleVoiceInput}
+                  aria-label={isListening ? 'إيقاف الاستماع الصوتي' : 'تحدث بصوتك'}
                   title={isListening ? 'جارٍ الاستماع... اضغط للإيقاف' : 'اضغط للتحدث بصوتك 🎙️'}
                 >
                   {isListening ? <MicOff size={16} /> : <Mic size={16} />}
@@ -747,6 +754,7 @@ export default function AiChatbot({ initialOpen = false }: { initialOpen?: boole
 
                 <input
                   type="text"
+                  aria-label="رسالتك للمساعد الذكي"
                   placeholder={isListening ? 'اتكلم، سامعك وبكتب كلامك...' : 'اتكلم معاي عادي أو اسأل عن أي تقرير أو شكوى...'}
                   value={inputMessage}
                   onChange={e => setInputMessage(e.target.value)}
@@ -779,6 +787,7 @@ export default function AiChatbot({ initialOpen = false }: { initialOpen?: boole
                   <Search size={18} className="search-icon" />
                   <input
                     type="text"
+                    aria-label="رقم الشكوى أو التذكرة"
                     placeholder="مثال: SR-000001 أو رقم 1"
                     value={ticketSearchInput}
                     onChange={e => setTicketSearchInput(e.target.value)}

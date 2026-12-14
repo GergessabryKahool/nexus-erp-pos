@@ -155,7 +155,7 @@ export default function ServerAccount({ lang }: { lang: 'ar' | 'en' }) {
       setAvatarPreview('');
       setHasAvatar(true);
       setAvatarVersion(Date.now());
-      window.dispatchEvent(new Event('nexus-avatar-refresh'));
+      window.dispatchEvent(new Event('gerges-avatar-refresh'));
       setNotice(ar ? 'تم تحديث صورة الحساب.' : 'Profile photo updated.');
     } catch (cause) {
       setAvatarPreview('');
@@ -176,7 +176,7 @@ export default function ServerAccount({ lang }: { lang: 'ar' | 'en' }) {
       setAvatarPreview('');
       setAvatarImageFailed(false);
       setAvatarVersion(Date.now());
-      window.dispatchEvent(new Event('nexus-avatar-refresh'));
+      window.dispatchEvent(new Event('gerges-avatar-refresh'));
       setNotice(ar ? 'تم حذف صورة الحساب.' : 'Profile photo removed.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not remove the photo.');
@@ -215,7 +215,7 @@ export default function ServerAccount({ lang }: { lang: 'ar' | 'en' }) {
           ? 'تم حفظ بيانات الحساب في النظام. كلمة المرور الجديدة تُستخدم في الدخول القادم، وجلسة العمل الحالية مستمرة.'
           : 'Changes saved. Your current session stays active.'
       );
-      window.dispatchEvent(new Event('nexus-bootstrap-refresh'));
+      window.dispatchEvent(new Event('gerges-bootstrap-refresh'));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Save failed');
     } finally {

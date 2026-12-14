@@ -16,8 +16,8 @@ async function api(path:string,body?:unknown){
 export default function SalesPortal(){
  const [data,setData]=useState<Row|null>(null),[login,setLogin]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
  const [theme,setTheme]=useState<'light'|'dark'>('dark');
- useEffect(()=>{const t=(document.documentElement.dataset.theme as 'light'|'dark')||(localStorage.getItem('nexus-theme') as 'light'|'dark')||'dark';setTheme(t);document.documentElement.dataset.theme=t;},[]);
- const toggleTheme=()=>{const next=theme==='light'?'dark':'light';setTheme(next);document.documentElement.dataset.theme=next;localStorage.setItem('nexus-theme',next);};
+ useEffect(()=>{const t=(document.documentElement.dataset.theme as 'light'|'dark')||(localStorage.getItem('gerges-theme') as 'light'|'dark')||'dark';setTheme(t);document.documentElement.dataset.theme=t;},[]);
+ const toggleTheme=()=>{const next=theme==='light'?'dark':'light';setTheme(next);document.documentElement.dataset.theme=next;localStorage.setItem('gerges-theme',next);};
  const [warehouse,setWarehouse]=useState(''),[search,setSearch]=useState(''),[page,setPage]=useState(1),[statusFilter,setStatusFilter]=useState('');
  const [cart,setCart]=useState<Row[]>([]),[governments,setGovernments]=useState<Row[]>([]),[areas,setAreas]=useState<Row[]>([]);
  const [draft,setDraft]=useState({customerName:'',customerPhone:'',phone2:'',address:'',governmentId:'',areaId:'',shippingTotal:'0',shippingReason:'',notes:''});

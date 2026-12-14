@@ -1,7 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { signingSecret } from './signing-secret';
 
-export const BACKEND_ACCESS_COOKIE = 'nexus_backend_access';
+export const BACKEND_ACCESS_COOKIE = 'gerges_backend_access';
 type BackendAccessPayload = { sub: string; exp: number; credentialVersion: string };
 
 function version(passwordHash: string) { return createHash('sha256').update(`backend:${passwordHash}`).digest('hex'); }

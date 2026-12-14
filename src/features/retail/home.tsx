@@ -25,9 +25,9 @@ export default function Home() {
     const [lang, setLang] = useState<Lang>('ar');
     useEffect(() => {
         try {
-            const name = localStorage.getItem('nexus_system_name');
+            const name = localStorage.getItem('gerges_system_name');
             if (name) setSystemName(name);
-            const stored = localStorage.getItem('nexus-lang');
+            const stored = localStorage.getItem('gerges-lang');
             const language = stored === 'ar' || stored === 'en' ? stored : JSON.parse(stored || '"ar"');
             if (language === 'ar' || language === 'en') setLang(language);
         } catch { /* Invalid browser preferences retain the server defaults. */ }
@@ -38,7 +38,7 @@ export default function Home() {
         const next = lang === 'ar' ? 'en' : 'ar';
         setLang(next);
         if (typeof window !== 'undefined') {
-            localStorage.setItem('nexus-lang', next);
+            localStorage.setItem('gerges-lang', next);
             document.documentElement.lang = next;
             document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
         }
@@ -47,7 +47,7 @@ export default function Home() {
         if (includeCatalog)
             catalogRequested.current = true;
         const requestNumber = ++bootstrapRequest.current;
-        const selectedName = readJSON<string>('nexus-branch', 'كل الفروع');
+        const selectedName = readJSON<string>('gerges-branch', 'كل الفروع');
         const selectedId = bootstrap?.branches.find(branch => branch.name === selectedName)?.id;
         const params = new URLSearchParams(selectedId ? { branchId: selectedId } : { branchName: selectedName });
         params.set('catalog', includeCatalog ? 'full' : 'summary');
@@ -58,7 +58,7 @@ export default function Home() {
             if (boot.status === 401) {
                 setActor(null);
                 setBootstrap(null);
-                window.dispatchEvent(new Event('nexus-session-changed'));
+                window.dispatchEvent(new Event('gerges-session-changed'));
                 throw new Error('SESSION_REQUIRED');
             }
             const payload = await boot.json().catch(() => ({}));
@@ -71,16 +71,16 @@ export default function Home() {
         setBootstrap(b);
         if (b.appSettings?.company) {
             setSystemName(b.appSettings.company);
-            localStorage.setItem('nexus_system_name', b.appSettings.company);
+            localStorage.setItem('gerges_system_name', b.appSettings.company);
         }
         setBackendError('');
-        localStorage.removeItem('nexus-server-bootstrap');
-        localStorage.removeItem('nexus-server-actor');
+        localStorage.removeItem('gerges-server-bootstrap');
+        localStorage.removeItem('gerges-server-actor');
         if (Array.isArray(b.branches) && b.branches.length) {
             const names = ['كل الفروع', ...b.branches.map(x => x.name)];
-            localStorage.setItem('nexus-branches', JSON.stringify(Array.from(new Set(names))));
+            localStorage.setItem('gerges-branches', JSON.stringify(Array.from(new Set(names))));
         }
-        localStorage.removeItem('nexus-users');
+        localStorage.removeItem('gerges-users');
         return b;
     };
     useEffect(() => {
@@ -146,7 +146,7 @@ export default function Home() {
                     setMaintenance(statusData?.enabled === true);
                     if (statusData?.systemName) {
                         setSystemName(statusData.systemName);
-                        localStorage.setItem('nexus_system_name', statusData.systemName);
+                        localStorage.setItem('gerges_system_name', statusData.systemName);
                     }
                 }
                 if (!me.ok) {
@@ -169,6 +169,13 @@ export default function Home() {
                     return;
                 const a = data.actor as ServerActor;
                 setActor(a);
+                if (a.permissions.length === 0) {
+                    if (alive) {
+                        setBootstrap(null);
+                        setBackendError('');
+                    }
+                    return;
+                }
                 try {
                     await hydrateBootstrap(a, false);
                 }
@@ -200,15 +207,16 @@ export default function Home() {
                 setBackendError(error instanceof Error ? error.message : (lang === 'ar' ? 'تعذر تحديث بيانات الخادم.' : 'Failed to refresh server data.'));
             });
         };
-        window.addEventListener('nexus-bootstrap-refresh', refresh);
-        return () => window.removeEventListener('nexus-bootstrap-refresh', refresh);
+        window.addEventListener('gerges-bootstrap-refresh', refresh);
+        return () => window.removeEventListener('gerges-bootstrap-refresh', refresh);
     }, [actor, bootstrap]);
     const loginDone = async (a: ServerActor) => {
         ++bootstrapRequest.current;
         setBootstrap(null);
         setActor(a);
-        window.dispatchEvent(new Event('nexus-session-changed'));
+        window.dispatchEvent(new Event('gerges-session-changed'));
         setBackendError('');
+        if (a.permissions.length === 0) return;
         try {
             await hydrateBootstrap(a, false);
         }
@@ -216,6 +224,23 @@ export default function Home() {
             if (error instanceof Error && error.message !== 'SESSION_REQUIRED') {
                 setBackendError(error.message);
             }
+        }
+    };
+    const refreshPendingActor = async () => {
+        setBackendError('');
+        try {
+            const me = await fetch('/api/me', { credentials: 'include', cache: 'no-store' });
+            if (me.status === 401) {
+                setActor(null);
+                setBootstrap(null);
+                return;
+            }
+            const data = await me.json().catch(() => ({}));
+            if (data?.actor) {
+                await loginDone(data.actor as ServerActor);
+            }
+        } catch (error) {
+            setBackendError(error instanceof Error ? error.message : (lang === 'ar' ? 'تعذر التحقق من الصلاحيات.' : 'Failed to refresh permissions.'));
         }
     };
     const logout = async () => {
@@ -229,7 +254,7 @@ export default function Home() {
         setBootstrap(null);
         catalogRequested.current = false;
         setBackendError('');
-        window.dispatchEvent(new Event('nexus-session-changed'));
+        window.dispatchEvent(new Event('gerges-session-changed'));
     };
     if (checking) {
         return (<LoadingScreen fullscreen systemName={systemName} lang={lang} onToggleLang={toggleLang} label={lang === 'ar' ? 'جارٍ التحقق من ترخيص الموقع وجلسة الخادم...' : 'Verifying site license and server session...'} subtitle={lang === 'ar' ? 'يتم فحص أمان الجلسة والتحقق من سلامة بيئة العمل' : 'Verifying session security and environment integrity'}/>);
@@ -250,7 +275,7 @@ export default function Home() {
           <div className="glass-card-topbar">
             <div className="glass-badge">
               <span className="badge-dot"/>
-              <span>{lang === 'ar' ? 'Nexus ERP POS • فحص الترخيص' : 'Nexus ERP POS • License Check'}</span>
+              <span>{lang === 'ar' ? 'Nexus POS • فحص الترخيص' : 'Nexus POS • License Check'}</span>
             </div>
           </div>
           <div className="glass-card-header">
@@ -283,6 +308,49 @@ export default function Home() {
     if (!actor)
         return <BackendLogin onAuthenticated={(a) => { void loginDone(a); }} systemName={systemName} lang={lang} onToggleLang={toggleLang}/>;
     if (!bootstrap) {
+        if (actor.permissions.length === 0) {
+            return (<div className="glassy-auth-container" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+              <div className="glassy-bg-art" aria-hidden="true">
+                <div className="wave-layer wave-1"/>
+                <div className="wave-layer wave-2"/>
+                <div className="wave-layer wave-3"/>
+                <div className="radial-glow glow-cyan"/>
+                <div className="radial-glow glow-blue"/>
+              </div>
+              <div className="glass-card-wrapper max-w-md w-full relative z-10 p-4">
+                <div className="corner-bracket-top-left"/>
+                <div className="corner-bracket-bottom-right"/>
+                <div className="glass-card text-center">
+                  <div className="glass-card-topbar">
+                    <div className="glass-badge">
+                      <span className="badge-dot"/>
+                      <span>{lang === 'ar' ? `${systemName} • مستخدم عادي` : `${systemName} • Normal User`}</span>
+                    </div>
+                  </div>
+                  <div className="glass-card-header">
+                    <h1 className="glass-title">
+                      {lang === 'ar' ? 'أهلاً بك،' : 'Welcome,'} <span className="cyan-gradient-text">{actor.displayName || actor.username}</span>
+                    </h1>
+                    <p className="glass-subtitle" dir="ltr">@{actor.username}</p>
+                    <p className="glass-subtitle">
+                      {lang === 'ar'
+                        ? 'حسابك مسجل ويعمل حالياً كمستخدم عادي بـ 0 صلاحيات. تواصل مع مسؤول النظام لمنحك صلاحيات العمل من لوحة الباك إند، ثم اضغط تحديث.'
+                        : 'Your account is active as a normal user with 0 permissions. Ask an administrator to assign your permissions from the backend portal, then click refresh.'}
+                    </p>
+                  </div>
+                  {backendError && <div className="glass-alert glass-alert-error" role="alert"><span>{backendError}</span></div>}
+                  <div style={{ display: 'grid', gap: '0.75rem', marginTop: '1.25rem' }}>
+                    <button type="button" className="glass-primary-btn" onClick={() => void refreshPendingActor()}>
+                      <span>{lang === 'ar' ? 'تحديث والتحقق من الصلاحيات' : 'Refresh Permissions'}</span>
+                    </button>
+                    <button type="button" className="glass-secondary-btn" onClick={() => void logout()}>
+                      <span>{lang === 'ar' ? 'تسجيل الخروج' : 'Sign Out'}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>);
+        }
         if (!backendError) {
             return (<LoadingScreen fullscreen systemName={systemName} lang={lang} onToggleLang={toggleLang} label={lang === 'ar' ? 'جارٍ تهيئة بيانات النظام...' : 'Initializing system data...'} subtitle={lang === 'ar' ? 'يتم إعداد الصلاحيات، كتالوج المنتجات، ومساحة العمل' : 'Preparing permissions, product catalog, and workspace'}/>);
         }

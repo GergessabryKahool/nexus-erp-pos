@@ -85,8 +85,8 @@ function translateText(text: string, targetLang: 'ar' | 'en'): string {
 function formatBrandName(name: string, targetLang: 'ar' | 'en'): string {
   const clean = (name || '').trim();
   if (!clean) return targetLang === 'ar' ? 'نيكسوس' : 'Nexus';
-  if (/^nexus$/i.test(clean)) return targetLang === 'ar' ? 'نيكسوس' : 'Nexus';
-  if (clean === 'نيكسوس') return targetLang === 'ar' ? 'نيكسوس' : 'Nexus';
+  if (/^(zain|nexus)$/i.test(clean)) return targetLang === 'ar' ? 'نيكسوس' : 'Nexus';
+  if (clean === 'زين' || clean === 'نيكسوس') return targetLang === 'ar' ? 'نيكسوس' : 'Nexus';
   return clean;
 }
 
@@ -109,7 +109,7 @@ export default function LoadingScreen({
       return;
     }
     try {
-      const stored = localStorage.getItem('nexus-lang');
+      const stored = localStorage.getItem('gerges-lang');
       if (stored === 'en' || stored === 'ar') setActiveLang(stored);
     } catch {}
   }, [propLang]);
@@ -120,9 +120,9 @@ export default function LoadingScreen({
       return;
     }
     try {
-      const stored = localStorage.getItem('nexus_system_name');
+      const stored = localStorage.getItem('gerges_system_name');
       if (stored) { setActiveSystemName(stored); return; }
-      const settingsRaw = localStorage.getItem('nexus-settings');
+      const settingsRaw = localStorage.getItem('gerges-settings');
       if (settingsRaw) {
         const parsed = JSON.parse(settingsRaw);
         if (parsed.company) setActiveSystemName(parsed.company);
@@ -134,10 +134,10 @@ export default function LoadingScreen({
     const next = activeLang === 'ar' ? 'en' : 'ar';
     setActiveLang(next);
     if (typeof window !== 'undefined') {
-      localStorage.setItem('nexus-lang', next);
+      localStorage.setItem('gerges-lang', next);
       document.documentElement.lang = next;
       document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
-      window.dispatchEvent(new CustomEvent('nexus-lang-change', { detail: next }));
+      window.dispatchEvent(new CustomEvent('gerges-lang-change', { detail: next }));
     }
     if (onToggleLang) onToggleLang();
   };

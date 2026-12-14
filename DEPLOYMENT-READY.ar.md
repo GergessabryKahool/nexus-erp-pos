@@ -31,20 +31,20 @@ node --env-file=.env.production --import tsx scripts/bootstrap-production.mjs
 على PostgreSQL مُدارة وقاعدة جديدة فارغة، أنشئ دورين من جلسة مسؤول قاعدة البيانات، ثم أدخل كلمتي المرور باستخدام `\password` حتى لا تظهرا في سطر SQL أو سجل الأوامر:
 
 ```psql
-CREATE ROLE nexus_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
-\password nexus_migrator
-CREATE ROLE nexus_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
-\password nexus_app
-ALTER DATABASE nexus_erp_pos OWNER TO nexus_migrator;
+CREATE ROLE gerges_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+\password gerges_migrator
+CREATE ROLE gerges_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+\password gerges_app
+ALTER DATABASE gerges_pos OWNER TO gerges_migrator;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-GRANT CONNECT ON DATABASE nexus_erp_pos TO nexus_app;
-GRANT USAGE ON SCHEMA public TO nexus_app;
-ALTER DEFAULT PRIVILEGES FOR ROLE nexus_migrator IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO nexus_app;
-ALTER DEFAULT PRIVILEGES FOR ROLE nexus_migrator IN SCHEMA public GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO nexus_app;
-ALTER DEFAULT PRIVILEGES FOR ROLE nexus_migrator IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO nexus_app;
+GRANT CONNECT ON DATABASE gerges_pos TO gerges_app;
+GRANT USAGE ON SCHEMA public TO gerges_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE gerges_migrator IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO gerges_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE gerges_migrator IN SCHEMA public GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO gerges_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE gerges_migrator IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO gerges_app;
 ```
 
-نفّذ ذلك قبل الترحيلات على قاعدة جديدة، ثم شغّل الترحيلات بوصلة `nexus_migrator` والتهيئة والفحوص والتطبيق بوصلة `nexus_app`. هذا الإجراء ينشئ الأدوار ولا ينقل ملكية جداول قاعدة قائمة؛ ترحيل قاعدة مستخدمة يحتاج خطة ملكية ونسخة احتياطية واختبار استعادة.
+نفّذ ذلك قبل الترحيلات على قاعدة جديدة، ثم شغّل الترحيلات بوصلة `gerges_migrator` والتهيئة والفحوص والتطبيق بوصلة `gerges_app`. هذا الإجراء ينشئ الأدوار ولا ينقل ملكية جداول قاعدة قائمة؛ ترحيل قاعدة مستخدمة يحتاج خطة ملكية ونسخة احتياطية واختبار استعادة.
 
 إذا كانت قاعدة البيانات تعمل من Compose، فإن الملف يضم قاعدة PostgreSQL فقط؛ تطبيق Next.js يحتاج خدمة Node مستقلة. انسخ `.env.database.example` إلى `.env.database` لاستخدام أسرار تهيئة القاعدة. ينشئ `db/docker-init/01-create-app-role.sh` دورًا محدودًا للتطبيق ودورًا منفصلًا لمالك المخطط، ويترك دور تهيئة PostgreSQL مستقلًا. ملف التهيئة يعمل عند إنشاء حجم بيانات جديد فقط؛ راجع ترحيل الأدوار بعد نسخة احتياطية قبل استخدامه على قاعدة قائمة.
 

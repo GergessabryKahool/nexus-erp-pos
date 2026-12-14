@@ -1,7 +1,7 @@
 import {appendFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const url=new URL(process.env.DATABASE_URL||'postgres://invalid/invalid'),port=Number(process.env.BROWSER_AUDIT_PORT);
-if(process.env.TEST_CAMPAIGN_BROWSER_TRANSPORT!=='1'||!['localhost','127.0.0.1','[::1]'].includes(url.hostname)||!/^nexus_browser_\d{13}_[a-f0-9]{12}$/.test(url.pathname.slice(1))||!Number.isInteger(port)||port<1024||port>65535)throw new Error('Campaign transport requires an owned local browser database/listener.');
+if(process.env.TEST_CAMPAIGN_BROWSER_TRANSPORT!=='1'||!['localhost','127.0.0.1','[::1]'].includes(url.hostname)||!/^zain_browser_\d{13}_[a-f0-9]{12}$/.test(url.pathname.slice(1))||!Number.isInteger(port)||port<1024||port>65535)throw new Error('Campaign transport requires an owned local browser database/listener.');
 const allowed=new Set(['campaign-okay@example.test','campaign-fail@example.test','campaign-skip@example.test','campaign-foreign@example.test']);
 const original=globalThis.fetch,attempts=new Map();
 globalThis.fetch=async(input,init)=>{

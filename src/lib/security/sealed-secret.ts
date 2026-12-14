@@ -4,7 +4,7 @@ import { signingSecret } from '@/lib/security/signing-secret';
 const PREFIX = 'enc:v1:';
 
 function derivedKey(purpose: string): Buffer {
-  return createHmac('sha256', signingSecret()).update(`nexus:sealed-secret:v1:${purpose}`).digest();
+  return createHmac('sha256', signingSecret()).update(`zain:sealed-secret:v1:${purpose}`).digest();
 }
 
 /** Encrypts a sensitive credential for at-rest storage in database settings. */

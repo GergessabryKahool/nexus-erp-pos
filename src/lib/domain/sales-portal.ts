@@ -1,8 +1,7 @@
 import { type Actor,AuthorizationError,assertActorBranch } from '@/lib/server/auth';
 import { query,transaction } from '@/lib/server/db';
 import { requiredUuid,requiredString } from '@/lib/server/http';
-import { calculatePrice } from '@/lib/domain/pricing';
-import { convertQuantity } from '@/lib/domain/units';
+import { applyPricingRule, type PricingRuleInput } from '@/lib/domain/pricing';
 import { deviceIdentifiers } from '@/lib/domain/device-details';
 import { saveOnlineOrder } from '@/lib/domain/online';
 import { getTurboConfig } from '@/lib/server/turbo';
@@ -19,14 +18,64 @@ export async function portalData(actor:Actor,params:URLSearchParams){
  const page=Math.max(1,Math.min(100000,Number(params.get('page'))||1));if(!Number.isInteger(page))throw new Error('VALIDATION:Invalid page.');
  const search=(params.get('q')||'').slice(0,100);
  const products=params.get('ordersOnly')==='1'?undefined:await transaction(async client=>{
-  const rows=(await client.query(`SELECT p.id,p.name,p.sku,p.sales_unit_id,p.inventory_unit_id,p.device_details,u.name AS unit,
-   COALESCE(ib.quantity-ib.reserved_quantity,0) AS available
-   FROM products p JOIN units u ON u.id=p.sales_unit_id LEFT JOIN inventory_balances ib ON ib.product_id=p.id AND ib.warehouse_id=$1 AND ib.location_id IS NULL AND ib.variant_id IS NULL
+  const rows=(await client.query(`SELECT p.id,p.name,p.sku,p.category_id,p.tax_rate,p.sales_unit_id,p.inventory_unit_id,p.device_details,u.name AS unit,
+   COALESCE(ib.quantity-ib.reserved_quantity,0) AS available,
+   pp.price AS base_price,pp.cost AS base_cost
+   FROM products p JOIN units u ON u.id=p.sales_unit_id
+   JOIN LATERAL (
+     SELECT price,cost FROM product_prices
+     WHERE product_id=p.id AND unit_id=p.sales_unit_id AND (branch_id=$3 OR branch_id IS NULL)
+       AND effective_from<=now() AND (effective_to IS NULL OR effective_to>now())
+     ORDER BY (branch_id IS NOT NULL) DESC,effective_from DESC LIMIT 1
+   ) pp ON true
+   LEFT JOIN inventory_balances ib ON ib.product_id=p.id AND ib.warehouse_id=$1 AND ib.location_id IS NULL AND ib.variant_id IS NULL
    WHERE p.archived_at IS NULL AND p.track_inventory AND NOT EXISTS(SELECT 1 FROM recipes WHERE product_id=p.id AND active)
     AND (p.name ILIKE '%'||$2||'%' OR p.sku ILIKE '%'||$2||'%')
-    AND EXISTS(SELECT 1 FROM product_prices WHERE product_id=p.id AND unit_id=p.sales_unit_id AND (branch_id=$3 OR branch_id IS NULL) AND effective_from<=now() AND (effective_to IS NULL OR effective_to>now()))
    ORDER BY p.name,p.id LIMIT 50`,[store.id,search,store.branch_id])).rows;
-  const result=[];for(const p of rows){const price=await calculatePrice(client,p.id,p.sales_unit_id,store.branch_id);const factor=await convertQuantity(client,1,p.sales_unit_id,p.inventory_unit_id,p.id);result.push({id:p.id,name:p.name,sku:p.sku,unit:p.unit,unitPrice:price.unitPrice,taxRate:price.taxRate,available:Math.max(0,Number(p.available)/factor),identified:Boolean(deviceIdentifiers(p.device_details).length),condition:p.device_details.condition||'NEW',type:p.device_details.type||'GENERAL',brand:p.device_details.brand||'',model:p.device_details.model||'',color:p.device_details.color||'',storageGb:p.device_details.storageGb});}return result;
+  if(!rows.length)return[];
+  const rules=(await client.query<{category_id:string|null;rule_type:string;value:string;minimum_margin_percent:string|null;rounding_step:string}>(`
+   SELECT category_id,rule_type,value,minimum_margin_percent,rounding_step FROM pricing_rules
+   WHERE active=true AND effective_from<=now() AND (effective_to IS NULL OR effective_to>now())
+    AND (branch_id IS NULL OR branch_id=$1) AND customer_group IS NULL
+   ORDER BY priority DESC,effective_from DESC`,[store.branch_id])).rows;
+  const needConversion=rows.filter(r=>r.sales_unit_id!==r.inventory_unit_id);
+  const prodConvMap=new Map<string,number>();
+  let edges:Array<{from_unit_id:string;to_unit_id:string;factor:string}>=[];
+  if(needConversion.length){
+   const convRows=(await client.query<{product_id:string;unit_id:string;factor:string}>(
+    'SELECT product_id,unit_id,factor FROM product_unit_conversions WHERE product_id=ANY($1::uuid[])',
+    [needConversion.map(r=>r.id)],
+   )).rows;
+   for(const c of convRows)prodConvMap.set(`${c.product_id}:${c.unit_id}`,Number(c.factor));
+   if(needConversion.some(r=>!prodConvMap.get(`${r.id}:${r.sales_unit_id}`))){
+    edges=(await client.query<{from_unit_id:string;to_unit_id:string;factor:string}>('SELECT from_unit_id,to_unit_id,factor FROM unit_conversions')).rows;
+   }
+  }
+  const graphFactor=(fromUnitId:string,toUnitId:string)=>{
+   if(fromUnitId===toUnitId)return 1;
+   const direct=edges.find(e=>e.from_unit_id===fromUnitId&&e.to_unit_id===toUnitId);
+   if(direct)return Number(direct.factor);
+   const rev=edges.find(e=>e.from_unit_id===toUnitId&&e.to_unit_id===fromUnitId);
+   if(rev)return 1/Number(rev.factor);
+   const visited=new Set([fromUnitId]);
+   const queue=[{id:fromUnitId,factor:1}];
+   for(const current of queue)for(const edge of edges){
+    const next=edge.from_unit_id===current.id?{id:edge.to_unit_id,factor:current.factor*Number(edge.factor)}:edge.to_unit_id===current.id?{id:edge.from_unit_id,factor:current.factor/Number(edge.factor)}:null;
+    if(!next||visited.has(next.id))continue;
+    if(next.id===toUnitId)return next.factor;
+    visited.add(next.id);queue.push(next);
+   }
+   throw new Error('VALIDATION:No compatible unit conversion exists for this product.');
+  };
+  return rows.map(p=>{
+   const rule=rules.find(r=>r.category_id===null||r.category_id===p.category_id);
+   const unitPrice=applyPricingRule(Number(p.base_price),Number(p.base_cost),rule?{
+    ruleType:rule.rule_type as PricingRuleInput['ruleType'],value:Number(rule.value),
+    minimumMarginPercent:rule.minimum_margin_percent===null?null:Number(rule.minimum_margin_percent),roundingStep:Number(rule.rounding_step),
+   }:undefined);
+   const factor=p.sales_unit_id===p.inventory_unit_id?1:(prodConvMap.get(`${p.id}:${p.sales_unit_id}`)||graphFactor(p.sales_unit_id,p.inventory_unit_id));
+   return{id:p.id,name:p.name,sku:p.sku,unit:p.unit,unitPrice,taxRate:Number(p.tax_rate),available:Math.max(0,Number(p.available)/factor),identified:Boolean(deviceIdentifiers(p.device_details).length),condition:p.device_details.condition||'NEW',type:p.device_details.type||'GENERAL',brand:p.device_details.brand||'',model:p.device_details.model||'',color:p.device_details.color||'',storageGb:p.device_details.storageGb};
+  });
  });
  const summary=(await query(`SELECT COUNT(*)::int AS total,
   COUNT(*) FILTER(WHERE status='DRAFT')::int AS draft,

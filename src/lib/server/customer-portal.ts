@@ -6,7 +6,7 @@ import { signingSecret } from '@/lib/security/signing-secret';
 import { trustedClientAddress } from '@/lib/security/trusted-client-address';
 import { consumeRequestQuota } from '@/lib/server/request-rate-limit';
 
-const CUSTOMER_COOKIE = 'nexus_customer';
+const CUSTOMER_COOKIE = 'gerges_customer';
 const CUSTOMER_SESSION_SECONDS = 60 * 60 * 24 * 30;
 const OTP_LIFETIME_MINUTES = 10;
 
@@ -206,7 +206,7 @@ export async function linkCustomerGiftCard(identityId: string, rawCode: unknown)
 }
 
 export async function submitCustomerReview(identityId: string, saleId: unknown, rawRating: unknown, rawComment: unknown) {
-  if (typeof saleId !== 'string' || !/^[0-9a-f-]{36}$/i.test(saleId)) throw new Error('VALIDATION:الفاتورة غير صحيحة.');
+  if (typeof saleId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(saleId)) throw new Error('VALIDATION:الفاتورة غير صحيحة.');
   const rating = Number(rawRating);
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new Error('VALIDATION:اختر تقييمًا من نجمة إلى خمس نجوم.');
   if (typeof rawComment !== 'string' || rawComment.trim().length > 1200) throw new Error('VALIDATION:التعليق يتجاوز 1200 حرف.');

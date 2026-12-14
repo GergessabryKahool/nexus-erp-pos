@@ -1,4 +1,4 @@
--- Production schema for Nexus ERP POS. Apply through `npm run db:migrate`.
+-- Production schema for Gerges POS. Apply through `npm run db:migrate`.
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE TABLE roles (

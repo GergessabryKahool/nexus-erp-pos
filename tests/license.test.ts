@@ -14,7 +14,7 @@ test('offline signed license is installation-bound and respects its expiration',
   const fingerprint = installationFingerprint(installId, 'a'.repeat(48));
   assert.ok(fingerprint);
   const now = 2_000_000_000;
-  const claims = { version: 1, product: 'nexus-erp-pos', licenseId: randomUUID(), instanceFingerprint: fingerprint, issuedAt: now - 60, expiresAt: now + 60 };
+  const claims = { version: 1, product: 'gerges-pos', licenseId: randomUUID(), instanceFingerprint: fingerprint, issuedAt: now - 60, expiresAt: now + 60 };
   const signed = code(claims, pair.privateKey);
   assert.equal(verifyLicenseCode(signed, pair.publicKey, fingerprint, now).status, 'active');
   assert.equal(verifyLicenseCode(signed, pair.publicKey, 'b'.repeat(64), now).status, 'wrong_instance');

@@ -117,7 +117,7 @@ export async function sendPasswordResetOtpEmail(
     body: JSON.stringify({
       from,
       to: [email],
-      subject: 'استعادة كلمة المرور - Nexus ERP POS',
+      subject: 'استعادة كلمة المرور - Nexus POS',
       text: textContent,
       html: htmlContent,
     }),

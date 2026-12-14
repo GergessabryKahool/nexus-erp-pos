@@ -98,7 +98,7 @@ export function SalesReturnsPage({ lang, active = 'sales-return-new', branchId }
                 setSelectedReturn(null);
             }
             await fetchReturns();
-            window.dispatchEvent(new Event('nexus-bootstrap-refresh'));
+            window.dispatchEvent(new Event('gerges-bootstrap-refresh'));
         }
         catch (cause) {
             setReviewError(cause instanceof Error ? cause.message : (ar ? 'تعذر تنفيذ العملية.' : 'Action failed.'));
@@ -161,10 +161,10 @@ export function SalesReturnsPage({ lang, active = 'sales-return-new', branchId }
             setUncertain(false);
             setUncertainMode(null);
             if (asDraft || payload.status === 'DRAFT') {
-                setMessage(`${ar ? 'تم حفظ طلب المرتجع بنجاح وهو الآن قيد المراجعة والاعتماد' : 'Return draft created, now under review'} — ${payload.returnNumber} — ${money(Number(payload.total))} ج.م`);
+                setMessage(`${ar ? 'تم حفظ طلب المرتجع بنجاح وهو الآن قيد المراجعة والاعتماد' : 'Return draft created, now under review'} — ${payload.returnNumber} — ${money(Number(payload.total))} ${ar ? 'ج.م' : 'EGP'}`);
             }
             else {
-                setMessage(`${ar ? 'تم تسجيل المرتجع بنجاح واعتماده فوراً' : 'Return completed'} — ${payload.returnNumber} — ${money(Number(payload.total))} ج.م`);
+                setMessage(`${ar ? 'تم تسجيل المرتجع بنجاح واعتماده فوراً' : 'Return completed'} — ${payload.returnNumber} — ${money(Number(payload.total))} ${ar ? 'ج.م' : 'EGP'}`);
             }
             setSale(null);
             setSearch('');
@@ -172,7 +172,7 @@ export function SalesReturnsPage({ lang, active = 'sales-return-new', branchId }
             setConditions({});
             setReturnScans({});
             setNotes('');
-            window.dispatchEvent(new Event('nexus-bootstrap-refresh'));
+            window.dispatchEvent(new Event('gerges-bootstrap-refresh'));
             if (asDraft) {
                 if (draftTimerRef.current) clearTimeout(draftTimerRef.current);
                 draftTimerRef.current = setTimeout(() => { setTab('review'); void fetchReturns(); }, 1200);
@@ -249,7 +249,7 @@ export function SalesReturnsPage({ lang, active = 'sales-return-new', branchId }
       </div>
       <div className="card">
        <span>{ar ? 'إجمالي المبالغ المستردة' : 'Total Refunded Amount'}</span>
-       <strong>{money(totalRefundsValue)} ج.م</strong>
+       <strong>{money(totalRefundsValue)} {ar ? 'ج.م' : 'EGP'}</strong>
       </div>
       <div className="card">
        <span>{ar ? 'مرتجعات ملغاة' : 'Voided / Rejected'}</span>
@@ -275,7 +275,7 @@ export function SalesReturnsPage({ lang, active = 'sales-return-new', branchId }
       </div>
       <div className="search-box" style={{ minWidth: 260 }}>
        <Search size={15}/>
-       <input value={searchReview} onChange={e => setSearchReview(e.target.value)} placeholder={ar ? 'بحث برقم المرتجع، الفاتورة، الكاشير...' : 'Search return #, invoice #, cashier...'}/>
+       <input aria-label={ar ? 'بحث في سجل المرتجعات' : 'Search returns'} value={searchReview} onChange={e => setSearchReview(e.target.value)} placeholder={ar ? 'بحث برقم المرتجع، الفاتورة، الكاشير...' : 'Search return #, invoice #, cashier...'}/>
       </div>
      </div>
 
@@ -288,7 +288,7 @@ export function SalesReturnsPage({ lang, active = 'sales-return-new', branchId }
       {loadingReturns ? (<div className="empty-state">{ar ? 'جارٍ تحميل بيانات المرتجعات من الخادم…' : 'Loading returns from database…'}</div>) : !filteredReturns.length ? (<div className="empty-state" style={{ padding: '40px 20px', textAlign: 'center' }}>
         <Clock3 size={40} style={{ opacity: 0.35, marginBottom: 12 }}/>
         <p style={{ margin: 0, fontWeight: 700, fontSize: 15 }}>{filterStatus === 'DRAFT' ? (ar ? 'لا توجد طلبات مرتجعات قيد المراجعة حالياً.' : 'No returns currently under review.') : (ar ? 'لا توجد سجلات تطابق البحث.' : 'No return records match the criteria.')}</p>
-        <button className="primary" style={{ marginTop: 14 }} onClick={() => setTab('new')}><Plus size={14}/> {ar ? 'تسجيل مرتجع جديد' : 'Create New Return'}</button>
+        <button type="button" className="primary" style={{ marginTop: 14 }} onClick={() => setTab('new')}><Plus size={14}/> {ar ? 'تسجيل مرتجع جديد' : 'Create New Return'}</button>
        </div>) : (<div className="table-wrap">
         <table>
          <thead>
@@ -319,7 +319,7 @@ export function SalesReturnsPage({ lang, active = 'sales-return-new', branchId }
             </td>
             <td>{ret.cashier}</td>
             <td>
-             <b style={{ color: 'var(--primary)' }}>{money(Number(ret.total))} ج.م</b>
+             <b style={{ color: 'var(--primary)' }}>{money(Number(ret.total))} {ar ? 'ج.م' : 'EGP'}</b>
             </td>
             <td>
              <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 6, fontSize: 12, background: 'var(--surface-soft, rgba(0,0,0,0.05))' }}>
@@ -408,7 +408,7 @@ export function SalesReturnsPage({ lang, active = 'sales-return-new', branchId }
        <div className="report-kpis">
         <div className="card"><span>{ar ? 'رقم الفاتورة' : 'Invoice'}</span><strong>{sale.saleNumber}</strong></div>
         <div className="card"><span>{ar ? 'الفرع' : 'Branch'}</span><strong>{sale.branch}</strong></div>
-        <div className="card"><span>{ar ? 'إجمالي الفاتورة' : 'Sale total'}</span><strong>{money(Number(sale.total))} ج.م</strong></div>
+        <div className="card"><span>{ar ? 'إجمالي الفاتورة' : 'Sale total'}</span><strong>{money(Number(sale.total))} {ar ? 'ج.م' : 'EGP'}</strong></div>
        </div>
 
        <div className="card table-card">
@@ -467,7 +467,7 @@ export function SalesReturnsPage({ lang, active = 'sales-return-new', branchId }
          </Field>
         </div>
         <div className="page-actions" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-         <strong>{ar ? 'المبلغ المتوقع رده' : 'Refund total'}: {money(refundTotal)} ج.م</strong>
+         <strong>{ar ? 'المبلغ المتوقع رده' : 'Refund total'}: {money(refundTotal)} {ar ? 'ج.م' : 'EGP'}</strong>
          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <button type="button" disabled={busy || !selectedItems.length || (uncertain && uncertainMode === 'complete')} style={{ padding: '10px 16px', borderRadius: 10, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }} onClick={() => void submit(true)}>
            <Clock3 size={15}/>
@@ -494,7 +494,7 @@ export function SalesReturnsPage({ lang, active = 'sales-return-new', branchId }
        <div className="report-kpis" style={{ marginBottom: 18 }}>
         <div className="card"><span>{ar ? 'الفاتورة الأصلية' : 'Original Sale'}</span><strong>{selectedReturn.saleNumber}</strong></div>
         <div className="card"><span>{ar ? 'الفرع' : 'Branch'}</span><strong>{selectedReturn.branch}</strong></div>
-        <div className="card"><span>{ar ? 'المبلغ المسترد' : 'Refund Total'}</span><strong style={{ color: 'var(--primary)' }}>{money(Number(selectedReturn.total))} ج.م</strong></div>
+        <div className="card"><span>{ar ? 'المبلغ المسترد' : 'Refund Total'}</span><strong style={{ color: 'var(--primary)' }}>{money(Number(selectedReturn.total))} {ar ? 'ج.م' : 'EGP'}</strong></div>
         <div className="card"><span>{ar ? 'الحالة' : 'Status'}</span><strong>{selectedReturn.status === 'DRAFT' ? (ar ? 'قيد المراجعة' : 'Under Review') : selectedReturn.status === 'COMPLETED' ? (ar ? 'معتمد ومكتمل' : 'Completed') : (ar ? 'ملغي' : 'Void')}</strong></div>
        </div>
 
@@ -516,7 +516,7 @@ export function SalesReturnsPage({ lang, active = 'sales-return-new', branchId }
              <td><b>{item.productName}</b></td>
              <td><small>{item.code}</small></td>
              <td><b>{item.quantity}</b></td>
-             <td>{money(Number(item.amount))} ج.م</td>
+             <td>{money(Number(item.amount))} {ar ? 'ج.م' : 'EGP'}</td>
              <td>
               <span style={{ fontSize: 12, padding: '3px 8px', borderRadius: 6, background: item.condition === 'RESELLABLE' ? 'var(--state-ok-bg,#dcfce7)' : 'var(--state-error-bg,#fee2e2)', color: item.condition === 'RESELLABLE' ? '#16a34a' : '#dc2626' }}>
                {item.condition === 'RESELLABLE' ? (ar ? 'صالح للبيع — يعاد للمخزون' : 'Resellable — Restocked') : (ar ? 'تالف — لا يعاد للمخزون' : 'Damaged')}

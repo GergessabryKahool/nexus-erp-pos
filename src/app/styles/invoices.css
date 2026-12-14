@@ -631,6 +631,28 @@
   font-size: 11px;
   margin-top: 6px;
 }
+@media screen and (max-width: 640px) {
+  .invoice-modal-backdrop {
+    padding: 12px 8px;
+  }
+  .invoice-document.a4-document {
+    padding: 18px 14px;
+    border-radius: 10px;
+  }
+  .a4-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .a4-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .a4-table-container {
+    overflow-x: auto;
+  }
+  .a4-items-table {
+    min-width: 480px !important;
+  }
+}
 /* ==========================================================================
    Print Media Styles (A4 Standard & 80mm Thermal)
    ========================================================================== */

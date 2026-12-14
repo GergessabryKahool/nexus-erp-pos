@@ -8,12 +8,15 @@ export function reportAmountKey(reportId: string, row: ReportRecord = {}): strin
   return Object.keys(row).find(key => amounts.includes(key));
 }
 
+const CSV_FORMULA_PREFIX = /^(?:[\t\r\n\v\f ]*[=+\-@]|[\t\r\n])/;
+
+export function escapeCsvCell(value: unknown): string {
+  const text = String(value ?? '');
+  const safe = CSV_FORMULA_PREFIX.test(text) ? `'${text}` : text;
+  return `"${safe.replaceAll('"', '""')}"`;
+}
+
 export function reportCsv(columns: string[], rows: ReportRecord[], label: (key: string) => string) {
-  const escape = (value: unknown) => {
-    const text = String(value ?? '');
-    const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
-    return `"${safe.replaceAll('"', '""')}"`;
-  };
-  return '\uFEFF' + [columns.map(label).map(escape).join(','),
-    ...rows.map(row => columns.map(key => escape(row[key])).join(','))].join('\n');
+  return '\uFEFF' + [columns.map(label).map(escapeCsvCell).join(','),
+    ...rows.map(row => columns.map(key => escapeCsvCell(row[key])).join(','))].join('\n');
 }

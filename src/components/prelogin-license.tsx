@@ -163,7 +163,7 @@ export default function PreLoginLicense({
           <div className="glass-card-topbar">
             <div className="glass-badge">
               <span className="badge-dot" />
-              <span>Nexus ERP POS • حماية الأجهزة والتراخيص</span>
+              <span>Nexus POS • حماية الأجهزة والتراخيص</span>
             </div>
 
             <span className="text-xs font-mono text-cyan-400/80 tracking-wider">
@@ -223,10 +223,8 @@ export default function PreLoginLicense({
                 {/* Device Terminal Box with Fixed Spacing */}
                 {(() => {
                   const dev = deviceState.device;
-                  const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'support@nexus-erp.example';
-                  const supportWhatsapp = (process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || '').replace(/[^\d]/g, '');
-                  const whatsappMsg = `طلب اعتماد وتفعيل جهاز في نظام Nexus ERP POS:\n📱 اسم الجهاز: ${dev.deviceName}\n🔑 بصمة الجهاز: ${dev.deviceFingerprint}\n📧 البريد: ${supportEmail}`;
-                  const whatsappUrl = supportWhatsapp ? `https://api.whatsapp.com/send?phone=${supportWhatsapp}&text=${encodeURIComponent(whatsappMsg)}` : '';
+                  const whatsappMsg = `طلب اعتماد وتفعيل جهاز في نظام Nexus POS:\n📱 اسم الجهاز: ${dev.deviceName}\n🔑 بصمة الجهاز: ${dev.deviceFingerprint}\n📧 البريد: girges.sabry@gmail.com`;
+                  const whatsappUrl = `https://api.whatsapp.com/send?phone=201017667799&text=${encodeURIComponent(whatsappMsg)}`;
 
                   return (
                     <>
@@ -268,21 +266,19 @@ export default function PreLoginLicense({
                           <span>{checkingDevice ? 'جارٍ فحص الاعتماد…' : 'فحص حالة الموافقة الآن'}</span>
                         </motion.button>
 
-                        {/* Secondary CTA: Optional WhatsApp Contact when NEXT_PUBLIC_SUPPORT_WHATSAPP is configured */}
-                        {whatsappUrl && (
-                          <motion.a
-                            whileHover={{ scale: 1.02, y: -2 }}
-                            whileTap={{ scale: 0.98 }}
-                            href={whatsappUrl}
-                            target="_blank"
-                            rel="noreferrer noopener"
-                            className="cyber-whatsapp-btn"
-                          >
-                            <MessageSquare size={17} className="whatsapp-icon-accent" />
-                            <span>إرسال البصمة للمدير عبر واتساب</span>
-                            <ExternalLink size={14} className="text-slate-400" />
-                          </motion.a>
-                        )}
+                        {/* Secondary CTA: Frosted Dark Cyber Glass with Emerald WhatsApp Accent */}
+                        <motion.a
+                          whileHover={{ scale: 1.02, y: -2 }}
+                          whileTap={{ scale: 0.98 }}
+                          href={whatsappUrl}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="cyber-whatsapp-btn"
+                        >
+                          <MessageSquare size={17} className="whatsapp-icon-accent" />
+                          <span>إرسال البصمة للمدير عبر واتساب (01017667799)</span>
+                          <ExternalLink size={14} className="text-slate-400" />
+                        </motion.a>
                       </div>
 
                       {/* Direct Admin Bypass */}
@@ -347,13 +343,11 @@ export default function PreLoginLicense({
 
                 {/* Server Instance Fingerprint Card */}
                 {(() => {
-                  const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'support@nexus-erp.example';
-                  const supportWhatsapp = (process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || '').replace(/[^\d]/g, '');
-                  const whatsappUrl = state.fingerprint && supportWhatsapp
-                    ? `https://api.whatsapp.com/send?phone=${supportWhatsapp}&text=${encodeURIComponent(
-                        `مرحباً، أرجو تفعيل ترخيص Nexus ERP POS لهذه النسخة:\n🔑 بصمة التثبيت: ${state.fingerprint}\n📧 البريد: ${supportEmail}`
+                  const whatsappUrl = state.fingerprint
+                    ? `https://api.whatsapp.com/send?phone=201017667799&text=${encodeURIComponent(
+                        `مرحباً، أرجو تفعيل ترخيص Nexus POS لهذه النسخة:\n🔑 بصمة التثبيت: ${state.fingerprint}\n📧 البريد: girges.sabry@gmail.com`
                       )}`
-                    : '';
+                    : '#';
 
                   return (
                     <>
@@ -364,7 +358,7 @@ export default function PreLoginLicense({
                             type="button"
                             className="cyber-copy-btn"
                             onClick={() => {
-                              if (state.fingerprint) void copyText(`طلب تفعيل برنامج Nexus ERP POS\nبصمة التثبيت الخاصة بنسختي:\n${state.fingerprint}`);
+                              if (state.fingerprint) void copyText(`طلب تفعيل برنامج Nexus POS\nبصمة التثبيت الخاصة بنسختي:\n${state.fingerprint}`);
                             }}
                             disabled={!state.fingerprint}
                           >
@@ -382,7 +376,7 @@ export default function PreLoginLicense({
                           <span className="hash-badge">ترخيص موقّع</span>
                         </div>
 
-                        {whatsappUrl && (
+                        {state.fingerprint && (
                           <motion.a
                             whileHover={{ scale: 1.02, y: -2 }}
                             whileTap={{ scale: 0.98 }}
@@ -392,7 +386,7 @@ export default function PreLoginLicense({
                             className="cyber-whatsapp-btn mt-3"
                           >
                             <MessageSquare size={16} className="whatsapp-icon-accent" />
-                            <span>مشاركة البصمة عبر واتساب</span>
+                            <span>مشاركة البصمة عبر واتساب (01017667799)</span>
                             <ExternalLink size={13} className="text-slate-400" />
                           </motion.a>
                         )}

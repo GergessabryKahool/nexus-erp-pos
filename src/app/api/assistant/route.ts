@@ -5,28 +5,18 @@ import { assertSameOrigin, jsonError, readJsonObject } from '@/lib/server/http';
 import { trustedClientAddress } from '@/lib/security/trusted-client-address';
 import { enforceApplicationLicense } from '@/lib/security/license';
 import {
-  handleAssistantQuery, queryComplaintStatus, createComplaintTicket,
-  getSalesReport, getInventoryReport, getShiftsReport, getLiveSystemStats,
+  assistantStatusPayload, handleAssistantQuery, queryComplaintStatus, createComplaintTicket,
+  getSalesReport, getInventoryReport, getShiftsReport,
   canViewSales, canViewInventory, canViewShifts, assertAssistantSupportAccess,
 } from '@/lib/server/assistant';
 import { parseAssistantAction } from '@/lib/server/assistant-input';
-import { assistantProviderConfigured } from '@/lib/server/assistant-provider';
-import { hasPermission, supportPermissions } from '@/lib/server/support';
-import { supportCategories, supportPriorities } from '@/lib/domain/support';
 
 export async function GET(request: Request) {
   try {
     const actor = await currentActor();
     if (actor) await enforceApplicationLicense();
     if (new URL(request.url).search) throw new Error('VALIDATION:Unexpected assistant query parameters.');
-    const canSales = canViewSales(actor), canInventory = canViewInventory(actor), canShifts = canViewShifts(actor);
-    const canSupport = actor && supportPermissions.some(permission => hasPermission(actor, permission));
-    const stats = canSales || canInventory || canShifts || canSupport ? await getLiveSystemStats(actor) : null;
-    return NextResponse.json({
-      status: 'ready', hasGeminiKey: assistantProviderConfigured(),
-      actor: actor ? { ...actor, canSales, canInventory, canShifts } : null,
-      stats, categories: supportCategories, priorities: supportPriorities,
-    });
+    return NextResponse.json(await assistantStatusPayload(actor));
   } catch (error) { return jsonError(error); }
 }
 
@@ -44,7 +34,12 @@ export async function POST(request: Request) {
       if (!allowed) throw new AuthorizationError('لا تملك صلاحية عرض هذا التقرير.');
     }
     const address = trustedClientAddress(request.headers.get('x-forwarded-for'), process.env.TRUSTED_PROXY_HOPS);
-    const quota = await consumeRequestQuota('assistant.chat', actor?.id || address || 'public-unresolved', 60, 60_000);
+    const quota = await consumeRequestQuota(
+      actor ? 'assistant.chat' : 'assistant.public',
+      actor?.id || address || 'public-unresolved',
+      actor ? 60 : 15,
+      60_000,
+    );
     if (!quota.allowed) return NextResponse.json({ error: 'تم تجاوز الحد الأقصى للطلبات. يرجى الانتظار دقيقة.' }, { status: 429, headers: { 'Retry-After': '60' } });
     if (action.action === 'chat') return NextResponse.json(await handleAssistantQuery(action.input, actor));
     if (action.action === 'query_ticket') {

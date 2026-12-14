@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomBytes } from 'node:crypto';
+import { createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { execFile as execute } from 'node:child_process';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -19,7 +19,7 @@ const sourceUrl = new URL(configured); sourceUrl.pathname = `/${sourceName}`;
 const restoredUrl = new URL(configured); restoredUrl.pathname = `/${restoredName}`;
 const maintenance = new pg.Pool({ connectionString: maintenanceUrl.toString(), connectionTimeoutMillis: 5000 });
 const temporaryRoot = resolve(tmpdir());
-const stage = await mkdtemp(join(temporaryRoot, 'nexus-backup-review-'));
+const stage = await mkdtemp(join(temporaryRoot, 'zain-backup-review-'));
 let source, restored;
 const created = [];
 try {
@@ -35,14 +35,21 @@ try {
   const marker = randomBytes(18).toString('hex');
   await source.query('CREATE TABLE backup_review_fixture (id integer PRIMARY KEY, value text NOT NULL)');
   await source.query('INSERT INTO backup_review_fixture VALUES (1,$1)', [marker]);
+  const backupKey = randomBytes(48).toString('base64url');
   await execFile(process.execPath, ['scripts/backup-local.mjs'], {
-    env: { ...process.env, NODE_ENV: 'production', DATABASE_URL: sourceUrl.toString(), BACKUP_DIRECTORY: stage },
+    env: { ...process.env, NODE_ENV: 'production', DATABASE_URL: sourceUrl.toString(), BACKUP_DIRECTORY: stage, BACKUP_ENCRYPTION_KEY: backupKey },
     windowsHide: true, timeout: 90_000, maxBuffer: 1024 * 1024
   });
-  const backups = (await readdir(stage)).filter(file => file.endsWith('.dump'));
+  const backups = (await readdir(stage)).filter(file => file.endsWith('.dump.enc'));
   assert.equal(backups.length, 1);
-  const dump = join(stage, backups[0]);
-  assert.equal((await readFile(dump)).subarray(0, 5).toString(), 'PGDMP');
+  const encryptedDump = await readFile(join(stage, backups[0]));
+  assert.equal(encryptedDump.subarray(0, 5).toString(), 'ZENC1');
+  const decipher = createDecipheriv('aes-256-gcm', createHash('sha256').update(backupKey).digest(), encryptedDump.subarray(5, 17));
+  decipher.setAuthTag(encryptedDump.subarray(17, 33));
+  const decryptedBytes = Buffer.concat([decipher.update(encryptedDump.subarray(33)), decipher.final()]);
+  assert.equal(decryptedBytes.subarray(0, 5).toString(), 'PGDMP');
+  const dump = join(stage, 'decrypted-verify.dump');
+  await writeFile(dump, decryptedBytes);
   let binary = process.env.PG_RESTORE_PATH || 'pg_restore';
   if (!process.env.PG_RESTORE_PATH && process.platform === 'win32') {
     const pgRoot = join(process.env.ProgramFiles || 'C:/Program Files', 'PostgreSQL');
@@ -70,7 +77,7 @@ try {
     }
   } finally {
     await maintenance.end();
-    if (dirname(resolve(stage)) !== temporaryRoot || !basename(stage).startsWith('nexus-backup-review-')) throw new Error('Unsafe temporary backup cleanup target.');
+    if (dirname(resolve(stage)) !== temporaryRoot || !basename(stage).startsWith('zain-backup-review-')) throw new Error('Unsafe temporary backup cleanup target.');
     await rm(stage, { recursive: true, force: true });
   }
   console.log('Disposable backup databases and synthetic dump removed.');
