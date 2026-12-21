@@ -155,7 +155,7 @@ export default function ServerInvoice({
     : '';
 
   const modalNode = (
-    <div className="invoice-modal-backdrop" dir={ar ? 'rtl' : 'ltr'}>
+    <div className="invoice-modal-backdrop" dir={ar ? 'rtl' : 'ltr'} style={{ zIndex: 12200 }}>
       <div ref={dialogRef} tabIndex={-1} className="invoice-modal-container" role={onClose ? 'dialog' : undefined} aria-modal={onClose ? true : undefined} aria-label={ar ? 'معاينة الفاتورة' : 'Invoice preview'}>
         {/* Top Control Bar */}
         <header className="invoice-modal-toolbar no-print">

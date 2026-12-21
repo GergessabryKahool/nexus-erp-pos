@@ -143,4 +143,158 @@
     html[data-theme] body.liquid-ui :is(.modal-foot, .product-lifecycle-dialog footer) { gap: 8px; flex-wrap: wrap; }
     html[data-theme] body.liquid-ui :is(.modal-foot, .product-lifecycle-dialog footer) button { flex: 1 1 auto; min-height: 44px; }
   }
+
+  /* Restaurant floor table cards & Table Orders Popup Modal */
+  .restaurant-table-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+    gap: 16px;
+    align-items: stretch;
+  }
+  .restaurant-table-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px 20px !important;
+    border-radius: 18px !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .restaurant-table-card:hover {
+    transform: translateY(-2px);
+  }
+  .restaurant-table-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .restaurant-table-card-head h2 {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+  .restaurant-table-card-stats {
+    display: grid;
+    gap: 6px;
+  }
+  .restaurant-table-card-stats p {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+  .restaurant-table-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--liquid-line, rgba(148, 163, 184, 0.18));
+  }
+  .restaurant-table-card-actions button {
+    flex: 1 1 auto;
+  }
+  .table-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+  .table-status-badge.status-available {
+    background: rgba(16, 185, 129, 0.14);
+    color: #10b981 !important;
+    border-color: rgba(16, 185, 129, 0.32);
+  }
+  .table-status-badge.status-occupied {
+    background: rgba(245, 158, 11, 0.16);
+    color: #d97706 !important;
+    border-color: rgba(245, 158, 11, 0.36);
+  }
+  .table-status-badge.status-reserved {
+    background: rgba(59, 130, 246, 0.15);
+    color: #2563eb !important;
+    border-color: rgba(59, 130, 246, 0.34);
+  }
+  .table-awaiting-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    background: rgba(245, 158, 11, 0.15);
+    color: #d97706 !important;
+    border: 1px solid rgba(245, 158, 11, 0.32);
+  }
+  .restaurant-table-modal {
+    width: min(920px, calc(100vw - 28px)) !important;
+    max-width: min(920px, calc(100vw - 28px)) !important;
+    max-height: min(88dvh, 820px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px;
+    padding: 22px !important;
+    overflow: hidden !important;
+    border-radius: 22px !important;
+  }
+  .restaurant-table-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--liquid-line, rgba(148, 163, 184, 0.18));
+    flex-shrink: 0;
+  }
+  .restaurant-table-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .restaurant-table-title-row h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+  .restaurant-table-modal-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.88rem;
+  }
+  .restaurant-table-modal-meta > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .restaurant-modal-close {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    flex-shrink: 0;
+  }
+  .restaurant-table-modal-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .restaurant-table-modal-body {
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-inline: 2px;
+  }
 }

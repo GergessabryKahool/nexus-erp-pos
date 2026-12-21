@@ -8,17 +8,17 @@ import { typeLabels, type Lang, type RestaurantBootstrap, type RestaurantCreateR
 type DialogProps = { lang: Lang; busy: boolean; error?: string; onClose: () => void };
 function Dialog({ lang, title, children, busy, error, onClose }: DialogProps & { title: string; children: React.ReactNode }) {
   const dialogRef = useDialogAccessibility<HTMLElement>(true, () => { if (!busy) onClose(); }, { initialFocus: 'h2' });
-  const content = <div className="invoice-modal-backdrop" style={{ zIndex: 12000 }}><section ref={dialogRef} tabIndex={-1} className="card server-record-form" role="dialog" aria-modal="true" aria-label={title} aria-busy={busy} dir={lang==='ar'?'rtl':'ltr'} style={{ maxWidth: 780, width: 'min(95vw,780px)', maxHeight: '90vh', overflowY: 'auto' }}><div className="page-title"><h2 tabIndex={-1}>{title}</h2><button type="button" disabled={busy} aria-label={lang==='ar'?'إغلاق النافذة':'Close dialog'} onClick={onClose}>×</button></div>{error && <p className="server-error" role="alert">{error}</p>}{children}</section></div>;
+  const content = <div className="invoice-modal-backdrop" style={{ zIndex: 12100 }} onMouseDown={event => { if (event.target === event.currentTarget && !busy) onClose(); }}><section ref={dialogRef} tabIndex={-1} className="card server-record-form" role="dialog" aria-modal="true" aria-label={title} aria-busy={busy} dir={lang==='ar'?'rtl':'ltr'} style={{ maxWidth: 780, width: 'min(95vw,780px)', maxHeight: '90vh', overflowY: 'auto' }}><div className="page-title"><h2 tabIndex={-1}>{title}</h2><button type="button" disabled={busy} aria-label={lang==='ar'?'إغلاق النافذة':'Close dialog'} onClick={onClose}>×</button></div>{error && <p className="server-error" role="alert">{error}</p>}{children}</section></div>;
   return typeof document === 'undefined' ? content : createPortal(content, document.body);
 }
 
-export function CreateOrderDialog({ lang, bootstrap, initialBranchId, requestKey, busy, error, onClose, onCreate }: DialogProps & { bootstrap: RestaurantBootstrap; initialBranchId: string; requestKey: string; onCreate: (input: RestaurantCreateRequest) => Promise<boolean> }) {
+export function CreateOrderDialog({ lang, bootstrap, initialBranchId, initialOrderType, initialTableId, requestKey, busy, error, onClose, onCreate }: DialogProps & { bootstrap: RestaurantBootstrap; initialBranchId: string; initialOrderType?: RestaurantOrderType; initialTableId?: string; requestKey: string; onCreate: (input: RestaurantCreateRequest) => Promise<boolean> }) {
   const ar = lang === 'ar';
   const [branchId, setBranchId] = useState(initialBranchId || bootstrap.branches[0]?.id || '');
   const [warehouseId, setWarehouseId] = useState('');
-  const [tableId, setTableId] = useState('');
+  const [tableId, setTableId] = useState(initialTableId || '');
   const [customerId, setCustomerId] = useState('');
-  const [orderType, setOrderType] = useState<RestaurantOrderType>('TAKEAWAY');
+  const [orderType, setOrderType] = useState<RestaurantOrderType>(initialOrderType || (initialTableId ? 'DINE_IN' : 'TAKEAWAY'));
   const [productId, setProductId] = useState('');
   const [catalog, setCatalog] = useState<{ branchId: string; products: RestaurantBootstrap['products'] } | null>(null);
   const [catalogLoading, setCatalogLoading] = useState(true);
@@ -34,7 +34,10 @@ export function CreateOrderDialog({ lang, bootstrap, initialBranchId, requestKey
   const [formError, setFormError] = useState('');
   const products = catalog?.branchId === branchId ? catalog.products : [];
   const catalogReady = catalog?.branchId === branchId && !catalogLoading && !catalogError;
-  useEffect(() => { setWarehouseId(bootstrap.warehouses.find(warehouse => warehouse.branchId === branchId)?.id || ''); setTableId(''); }, [branchId, bootstrap.warehouses]);
+  useEffect(() => {
+    setWarehouseId(bootstrap.warehouses.find(warehouse => warehouse.branchId === branchId)?.id || '');
+    setTableId(current => (initialTableId && branchId === (initialBranchId || bootstrap.branches[0]?.id || '') && (!current || current === initialTableId)) ? initialTableId : '');
+  }, [branchId, bootstrap.warehouses, initialBranchId, initialTableId, bootstrap.branches]);
   useEffect(() => { setLines([]); setFormError(''); }, [branchId]);
   useEffect(() => {
     const controller = new AbortController();

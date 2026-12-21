@@ -29,6 +29,7 @@ export default function RestaurantWorkspace({ lang, bootstrap, nodeId }: { lang:
   const [orderType, setOrderType] = useState<RestaurantOrderType | ''>(nodeId === 'restaurant-delivery' ? 'DELIVERY' : nodeId === 'restaurant-takeaway' ? 'TAKEAWAY' : '');
   const [kitchen, setKitchen] = useState(nodeId.includes('kitchen'));
   const [creating, setCreating] = useState(false);
+  const [presetTable, setPresetTable] = useState<RestaurantTable | null>(null);
   const [pendingCreate, setPendingCreate] = useState<RestaurantCreateRequest | null>(null);
   const [settling, setSettling] = useState<RestaurantOrder | null>(null);
   const [receiptId, setReceiptId] = useState('');
@@ -76,7 +77,8 @@ export default function RestaurantWorkspace({ lang, bootstrap, nodeId }: { lang:
       return null;
     } finally { window.clearTimeout(timeout); inFlight.current = false; if (mounted.current) setBusy(false); }
   }
-  function openCreate() { if (!canCreate || busy) return; if (!createKey.current) createKey.current = requestId(); setError(''); setCreating(true); }
+  function openCreate() { if (!canCreate || busy) return; if (!createKey.current) createKey.current = requestId(); setPresetTable(null); setError(''); setCreating(true); }
+  function openCreateForTable(table: RestaurantTable) { if (!canCreate || busy) return; if (!createKey.current) createKey.current = requestId(); setPresetTable(table); setError(''); setCreating(true); }
   async function create(input: RestaurantCreateRequest) {
     if (!canCreate) return false;
     const request = pendingCreate || { ...input, items: input.items.map(item => ({ ...item, modifierIds: [...item.modifierIds] })) };
@@ -107,12 +109,12 @@ export default function RestaurantWorkspace({ lang, bootstrap, nodeId }: { lang:
     {!activeAllowed ? <p role="status">{ar ? 'لا تملك صلاحية هذه الشاشة.' : 'You do not have access to this screen.'}</p> : <>
       {tab === 'overview' && <>{ordersError ? <p className="server-error" role="alert">{ordersError}</p> : <div className="kpi-grid restaurant-summary-grid">{[[ar ? 'الطلبات المحملة' : 'Loaded orders', summary.loaded], [ar ? 'طلبات مفتوحة' : 'Open orders', summary.active], [ar ? 'مكتمل بانتظار التحصيل' : 'Completed awaiting collection', summary.awaitingPayment], [ar ? 'قيمة الطلبات غير الملغاة' : 'Non-cancelled order value', summary.orderValue.toLocaleString(ar ? 'ar-EG' : 'en-EG', { style: 'currency', currency: 'EGP' })]].map(([label, value]) => <div className="kpi" key={label}><span>{label}</span><strong>{ordersLoading ? '—' : value}</strong></div>)}</div>}<RestaurantOrderBoard lang={lang} orders={branchOrders} permissions={permissions} loading={ordersLoading} error={ordersError} busy={busy} kitchen={false} onRefresh={() => void refresh()} onTransition={transition} onSettle={openSettle} onInvoice={setReceiptId}/></>}
       {tab === 'orders' && <><div className="toolbar"><label className="field"><span>{ar ? 'البحث' : 'Search'}</span><input value={search} onChange={event => setSearch(event.target.value)}/></label><label className="field"><span>{ar ? 'نوع الطلب' : 'Order type'}</span><select value={orderType} onChange={event => setOrderType(event.target.value as RestaurantOrderType | '')}><option value="">{ar ? 'الكل' : 'All'}</option>{Object.entries(typeLabels).map(([key, labels]) => <option value={key} key={key}>{labels[ar ? 0 : 1]}</option>)}</select></label><button type="button" aria-pressed={kitchen} onClick={() => setKitchen(current => !current)}>{ar ? 'تبديل عرض المطبخ' : 'Toggle kitchen board'}</button></div><RestaurantOrderBoard lang={lang} orders={filteredOrders} permissions={permissions} loading={ordersLoading} error={ordersError} busy={busy} kitchen={kitchen} onRefresh={() => void refresh()} onTransition={transition} onSettle={openSettle} onInvoice={setReceiptId}/></>}
-      {tab === 'floor' && <RestaurantFloor lang={lang} tables={tables} orders={branchOrders} permissions={permissions} busy={busy || ordersLoading} ordersError={ordersError} onRelease={release} onTransition={transition} onSettle={openSettle} onInvoice={setReceiptId}/>}
+      {tab === 'floor' && <RestaurantFloor lang={lang} tables={tables} orders={branchOrders} permissions={permissions} busy={busy || ordersLoading} ordersError={ordersError} onRelease={release} onNewOrderForTable={canCreate ? openCreateForTable : undefined} onTransition={transition} onSettle={openSettle} onInvoice={setReceiptId}/>}
       {tab === 'stock' && <ServerInventory lang={lang} nodeId="inventory-control" permissions={permissions}/>}
       {tab === 'purchases' && <ServerPurchases lang={lang} bootstrap={bootstrap}/>}
       {tab === 'reservations' && <ServerResourcePage lang={lang} resource="reservations"/>}
     </>}
-    {creating && canCreate && (pendingCreate ? <RetryCreateOrderDialog lang={lang} bootstrap={bootstrap} request={pendingCreate} busy={busy} error={error} onClose={() => setCreating(false)} onCreate={create}/> : <CreateOrderDialog lang={lang} bootstrap={bootstrap} initialBranchId={branchId} requestKey={createKey.current} busy={busy} error={error} onClose={() => setCreating(false)} onCreate={create}/>)}
+    {creating && canCreate && (pendingCreate ? <RetryCreateOrderDialog lang={lang} bootstrap={bootstrap} request={pendingCreate} busy={busy} error={error} onClose={() => { setCreating(false); setPresetTable(null); }} onCreate={create}/> : <CreateOrderDialog lang={lang} bootstrap={bootstrap} initialBranchId={presetTable?.branchId || branchId} initialOrderType={presetTable ? 'DINE_IN' : undefined} initialTableId={presetTable?.id} requestKey={createKey.current} busy={busy} error={error} onClose={() => { setCreating(false); setPresetTable(null); }} onCreate={create}/>)}
     {settling && canSettle && <SettleOrderDialog lang={lang} order={settling} customers={bootstrap.customers} requestKey={settleKeys.current.get(settling.id) || ''} busy={busy} error={error} onClose={() => setSettling(null)} onSettle={settle}/>}
     {receiptId && <ServerInvoice saleId={receiptId} lang={lang} onClose={() => setReceiptId('')}/>}
   </div>;

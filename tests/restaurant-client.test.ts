@@ -4,6 +4,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadRestaurantCatalog, loadRestaurantOrders } from '../src/features/restaurant/api';
 import { CreateOrderDialog, RetryCreateOrderDialog, SettleOrderDialog } from '../src/features/restaurant/order-dialogs';
+import RestaurantFloor from '../src/features/restaurant/floor';
 import type { RestaurantBootstrap, RestaurantOrder } from '../src/features/restaurant/types';
 
 const tableId = '11111111-1111-4111-8111-111111111111';
@@ -85,4 +86,49 @@ test('an uncertain create result offers the original request without editable or
   assert.match(html, /Original menu item/);
   assert.match(html, /Retry the same order/);
   assert.doesNotMatch(html, /<(?:input|select|form)\b/);
+});
+
+test('restaurant floor renders structured table cards with dialog trigger and CreateOrderDialog accepts preset table', () => {
+  const floorHtml = renderToStaticMarkup(
+    React.createElement(RestaurantFloor, {
+      lang: 'ar',
+      tables: [{ id: tableId, branchId: tableId, name: 'طاولة 1 — التراس', status: 'OCCUPIED', seats: 4 }],
+      orders: [{ ...order, status: 'COMPLETED', saleId: null }],
+      permissions: ['system.admin'],
+      busy: false,
+      ordersError: '',
+      onRelease() {},
+      onNewOrderForTable() {},
+      onTransition() {},
+      onSettle() {},
+      onInvoice() {},
+    }),
+  );
+  assert.match(floorHtml, /طاولة 1 — التراس/);
+  assert.match(floorHtml, /aria-haspopup="dialog"/);
+  assert.match(floorHtml, /مكتمل بانتظار التحصيل/);
+
+  const bootstrap: RestaurantBootstrap = {
+    actor: { id: tableId, permissions: ['system.admin'] },
+    branches: [{ id: tableId, name: 'الفرع الرئيسي' }],
+    warehouses: [{ id: customerId, branchId: tableId, name: 'المخزن الرئيسي' }],
+    units: [],
+    products: [],
+    tables: [{ id: tableId, branchId: tableId, name: 'طاولة 1 — التراس', status: 'OCCUPIED', seats: 4 }],
+  };
+  const createHtml = renderToStaticMarkup(
+    React.createElement(CreateOrderDialog, {
+      lang: 'ar',
+      bootstrap,
+      initialBranchId: tableId,
+      initialOrderType: 'DINE_IN',
+      initialTableId: tableId,
+      requestKey: 'fixture-key',
+      busy: false,
+      onClose() {},
+      onCreate: async () => false,
+    }),
+  );
+  assert.match(createHtml, /value="DINE_IN" selected=""/);
+  assert.match(createHtml, /طاولة 1 — التراس/);
 });
