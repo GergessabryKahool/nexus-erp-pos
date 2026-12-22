@@ -11,12 +11,20 @@ function sign(encoded: string) {
   return createHmac('sha256', signingSecret()).update(encoded).digest('base64url');
 }
 
-export function createSession(userId: string, passwordHash = '', deviceFingerprint?: string): { token: string; maxAge: number } {
+export function createSession(
+  userId: string,
+  passwordHash = '',
+  deviceFingerprint?: string,
+  maxAgeSeconds = MAX_AGE_SECONDS,
+): { token: string; maxAge: number } {
   if (!userId || userId.length > 128) throw new Error('Invalid session subject.');
   if (deviceFingerprint !== undefined && !/^[a-z0-9._:-]{6,128}$/iu.test(deviceFingerprint)) throw new Error('Invalid session device.');
-  const payload: SessionPayload = { sub: userId, exp: Math.floor(Date.now() / 1000) + MAX_AGE_SECONDS, nonce: randomUUID(), credentialVersion: credentialVersion(passwordHash), ...(deviceFingerprint ? { deviceFingerprint } : {}) };
+  const ttl = Number.isFinite(maxAgeSeconds)
+    ? Math.min(MAX_AGE_SECONDS, Math.max(3600, Math.round(maxAgeSeconds)))
+    : MAX_AGE_SECONDS;
+  const payload: SessionPayload = { sub: userId, exp: Math.floor(Date.now() / 1000) + ttl, nonce: randomUUID(), credentialVersion: credentialVersion(passwordHash), ...(deviceFingerprint ? { deviceFingerprint } : {}) };
   const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  return { token: `${encoded}.${sign(encoded)}`, maxAge: MAX_AGE_SECONDS };
+  return { token: `${encoded}.${sign(encoded)}`, maxAge: ttl };
 }
 
 export function readSession(token: string | undefined): SessionPayload | null {

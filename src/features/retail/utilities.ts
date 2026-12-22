@@ -35,7 +35,13 @@ export const defaultBranches = ['كل الفروع', 'الفرع الرئيسي'
 export const seedUsers: User[] = [{ id: 1, name: '', username: '', role: '', branch: '', active: false, permissions: [] }];
 
 export const defaultSettings: Settings = {
-    logo: '', systemMode: 'hybrid', company: 'Nexus POS', legalName: 'Nexus Retail LLC', phone: '01000000000', email: 'admin@nexus.local', address: 'القاهرة - مصر', tax: 14, currency: 'EGP', invoicePrefix: 'INV-', receiptFooter: 'شكرًا لزيارتكم', defaultBranch: 'الفرع الرئيسي', dateFormat: 'DD/MM/YYYY', language: 'ar',
+    logo: '', faviconUrl: '/icon.svg', hasCustomLogo: false, hasCustomFavicon: false,
+    browserTitle: 'Nexus POS — Retail & Restaurant', brandTagline: 'نظام إدارة المبيعات والمخزون والمحاسبة والمطاعم',
+    footerText: '', brandThemeColor: '#0284c7', showLogoOnLogin: true, showLogoOnReceipts: true, showFooter: true,
+    allowSelfRegistration: true, maxFailedLoginAttempts: 5, lockoutDurationMinutes: 15, sessionTimeoutHours: 8,
+    taxNumber: '', commercialRegister: '', lowStockAlertThreshold: 5, enableAiAssistant: true,
+    announcementEnabled: false, announcementTone: 'info', announcementText: '',
+    systemMode: 'hybrid', company: 'Nexus POS', legalName: 'Nexus Retail LLC', phone: '01000000000', email: 'admin@nexus.local', address: 'القاهرة - مصر', tax: 14, currency: 'EGP', invoicePrefix: 'INV-', receiptFooter: 'شكرًا لزيارتكم', defaultBranch: 'الفرع الرئيسي', dateFormat: 'DD/MM/YYYY', language: 'ar',
     ...defaultAppearanceColors.dark, fontFamily: 'Cairo', borderRadius: 26, compactLayout: false, showAnimations: true, respectReducedMotion: true,
     fontScale: 100, sidebarWidth: 290, contentWidth: 'wide', controlRadius: 11,
     allowNegativeStock: false, allowCredit: true, printAfterSale: true, autoBackup: false, barcodeAutoFocus: true, maxDiscount: 20, receiptWidth: '80mm', printer: 'POS-80 Thermal', customerRequired: false, holdSales: true, sound: true, compactPOS: false, notifyLowStock: true, requireApprovalVoid: true, requireApprovalDiscount: true

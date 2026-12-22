@@ -48,7 +48,7 @@ export async function middleware(req: NextRequest) {
   if (noIndexPath) {
     res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   }
-  const isCacheableApi = /^\/api\/(?:products\/[^/]+\/image|account\/avatar|system\/status)$/u.test(req.nextUrl.pathname)
+  const isCacheableApi = /^\/api\/(?:products\/[^/]+\/image|account\/avatar|system\/status|branding(?:\/(?:logo|favicon))?)$/u.test(req.nextUrl.pathname)
     && ['GET', 'HEAD'].includes(req.method);
   if (req.nextUrl.pathname.startsWith('/api/') && !isCacheableApi) res.headers.set('Cache-Control', 'no-store');
   res.headers.set('X-Content-Type-Options', 'nosniff');

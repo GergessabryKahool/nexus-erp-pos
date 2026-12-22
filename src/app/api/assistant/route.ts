@@ -10,9 +10,18 @@ import {
   canViewSales, canViewInventory, canViewShifts, assertAssistantSupportAccess,
 } from '@/lib/server/assistant';
 import { parseAssistantAction } from '@/lib/server/assistant-input';
+import { getApplicationSettingsSafe } from '@/lib/server/application-settings';
+
+async function assertAssistantEnabled() {
+  const settings = await getApplicationSettingsSafe();
+  if (settings.enableAiAssistant === false) {
+    throw new AuthorizationError('المساعد الذكي معطل حاليًا من قِبل مسؤول النظام.');
+  }
+}
 
 export async function GET(request: Request) {
   try {
+    await assertAssistantEnabled();
     const actor = await currentActor();
     if (actor) await enforceApplicationLicense();
     if (new URL(request.url).search) throw new Error('VALIDATION:Unexpected assistant query parameters.');
@@ -22,6 +31,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    await assertAssistantEnabled();
     const actor = await currentActor();
     assertSameOrigin(request);
     if (actor) await enforceApplicationLicense();

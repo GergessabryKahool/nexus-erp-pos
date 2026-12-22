@@ -108,6 +108,27 @@ export type CartItem = Omit<Product, "id"> & {
 
 export type Settings = {
     logo?: string;
+    faviconUrl?: string;
+    hasCustomLogo?: boolean;
+    hasCustomFavicon?: boolean;
+    browserTitle?: string;
+    brandTagline?: string;
+    footerText?: string;
+    brandThemeColor?: string;
+    showLogoOnLogin?: boolean;
+    showLogoOnReceipts?: boolean;
+    showFooter?: boolean;
+    allowSelfRegistration?: boolean;
+    maxFailedLoginAttempts?: number;
+    lockoutDurationMinutes?: number;
+    sessionTimeoutHours?: number;
+    taxNumber?: string;
+    commercialRegister?: string;
+    lowStockAlertThreshold?: number;
+    enableAiAssistant?: boolean;
+    announcementEnabled?: boolean;
+    announcementTone?: 'info' | 'warning' | 'success';
+    announcementText?: string;
     systemMode: 'retail' | 'restaurant' | 'hybrid';
     primaryColor: string;
     accentColor: string;

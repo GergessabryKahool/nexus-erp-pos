@@ -117,6 +117,18 @@ html[data-shell='desco'] .desco-shell .desco-brand-symbol {
   border-radius: 12px;
   background: var(--primary, #9bbcff);
   color: var(--primary-foreground, #101b33) !important;
+  overflow: hidden;
+}
+html[data-shell='desco'] .desco-shell .desco-brand-symbol.has-custom-logo {
+  background: var(--surface-soft, rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--line);
+  padding: 3px;
+}
+html[data-shell='desco'] .desco-shell .desco-brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
 }
 html[data-shell='desco'] .desco-shell .desco-brand-button :is(b, strong, em) {
   color: inherit !important;

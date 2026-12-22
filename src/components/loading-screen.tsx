@@ -10,6 +10,7 @@ export interface LoadingScreenProps {
   compact?: boolean;
   className?: string;
   systemName?: string;
+  logoUrl?: string | null;
   lang?: 'ar' | 'en';
   onToggleLang?: () => void;
 }
@@ -97,11 +98,26 @@ export default function LoadingScreen({
   compact = false,
   className = '',
   systemName: propSystemName,
+  logoUrl: propLogoUrl,
   lang: propLang,
   onToggleLang,
 }: LoadingScreenProps) {
   const [activeLang, setActiveLang] = useState<'ar' | 'en'>(propLang || 'ar');
   const [activeSystemName, setActiveSystemName] = useState<string>(propSystemName || 'نيكسوس');
+  const [activeLogoUrl, setActiveLogoUrl] = useState<string | null>(propLogoUrl ?? null);
+  const [logoFailed, setLogoFailed] = useState(false);
+
+  useEffect(() => {
+    setLogoFailed(false);
+    if (propLogoUrl !== undefined) {
+      setActiveLogoUrl(propLogoUrl);
+      return;
+    }
+    try {
+      const cached = localStorage.getItem('gerges_brand_logo');
+      if (cached) setActiveLogoUrl(cached);
+    } catch {}
+  }, [propLogoUrl]);
 
   useEffect(() => {
     if (propLang) {
@@ -198,7 +214,9 @@ export default function LoadingScreen({
             <div className="emblem-orbital-ring ring-outer" />
             <div className="emblem-orbital-ring ring-inner" />
             <div className="emblem-core-box">
-              <Sparkles size={26} />
+              {activeLogoUrl && !logoFailed
+                ? <img src={activeLogoUrl} alt={currentBrand} style={{ width: 34, height: 34, objectFit: 'contain', borderRadius: 8 }} onError={() => setLogoFailed(true)} />
+                : <Sparkles size={26} />}
             </div>
           </div>
 

@@ -1,7 +1,8 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Cairo } from 'next/font/google';
 import { headers } from 'next/headers';
 import { siteBaseUrl } from '@/lib/seo';
+import { getPublicBrandingSafe } from '@/lib/server/branding';
 import './globals.css';
 import './styles/global-dark.css';
 import './styles/desco-shell.css';
@@ -30,36 +31,56 @@ const cairo = Cairo({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  metadataBase: siteBaseUrl(),
-  title: {
-    default: 'Nexus POS — Retail & Restaurant',
-    template: '%s | Nexus POS',
-  },
-  description: 'نظام Nexus POS السحابي والمحلي لإدارة المبيعات والمخزون والمحاسبة والمطاعم والطلبات أونلاين.',
-  alternates: { canonical: '/' },
-  openGraph: {
-    type: 'website',
-    siteName: 'Nexus POS',
-    locale: 'ar_EG',
-    title: 'Nexus POS — Retail & Restaurant',
-    description: 'نظام Nexus POS لإدارة المبيعات والمخزون والمحاسبة والمطاعم.',
-    images: [{ url: '/icon.svg', width: 512, height: 512, alt: 'Nexus POS' }],
-  },
-  twitter: {
-    card: 'summary',
-    title: 'Nexus POS — Retail & Restaurant',
-    description: 'نظام Nexus POS لإدارة المبيعات والمخزون والمحاسبة والمطاعم.',
-  },
-  icons: {
-    icon: [
-      { url: '/icon.svg', type: 'image/svg+xml' },
-      { url: '/favicon.ico' }
-    ],
-    shortcut: '/icon.svg',
-    apple: '/icon.svg',
-  }
-};
+export async function generateViewport(): Promise<Viewport> {
+  const branding = await getPublicBrandingSafe();
+  return {
+    themeColor: branding.brandThemeColor || '#0284c7',
+  };
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const branding = await getPublicBrandingSafe();
+  const titleDefault = branding.browserTitle || `${branding.company} — Retail & Restaurant`;
+  const description = branding.brandTagline || 'نظام Nexus POS السحابي والمحلي لإدارة المبيعات والمخزون والمحاسبة والمطاعم والطلبات أونلاين.';
+  const icons: Metadata['icons'] = branding.hasCustomFavicon
+    ? {
+        icon: [{ url: branding.faviconUrl, type: 'image/png', sizes: '128x128' }],
+        shortcut: branding.faviconUrl,
+        apple: branding.faviconUrl,
+      }
+    : {
+        icon: [
+          { url: '/icon.svg', type: 'image/svg+xml' },
+          { url: '/favicon.ico', sizes: 'any' },
+        ],
+        shortcut: '/favicon.ico',
+        apple: '/apple-touch-icon.png',
+      };
+
+  return {
+    metadataBase: siteBaseUrl(),
+    title: {
+      default: titleDefault,
+      template: `%s | ${branding.company}`,
+    },
+    description,
+    alternates: { canonical: '/' },
+    openGraph: {
+      type: 'website',
+      siteName: branding.company,
+      locale: 'ar_EG',
+      title: titleDefault,
+      description,
+      images: [{ url: branding.logoUrl || '/icon.svg', width: 512, height: 512, alt: branding.company }],
+    },
+    twitter: {
+      card: 'summary',
+      title: titleDefault,
+      description,
+    },
+    icons,
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const nonce = (await headers()).get('x-nonce') || undefined;

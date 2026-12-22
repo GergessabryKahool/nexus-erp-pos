@@ -1,12 +1,17 @@
 import { createHash } from 'node:crypto';
 import { createSession, readSession } from '@/lib/security/session';
+import { getApplicationSettingsSafe } from '@/lib/server/application-settings';
 import { query } from '@/lib/server/db';
 import { memoryCache } from '@/lib/server/memory-cache';
 
 const tokenHash = (token: string) => createHash('sha256').update(`auth-session:${token}`).digest('hex');
 
 export async function issueAuthSession(userId: string, passwordHash: string, deviceFingerprint?: string) {
-  const session = createSession(userId, passwordHash, deviceFingerprint);
+  const settings = await getApplicationSettingsSafe();
+  const timeoutHours = Number.isInteger(settings.sessionTimeoutHours)
+    ? Math.min(8, Math.max(1, settings.sessionTimeoutHours))
+    : 8;
+  const session = createSession(userId, passwordHash, deviceFingerprint, timeoutHours * 3600);
   await query(
     'INSERT INTO auth_sessions(token_hash,user_id,expires_at) VALUES($1,$2,$3)',
     [tokenHash(session.token), userId, new Date(Date.now() + session.maxAge * 1000)]

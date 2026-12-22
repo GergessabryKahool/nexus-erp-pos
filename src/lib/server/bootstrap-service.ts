@@ -3,6 +3,8 @@ import { assertActorBranch, AuthorizationError, type Actor } from '@/lib/server/
 import { applyPricingRule, type PricingRuleInput } from '@/lib/domain/pricing';
 import { memoryCache } from '@/lib/server/memory-cache';
 import { boundedText, enumValue, optionalUuid } from '@/lib/domain/request-validation';
+import { getApplicationSettings } from '@/lib/server/application-settings';
+import { getPublicBrandingSafe } from '@/lib/server/branding';
 
 export async function getBootstrapData(actor: Actor, params: URLSearchParams) {
   if(!actor.permissions.length)throw new AuthorizationError('Your account is awaiting administrator approval.');
@@ -108,16 +110,17 @@ export async function getBootstrapData(actor: Actor, params: URLSearchParams) {
     const customers = includeCatalog && can('customers.view', 'sales.create') ? (await query('SELECT id, name FROM customers WHERE active=true ORDER BY name LIMIT 1000')).rows : [];
     for(const product of products.rows){product.price=product.hasPrice?applyPricingRule(Number(product.basePrice),Number(product.cost),product.ruleType?{ruleType:product.ruleType as PricingRuleInput['ruleType'],value:Number(product.ruleValue),minimumMarginPercent:product.minimumMargin===null?null:Number(product.minimumMargin),roundingStep:Number(product.roundingStep)}:undefined):0;for(const key of ['basePrice','cost','ruleType','ruleValue','minimumMargin','roundingStep'])delete product[key];}
     const coupons=customerId?(await query("SELECT c.id,c.amount,r.name FROM reward_coupons c JOIN loyalty_rewards r ON r.id=c.reward_id WHERE c.customer_id=$1 AND c.branch_id=$2 AND c.status='AVAILABLE' ORDER BY c.created_at",[customerId,branchId])).rows:[];
-    const appSettings = await memoryCache.getOrSet('settings:application', async () => {
-      const row = (await query<{ value: Record<string, unknown> }>("SELECT value FROM settings WHERE key='application' AND branch_id IS NULL")).rows[0];
-      return {
-        company: 'Nexus POS', legalName: '', phone: '', email: '', address: '',
-        receiptFooter: 'شكرًا لزيارتكم', systemMode: 'hybrid', currency: 'EGP',
-        allowCredit: true, customerRequired: false, maxDiscount: 100,
-        printAfterSale: false, holdSales: true, barcodeAutoFocus: true, tax: 14, allowNegativeStock: false,
-        ...(row?.value || {}),
-      };
-    }, 60_000, 'settings');
+    const [rawAppSettings, branding] = await Promise.all([
+      getApplicationSettings(),
+      getPublicBrandingSafe(),
+    ]);
+    const appSettings = {
+      ...rawAppSettings,
+      logo: branding.logoUrl || '',
+      faviconUrl: branding.faviconUrl,
+      hasCustomLogo: branding.hasCustomLogo,
+      hasCustomFavicon: branding.hasCustomFavicon,
+    };
     const preferences=(await query('SELECT value FROM user_preferences WHERE user_id=$1',[actor.id])).rows[0]?.value||{};
     const branches = [...branchesRows];
     const warehouses = [...warehousesRows];

@@ -99,6 +99,7 @@ export default function BackendPage() {
   const [togglingUserId, setTogglingUserId] = useState<string | null>(null);
   const [revokingGrantId, setRevokingGrantId] = useState<string | null>(null);
   const [downloadingBackup, setDownloadingBackup] = useState(false);
+  const [brandLogoUrl, setBrandLogoUrl] = useState<string | null>(null);
   const refreshing = useRef(false);
   const initialAccessLoaded = useRef(false);
 
@@ -116,9 +117,22 @@ export default function BackendPage() {
   }
 
   useEffect(() => {
-    const handleRefresh = () => { void load(true); };
+    const refreshBrand = () => {
+      fetch('/api/branding', { cache: 'no-store' })
+        .then(res => res.ok ? res.json() : null)
+        .then((branding: { logoUrl?: string | null } | null) => {
+          setBrandLogoUrl(branding?.logoUrl || null);
+        })
+        .catch(() => {});
+    };
+    refreshBrand();
+    const handleRefresh = () => { refreshBrand(); void load(true); };
     window.addEventListener('gerges-bootstrap-refresh', handleRefresh);
-    return () => window.removeEventListener('gerges-bootstrap-refresh', handleRefresh);
+    window.addEventListener('gerges-branding-refresh', refreshBrand);
+    return () => {
+      window.removeEventListener('gerges-bootstrap-refresh', handleRefresh);
+      window.removeEventListener('gerges-branding-refresh', refreshBrand);
+    };
   }, []);
 
   async function load(background = false) {
@@ -573,7 +587,7 @@ export default function BackendPage() {
 
   return <main className="backend-page" dir="rtl">
     <header className="backend-header">
-      <div><a className="backend-eyebrow backend-home-link" href="/backend" aria-label="الصفحة الرئيسية للباك إند">Nexus POS / Backend</a><h1>لوحة تحكم الباك إند</h1><p>مركز آمن لمراقبة النظام وإدارة الوصول والتشغيل.</p></div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>{brandLogoUrl && <img src={brandLogoUrl} alt="" style={{ width: 44, height: 44, objectFit: 'contain', borderRadius: 10, background: 'var(--surface-soft)', padding: 4 }} onError={() => setBrandLogoUrl(null)} />}<div><a className="backend-eyebrow backend-home-link" href="/backend" aria-label="الصفحة الرئيسية للباك إند">{application?.company || 'Nexus POS'} / Backend</a><h1>لوحة تحكم الباك إند</h1><p>مركز آمن لمراقبة النظام وإدارة الوصول والتشغيل.</p></div></div>
       <div className="backend-actions">
         <span className="backend-user">{data.actor.displayName} (@{data.actor.username})</span>
         {data.capabilities.license && <a href="#license">الترخيص والتفعيل</a>}

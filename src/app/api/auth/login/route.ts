@@ -12,6 +12,7 @@ import { trustedClientAddress } from '@/lib/security/trusted-client-address';
 import { currentLicenseState } from '@/lib/security/license';
 import { BACKEND_ACCESS_COOKIE, createBackendAccessSession } from '@/lib/security/backend-access';
 import { effectiveUserPermissionCodes } from '@/lib/server/effective-permissions';
+import { getApplicationSettingsSafe } from '@/lib/server/application-settings';
 
 export async function POST(request: Request) {
   try {
@@ -43,13 +44,20 @@ export async function POST(request: Request) {
     const locked = Boolean(user?.locked_until && new Date(user.locked_until).getTime() > Date.now());
     if (!user || !user.active || !passwordValid || locked) {
       if (user && !locked) {
+        const securitySettings = await getApplicationSettingsSafe();
+        const maxAttempts = Number.isInteger(securitySettings.maxFailedLoginAttempts)
+          ? Math.min(20, Math.max(3, securitySettings.maxFailedLoginAttempts))
+          : 5;
+        const lockoutMinutes = Number.isInteger(securitySettings.lockoutDurationMinutes)
+          ? Math.min(120, Math.max(5, securitySettings.lockoutDurationMinutes))
+          : 15;
         await query(
           `UPDATE users SET
              failed_login_count = CASE WHEN locked_until IS NOT NULL AND locked_until<=now() THEN 1 ELSE LEAST(failed_login_count + 1, 1000) END,
              locked_until = CASE WHEN locked_until IS NOT NULL AND locked_until<=now() THEN NULL
-               WHEN failed_login_count + 1 >= 5 THEN now() + interval '15 minutes' ELSE NULL END
+               WHEN failed_login_count + 1 >= $2::int THEN now() + ($3::int * interval '1 minute') ELSE NULL END
            WHERE id = $1`,
-          [user.id]
+          [user.id, maxAttempts, lockoutMinutes]
         );
       }
       await query(

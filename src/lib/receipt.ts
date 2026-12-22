@@ -3,6 +3,11 @@ export type InvoiceReceiptData = {
   serverId: string;
   date: string;
   company: string;
+  logoUrl?: string | null;
+  taxNumber?: string;
+  commercialRegister?: string;
+  companyPhone?: string;
+  companyAddress?: string;
   customer: string;
   payment: string;
   paymentRef: string;

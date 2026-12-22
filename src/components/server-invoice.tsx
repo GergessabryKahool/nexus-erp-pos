@@ -68,6 +68,7 @@ export default function ServerInvoice({
     return {
       companyName: invoice.company,
       branchName: invoice.branch,
+      taxNumber: invoice.taxNumber || undefined,
       invoiceNumber: invoice.id,
       date: new Date(invoice.date).toLocaleString(ar ? 'ar-EG' : 'en-GB'),
       items: invoice.items.map(it => ({
@@ -272,13 +273,30 @@ export default function ServerInvoice({
                 {/* Header */}
                 <header className="a4-header">
                   <div className="a4-brand-block">
+                    {invoice.logoUrl && (
+                      <img
+                        src={invoice.logoUrl}
+                        alt={invoice.company}
+                        style={{ maxHeight: 54, maxWidth: 160, objectFit: 'contain', marginBottom: 6, borderRadius: 8 }}
+                        onError={event => { event.currentTarget.style.display = 'none'; }}
+                      />
+                    )}
                     <h1 className="a4-company-name">{invoice.company}</h1>
                     <div className="a4-doc-type">{ar ? 'فاتورة ضريبية مبسطة (مبيعات)' : 'Simplified Tax Invoice'}</div>
                     <div className="a4-company-meta">
                       <span>{ar ? 'الفرع:' : 'Branch:'} {invoice.branch}</span>
                       <span className="dot-sep">•</span>
                       <span>{invoice.channel === 'ONLINE' ? (ar ? 'طلب أونلاين' : 'Online Order') : (ar ? 'نقطة بيع كاشير (POS)' : 'Point of Sale (POS)')}</span>
+                      {invoice.taxNumber && <><span className="dot-sep">•</span><span>{ar ? 'الرقم الضريبي:' : 'Tax ID:'} {invoice.taxNumber}</span></>}
+                      {invoice.commercialRegister && <><span className="dot-sep">•</span><span>{ar ? 'السجل التجاري:' : 'CR:'} {invoice.commercialRegister}</span></>}
                     </div>
+                    {(invoice.companyPhone || invoice.companyAddress) && (
+                      <div className="a4-company-meta" style={{ marginTop: 2 }}>
+                        {invoice.companyPhone && <span>{invoice.companyPhone}</span>}
+                        {invoice.companyPhone && invoice.companyAddress && <span className="dot-sep">•</span>}
+                        {invoice.companyAddress && <span>{invoice.companyAddress}</span>}
+                      </div>
+                    )}
                   </div>
                   <div className="a4-qr-block">
                     <QRCodeSVG value={qrPayload} size={88} level="M" />
@@ -432,9 +450,19 @@ export default function ServerInvoice({
               /* 80mm Thermal Receipt Layout */
               <article className="invoice-document thermal-document" dir={ar ? 'rtl' : 'ltr'}>
                 <header className="thermal-header">
+                  {invoice.logoUrl && (
+                    <img
+                      src={invoice.logoUrl}
+                      alt={invoice.company}
+                      style={{ maxHeight: 42, maxWidth: 120, objectFit: 'contain', margin: '0 auto 4px', display: 'block' }}
+                      onError={event => { event.currentTarget.style.display = 'none'; }}
+                    />
+                  )}
                   <h2 className="thermal-company">{invoice.company}</h2>
                   <div className="thermal-sub">{ar ? 'فاتورة بيع إلكترونية' : 'Sales Receipt'}</div>
                   <div className="thermal-branch">{invoice.branch}</div>
+                  {invoice.taxNumber && <div className="thermal-branch">{ar ? 'ضريبي:' : 'VAT:'} {invoice.taxNumber}</div>}
+                  {invoice.companyPhone && <div className="thermal-branch">{invoice.companyPhone}</div>}
                 </header>
 
                 <div className="thermal-dashed" />

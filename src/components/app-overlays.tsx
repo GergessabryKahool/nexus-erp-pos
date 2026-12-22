@@ -1,12 +1,13 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
+import BrandSync, { type ClientBranding } from '@/components/brand-sync';
 
-function AssistantLauncher({ onOpen, pending = false }: { onOpen?: () => void; pending?: boolean }) {
-  return <button type="button" className="ai-chatbot-fab" onClick={onOpen} disabled={pending} aria-label={pending ? 'جارٍ تجهيز المساعد الذكي' : 'المساعد الذكي'} aria-haspopup="dialog" aria-busy={pending} title="المساعد الذكي لنظام Nexus"><span className="ai-chatbot-fab-icon"><Sparkles size={24}/></span><span className="ai-chatbot-fab-label">{pending ? 'جارٍ التجهيز…' : 'المساعد الذكي'}</span><span className="ai-chatbot-online-pulse"/></button>;
+function AssistantLauncher({ onOpen, pending = false, systemName = 'Nexus' }: { onOpen?: () => void; pending?: boolean; systemName?: string }) {
+  return <button type="button" className="ai-chatbot-fab" onClick={onOpen} disabled={pending} aria-label={pending ? 'جارٍ تجهيز المساعد الذكي' : 'المساعد الذكي'} aria-haspopup="dialog" aria-busy={pending} title={`المساعد الذكي لنظام ${systemName}`}><span className="ai-chatbot-fab-icon"><Sparkles size={24}/></span><span className="ai-chatbot-fab-label">{pending ? 'جارٍ التجهيز…' : 'المساعد الذكي'}</span><span className="ai-chatbot-online-pulse"/></button>;
 }
 
 const AiChatbot=dynamic(()=>import('@/components/ai-chatbot'),{ssr:false,loading:()=> <AssistantLauncher pending/>});
@@ -14,6 +15,11 @@ const AiChatbot=dynamic(()=>import('@/components/ai-chatbot'),{ssr:false,loading
 export default function AppOverlays() {
   const pathname = usePathname();
   const [activated, setActivated] = useState(false);
+  const [branding, setBranding] = useState<ClientBranding | null>(null);
+  const handleBranding = useCallback((next: ClientBranding) => {
+    setBranding(next);
+  }, []);
+
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const applyMotion = () => {
@@ -37,6 +43,15 @@ export default function AppOverlays() {
     };
   }, []);
   const isPublicRoute = pathname.startsWith('/login') || pathname.startsWith('/register') || pathname.startsWith('/license') || pathname.startsWith('/customer') || pathname.startsWith('/book') || pathname.startsWith('/reviews') || pathname.startsWith('/track') || pathname.startsWith('/reservation');
-  if (isPublicRoute) return null;
-  return activated ? <AiChatbot initialOpen/> : <AssistantLauncher onOpen={() => setActivated(true)}/>;
+  const assistantEnabled = branding?.enableAiAssistant !== false;
+  return (
+    <>
+      <BrandSync onBranding={handleBranding} />
+      {!isPublicRoute && assistantEnabled && (
+        activated
+          ? <AiChatbot initialOpen />
+          : <AssistantLauncher onOpen={() => setActivated(true)} systemName={branding?.company || 'Nexus'} />
+      )}
+    </>
+  );
 }

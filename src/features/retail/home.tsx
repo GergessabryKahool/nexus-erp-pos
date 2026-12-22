@@ -22,11 +22,16 @@ export default function Home() {
     // The server and first client render must show the same loading text.
     // Browser preferences are applied only after hydration.
     const [systemName, setSystemName] = useState<string>('Nexus');
+    const [brandLogoUrl, setBrandLogoUrl] = useState<string | null>(null);
+    const [brandTagline, setBrandTagline] = useState<string>('');
+    const [allowSelfRegistration, setAllowSelfRegistration] = useState<boolean>(true);
     const [lang, setLang] = useState<Lang>('ar');
     useEffect(() => {
         try {
             const name = localStorage.getItem('gerges_system_name');
             if (name) setSystemName(name);
+            const cachedLogo = localStorage.getItem('gerges_brand_logo');
+            if (cachedLogo) setBrandLogoUrl(cachedLogo);
             const stored = localStorage.getItem('gerges-lang');
             const language = stored === 'ar' || stored === 'en' ? stored : JSON.parse(stored || '"ar"');
             if (language === 'ar' || language === 'en') setLang(language);
@@ -141,12 +146,24 @@ export default function Home() {
                 const statusData = status?.ok ? await status.json().catch(() => null) as {
                     enabled?: boolean;
                     systemName?: string;
+                    logoUrl?: string | null;
+                    brandTagline?: string;
+                    showLogoOnLogin?: boolean;
+                    allowSelfRegistration?: boolean;
                 } | null : null;
                 if (alive) {
                     setMaintenance(statusData?.enabled === true);
                     if (statusData?.systemName) {
                         setSystemName(statusData.systemName);
                         localStorage.setItem('gerges_system_name', statusData.systemName);
+                    }
+                    if (statusData) {
+                        const visibleLogo = statusData.showLogoOnLogin !== false ? (statusData.logoUrl || null) : null;
+                        setBrandLogoUrl(visibleLogo);
+                        if (visibleLogo) localStorage.setItem('gerges_brand_logo', visibleLogo);
+                        else localStorage.removeItem('gerges_brand_logo');
+                        if (typeof statusData.brandTagline === 'string') setBrandTagline(statusData.brandTagline);
+                        if (typeof statusData.allowSelfRegistration === 'boolean') setAllowSelfRegistration(statusData.allowSelfRegistration);
                     }
                 }
                 if (!me.ok) {
@@ -257,7 +274,7 @@ export default function Home() {
         window.dispatchEvent(new Event('gerges-session-changed'));
     };
     if (checking) {
-        return (<LoadingScreen fullscreen systemName={systemName} lang={lang} onToggleLang={toggleLang} label={lang === 'ar' ? 'جارٍ التحقق من ترخيص الموقع وجلسة الخادم...' : 'Verifying site license and server session...'} subtitle={lang === 'ar' ? 'يتم فحص أمان الجلسة والتحقق من سلامة بيئة العمل' : 'Verifying session security and environment integrity'}/>);
+        return (<LoadingScreen fullscreen systemName={systemName} logoUrl={brandLogoUrl} lang={lang} onToggleLang={toggleLang} label={lang === 'ar' ? 'جارٍ التحقق من ترخيص الموقع وجلسة الخادم...' : 'Verifying site license and server session...'} subtitle={lang === 'ar' ? 'يتم فحص أمان الجلسة والتحقق من سلامة بيئة العمل' : 'Verifying session security and environment integrity'}/>);
     }
     if (licenseCheckError)
         return (<div className="glassy-auth-container" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
@@ -304,9 +321,9 @@ export default function Home() {
             }} deviceState={deviceState} onActivated={() => window.location.reload()}/>);
     }
     if (!actor && maintenance)
-        return <MaintenanceScreen onAuthenticated={(a) => { void loginDone(a); }} lang={lang}/>;
+        return <MaintenanceScreen onAuthenticated={(a) => { void loginDone(a); }} lang={lang} systemName={systemName} logoUrl={brandLogoUrl}/>;
     if (!actor)
-        return <BackendLogin onAuthenticated={(a) => { void loginDone(a); }} systemName={systemName} lang={lang} onToggleLang={toggleLang}/>;
+        return <BackendLogin onAuthenticated={(a) => { void loginDone(a); }} systemName={systemName} logoUrl={brandLogoUrl} allowRegister={allowSelfRegistration} subtitle={brandTagline || undefined} lang={lang} onToggleLang={toggleLang}/>;
     if (!bootstrap) {
         if (actor.permissions.length === 0) {
             return (<div className="glassy-auth-container" dir={lang === 'ar' ? 'rtl' : 'ltr'}>

@@ -9,7 +9,7 @@ import { flat, tr } from '@/features/retail/navigation';
 import { activeShellShortcut, shellHomeDestination, shellShortcuts, type ShellMode } from '@/features/retail/shell-navigation';
 import { subscribeSharedRealtime } from '@/lib/client/use-realtime-refresh';
 
-export function Header({ lang, setLang, branch, setBranch, onMenu, menuOpen = false, user, theme, setTheme, company, onProfile, active = 'dashboard', go, systemMode = 'hybrid' }: {
+export function Header({ lang, setLang, branch, setBranch, onMenu, menuOpen = false, user, theme, setTheme, company, logo, onProfile, active = 'dashboard', go, systemMode = 'hybrid' }: {
     lang: Lang;
     setLang: (x: Lang) => void;
     branch: string;
@@ -20,6 +20,7 @@ export function Header({ lang, setLang, branch, setBranch, onMenu, menuOpen = fa
     theme: 'light' | 'dark';
     setTheme: (x: 'light' | 'dark') => void;
     company: string;
+    logo?: string;
     onProfile: () => void;
     active?: string;
     go?: (id: string) => void;
@@ -35,6 +36,8 @@ export function Header({ lang, setLang, branch, setBranch, onMenu, menuOpen = fa
     const [hasAvatar, setHasAvatar] = useState(false);
     const [avatarVersion, setAvatarVersion] = useState(0);
     const [avatarImageFailed, setAvatarImageFailed] = useState(false);
+    const [logoImageFailed, setLogoImageFailed] = useState(false);
+    useEffect(() => { setLogoImageFailed(false); }, [logo]);
     const notificationRef = useRef<HTMLDivElement>(null);
     const notificationPanelRef = useRef<HTMLElement>(null);
     const [panelStyle, setPanelStyle] = useState<CSSProperties | undefined>(undefined);
@@ -287,7 +290,7 @@ export function Header({ lang, setLang, branch, setBranch, onMenu, menuOpen = fa
     ) : null;
 
     return <header className="header desco-header" dir="ltr">
-      <div className="desco-brand"><button type="button" className="mobile-menu" onClick={onMenu} aria-label={lang === 'ar' ? 'فتح القائمة' : 'Open menu'} aria-controls="desco-navigation-drawer" aria-expanded={menuOpen}><Menu size={20}/></button><button type="button" className="desco-brand-button" onClick={() => navigate(shellHomeDestination(user.permissions, systemMode))} aria-label={lang === 'ar' ? 'العودة إلى الرئيسية' : 'Go to home'}><span className="desco-brand-symbol"><Sparkles size={23}/></span><span className="desco-brand-copy" dir={lang === 'ar' ? 'rtl' : 'ltr'}><strong>{brandDisplay(company)}</strong><small key={`${active}-${lang}`} className="desco-current-location">{tr(currentTrail[currentTrail.length - 1], lang)}</small></span></button></div>
+      <div className="desco-brand"><button type="button" className="mobile-menu" onClick={onMenu} aria-label={lang === 'ar' ? 'فتح القائمة' : 'Open menu'} aria-controls="desco-navigation-drawer" aria-expanded={menuOpen}><Menu size={20}/></button><button type="button" className="desco-brand-button" onClick={() => navigate(shellHomeDestination(user.permissions, systemMode))} aria-label={lang === 'ar' ? 'العودة إلى الرئيسية' : 'Go to home'}><span className={`desco-brand-symbol${logo && !logoImageFailed ? ' has-custom-logo' : ''}`}>{logo && !logoImageFailed ? <img src={logo} alt="" className="desco-brand-logo-img" onError={() => setLogoImageFailed(true)} /> : <Sparkles size={23}/>}</span><span className="desco-brand-copy" dir={lang === 'ar' ? 'rtl' : 'ltr'}><strong>{brandDisplay(company)}</strong><small key={`${active}-${lang}`} className="desco-current-location">{tr(currentTrail[currentTrail.length - 1], lang)}</small></span></button></div>
       <nav className="desco-header-tabs" aria-label={lang === 'ar' ? 'التنقل السريع' : 'Quick navigation'} dir={lang === 'ar' ? 'rtl' : 'ltr'}>{shortcuts.map(item => <button type="button" key={item.id} className={`desco-topnav-link ${activeShortcut === item.id ? 'active' : ''}`} aria-current={activeShortcut === item.id ? 'page' : undefined} onClick={() => navigate(item.destination)}>{lang === 'ar' ? item.ar : item.en}</button>)}</nav>
       <div className="head-actions desco-header-actions"><select className="desco-branch-select" aria-label={lang === 'ar' ? 'الفرع الحالي' : 'Current branch'} title={lang === 'ar' ? 'الفرع الحالي' : 'Current branch'} dir={lang === 'ar' ? 'rtl' : 'ltr'} value={branch} onChange={e => { setBranch(e.target.value); writeJSON('gerges-branch', e.target.value); window.dispatchEvent(new Event('gerges-bootstrap-refresh')); }}>{activeBranches.map(b => <option key={b} value={b}>{lang === 'en' && b === 'كل الفروع' ? 'All branches' : b}</option>)}</select><button type="button" className="lang-switch" onClick={() => { const next = lang === 'ar' ? 'en' : 'ar'; document.documentElement.lang = next; setLang(next); }} title={lang === 'ar' ? 'التبديل إلى الإنجليزية' : 'Switch to Arabic'} aria-label={lang === 'ar' ? 'التبديل إلى الإنجليزية' : 'Switch to Arabic'}><Globe2 size={16}/><span className="desco-action-label">{lang === 'ar' ? 'EN' : 'ع'}</span></button><button type="button" className="icon-btn" onClick={() => { const next = theme === 'light' ? 'dark' : 'light'; setTheme(next); localStorage.setItem('gerges-theme', next); document.documentElement.dataset.theme = next; }} title={theme === 'light' ? (lang === 'ar' ? 'التبديل إلى الوضع الداكن' : 'Switch to dark mode') : (lang === 'ar' ? 'التبديل إلى الوضع الفاتح' : 'Switch to light mode')} aria-label={lang === 'ar' ? 'تبديل الوضع' : 'Toggle theme'}>{theme === 'light' ? <Moon key="moon" className="desco-theme-icon" size={17}/> : <Sun key="sun" className="desco-theme-icon" size={17}/>}</button>{canViewNotifications && <div className="notification-control" ref={notificationRef} onBlur={event => { if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget) && !notificationPanelRef.current?.contains(event.relatedTarget)) setNotificationOpen(false); }}>
     <button type="button" className={`icon-btn notification-trigger ${notificationOpen ? 'selected' : ''}`} onClick={() => { const next = !notificationOpen; setNotificationOpen(next); if (next) void loadNotifications(); }} aria-label={lang === 'ar' ? 'الإشعارات' : 'Notifications'} aria-expanded={notificationOpen} aria-controls="notification-menu">

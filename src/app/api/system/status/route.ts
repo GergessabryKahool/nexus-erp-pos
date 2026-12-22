@@ -4,6 +4,7 @@ import { query, transaction } from '@/lib/server/db';
 import { AuthorizationError, requireBackendPermission } from '@/lib/server/auth';
 import { assertSameOrigin, jsonError } from '@/lib/server/http';
 
+import { getPublicBrandingSafe } from '@/lib/server/branding';
 import { memoryCache } from '@/lib/server/memory-cache';
 
 type MaintenanceSetting = { enabled: boolean; message: string };
@@ -16,20 +17,23 @@ const defaultSetting: MaintenanceSetting = {
 export async function GET() {
   try {
     const data = await memoryCache.getOrSet('system:status', async () => {
-      const [maintenanceResult, appResult] = await Promise.all([
+      const [maintenanceResult, branding] = await Promise.all([
         query<{ value: MaintenanceSetting }>(
           `SELECT value FROM settings WHERE branch_id IS NULL AND key = 'maintenance_mode' LIMIT 1`
         ),
-        query<{ value: { company?: string } }>(
-          `SELECT value FROM settings WHERE branch_id IS NULL AND key = 'application' LIMIT 1`
-        ),
+        getPublicBrandingSafe(),
       ]);
       const maintenance = maintenanceResult.rows[0]?.value ?? defaultSetting;
-      const rawCompany = (appResult.rows[0]?.value?.company || '').trim();
+      const rawCompany = (branding.company || '').trim();
       const systemName = !rawCompany || /^(zain(\s+pos)?|زين)$/i.test(rawCompany) ? 'نيكسوس' : rawCompany;
       return {
         ...maintenance,
         systemName,
+        logoUrl: branding.logoUrl,
+        faviconUrl: branding.faviconUrl,
+        brandTagline: branding.brandTagline,
+        showLogoOnLogin: branding.showLogoOnLogin,
+        allowSelfRegistration: branding.allowSelfRegistration,
       };
     }, 30_000, 'system');
 

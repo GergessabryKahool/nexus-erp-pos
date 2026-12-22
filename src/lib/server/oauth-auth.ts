@@ -9,6 +9,7 @@ import { issueAuthSession } from '@/lib/server/auth-sessions';
 import { currentLicenseState } from '@/lib/security/license';
 import { AuthenticationError, AuthorizationError } from '@/lib/server/auth';
 import { effectiveUserPermissionCodes } from '@/lib/server/effective-permissions';
+import { getApplicationSettingsSafe } from '@/lib/server/application-settings';
 
 export interface GoogleAuthPayload { credential: string; deviceFingerprint?: string }
 export interface RegisterUserPayload { name: string; email: string; password: string; deviceFingerprint?: string }
@@ -24,11 +25,12 @@ export interface AuthSuccessResult {
   session: { token: string; maxAge: number };
 }
 
-function assertPublicRegistrationEnabled(): void {
-  const enabled = process.env.NODE_ENV === 'production'
+async function assertPublicRegistrationEnabled(): Promise<void> {
+  const envEnabled = process.env.NODE_ENV === 'production'
     ? process.env.ENABLE_PUBLIC_REGISTRATION === 'true'
     : process.env.ENABLE_PUBLIC_REGISTRATION !== 'false';
-  if (!enabled) {
+  const appSettings = await getApplicationSettingsSafe();
+  if (!envEnabled || appSettings.allowSelfRegistration === false) {
     throw new AuthorizationError('التسجيل العام معطل على هذا الخادم. تواصل مع مسؤول النظام.');
   }
 }
@@ -184,7 +186,7 @@ export async function authenticateGoogleUser(payload: GoogleAuthPayload): Promis
     );
     user = existing.rows[0];
     if (!user) {
-      assertPublicRegistrationEnabled();
+      await assertPublicRegistrationEnabled();
       await enforceStaffLicense();
       await assertApprovedAuthDevice(fingerprint);
       const passwordHash = await hashPassword(randomBytes(32).toString('base64url'));
@@ -218,7 +220,7 @@ export async function authenticateGoogleUser(payload: GoogleAuthPayload): Promis
 }
 
 export async function registerWithEmailPassword(payload: RegisterUserPayload): Promise<AuthSuccessResult> {
-  assertPublicRegistrationEnabled();
+  await assertPublicRegistrationEnabled();
   const name = authString(payload.name, 'Name', 100);
   if (name.length < 2) throw new Error('VALIDATION:Name must contain at least two characters.');
   const email = authEmail(payload.email);

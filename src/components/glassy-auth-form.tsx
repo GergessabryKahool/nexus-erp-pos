@@ -20,6 +20,7 @@ export type ServerActor = {
 interface GlassyAuthFormProps {
   onAuthenticated: (actor: ServerActor) => void;
   systemName?: string;
+  logoUrl?: string | null;
   lang?: 'ar' | 'en';
   onToggleLang?: () => void;
   initialMode?: 'signin' | 'signup';
@@ -31,6 +32,7 @@ interface GlassyAuthFormProps {
 export default function GlassyAuthForm({
   onAuthenticated,
   systemName = 'Nexus POS',
+  logoUrl,
   lang = 'ar',
   onToggleLang,
   initialMode = 'signin',
@@ -39,6 +41,9 @@ export default function GlassyAuthForm({
   subtitle,
 }: GlassyAuthFormProps) {
   const [mode, setMode] = useState<'signin' | 'signup'>(allowRegister ? initialMode : 'signin');
+  const [logoFailed, setLogoFailed] = useState(false);
+  useEffect(() => { setLogoFailed(false); }, [logoUrl]);
+  useEffect(() => { if (!allowRegister && mode === 'signup') setMode('signin'); }, [allowRegister, mode]);
   
   // Sign In fields
   const [loginIdentifier, setLoginIdentifier] = useState('admin');
@@ -411,7 +416,9 @@ export default function GlassyAuthForm({
           {/* Top Bar: System Badge & Language Switcher */}
           <div className="glass-card-topbar">
             <div className="glass-badge">
-              <span className="badge-dot" />
+              {logoUrl && !logoFailed
+                ? <img src={logoUrl} alt="" style={{ width: 20, height: 20, objectFit: 'contain', borderRadius: 5 }} onError={() => setLogoFailed(true)} />
+                : <span className="badge-dot" />}
               <span>{systemName} • {isRtl ? 'الخادم الآمن' : 'Secure Cloud'}</span>
             </div>
 

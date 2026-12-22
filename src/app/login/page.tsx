@@ -13,22 +13,32 @@ export default function LoginPage() {
   const router = useRouter();
   const [checking, setChecking] = useState(true);
   const [lang, setLang] = useState<'ar' | 'en'>('ar');
+  const [systemName, setSystemName] = useState('Nexus POS');
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [tagline, setTagline] = useState<string | undefined>(undefined);
+  const [allowRegister, setAllowRegister] = useState(true);
 
   useEffect(() => {
     let alive = true;
-    fetch('/api/me', { credentials: 'include' })
-      .then(res => res.json())
-      .then(data => {
-        if (!alive) return;
-        if (data?.actor) {
-          router.replace(returnPath());
-        } else {
-          setChecking(false);
-        }
-      })
-      .catch(() => {
-        if (alive) setChecking(false);
-      });
+    Promise.all([
+      fetch('/api/me', { credentials: 'include' }).then(res => res.json()).catch(() => ({})),
+      fetch('/api/branding', { cache: 'no-store' }).then(res => res.ok ? res.json() : null).catch(() => null),
+    ]).then(([data, branding]) => {
+      if (!alive) return;
+      if (branding) {
+        if (branding.company) setSystemName(branding.company);
+        setLogoUrl(branding.showLogoOnLogin !== false ? (branding.logoUrl || null) : null);
+        if (branding.brandTagline) setTagline(branding.brandTagline);
+        if (typeof branding.allowSelfRegistration === 'boolean') setAllowRegister(branding.allowSelfRegistration);
+      }
+      if (data?.actor) {
+        router.replace(returnPath());
+      } else {
+        setChecking(false);
+      }
+    }).catch(() => {
+      if (alive) setChecking(false);
+    });
 
     return () => {
       alive = false;
@@ -39,6 +49,8 @@ export default function LoginPage() {
     return (
       <LoadingScreen
         fullscreen
+        systemName={systemName}
+        logoUrl={logoUrl}
         label={lang === 'ar' ? 'جارٍ التحقق من الجلسة...' : 'Checking session...'}
         subtitle={lang === 'ar' ? 'يرجى الانتظار' : 'Please wait'}
       />
@@ -50,7 +62,10 @@ export default function LoginPage() {
       onAuthenticated={(_actor: ServerActor) => {
         router.push(returnPath());
       }}
-      systemName="Nexus POS"
+      systemName={systemName}
+      logoUrl={logoUrl}
+      subtitle={tagline}
+      allowRegister={allowRegister}
       lang={lang}
       onToggleLang={() => setLang(prev => (prev === 'ar' ? 'en' : 'ar'))}
     />

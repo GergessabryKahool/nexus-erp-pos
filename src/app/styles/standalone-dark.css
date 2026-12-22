@@ -34,12 +34,12 @@
   html[data-theme='dark'] .backend-page :is(.backend-eyebrow, .backend-license-guide, .backend-license-request-details summary, .backend-license-advanced summary) { color: var(--accent, #b5dfd1) !important; }
   html[data-theme='dark'] :is(.backend-page, .sales-portal, .server-shell) a:where(:not(.primary):not(.page-action-link-primary)) { color: var(--accent) !important; }
 
-  html[data-theme='dark'] .backend-page :is(.database-status dl > div, .site-config-summary > div, .grant-form, .backend-license-facts > div, .backend-license-steps article, .backend-license-current, .permission-picker, .permission-domain, .permission-choice, .site-setting-toggle, .site-setting-restricted, .site-setting-permission-note) {
+  html[data-theme='dark'] .backend-page :is(.database-status dl > div, .site-config-summary > div, .grant-form, .backend-license-facts > div, .backend-license-steps article, .backend-license-current, .permission-picker, .permission-domain, .permission-choice, .site-setting-toggle, .site-setting-restricted, .site-setting-permission-note, .branding-tab-preview, .branding-asset-tile, .admin-metric-pill, .admin-maintenance-bar, .admin-shortcut-link) {
     background: var(--surface-soft, rgba(255, 255, 255, 0.04)) !important;
     border-color: var(--line) !important;
     color: var(--text) !important;
   }
-  html[data-theme='dark'] .backend-page :is(.permission-choice:has(input:checked), .site-setting-card.read-only, .backend-empty) { background: var(--surface-strong, rgba(255, 255, 255, 0.08)) !important; border-color: var(--line) !important; }
+  html[data-theme='dark'] .backend-page :is(.permission-choice:has(input:checked), .site-setting-card.read-only, .backend-empty, .branding-tab-pill, .branding-asset-preview) { background: var(--surface-strong, rgba(255, 255, 255, 0.08)) !important; border-color: var(--line) !important; }
   html[data-theme='dark'] .backend-page :is(.site-setting-icon, .site-settings-overview-icon, .site-setting-access.granted, .site-settings-access-summary) { color: var(--accent) !important; background: rgba(181, 223, 209, .1) !important; }
   html[data-theme='dark'] .backend-page :is(.site-setting-access.locked, .site-setting-currency-note, .site-settings-currency, .site-setting-permission-note) { color: var(--muted) !important; background: var(--surface-soft) !important; }
 
