@@ -1,7 +1,7 @@
 import { transaction } from '@/lib/server/db';
 import { lockDeviceInventory,postInventoryMovement } from '@/lib/domain/inventory';
 import type { DeviceDetails } from '@/lib/domain/device-details';
-import { convertQuantity } from '@/lib/domain/units';
+import { assertQuantityForUnit, convertQuantity } from '@/lib/domain/units';
 import { idempotentOperation } from '@/lib/domain/requests';
 import { requiredUuid } from '@/lib/server/http';
 
@@ -35,6 +35,9 @@ export async function createTransfer(input: { sourceWarehouseId: string; destina
     for (const item of input.items) {
       const product = (await client.query('SELECT inventory_unit_id FROM products WHERE id=$1 AND archived_at IS NULL AND track_inventory FOR SHARE', [item.productId])).rows[0];
       if (!product) throw new Error('VALIDATION:Choose an active stock product.');
+      const unitRow = (await client.query<{ dimension: string; decimal_precision: number }>('SELECT dimension, decimal_precision FROM units WHERE id=$1 AND active', [item.unitId])).rows[0];
+      if (!unitRow) throw new Error('VALIDATION:Choose an active unit.');
+      assertQuantityForUnit(item.quantity, { dimension: unitRow.dimension, decimalPrecision: Number(unitRow.decimal_precision) }, 'Transfer quantity');
       if (item.variantId && !(await client.query('SELECT 1 FROM product_variants WHERE id=$1 AND product_id=$2 AND active', [item.variantId,item.productId])).rowCount) throw new Error('VALIDATION:Invalid product variant.');
       await convertQuantity(client, item.quantity, item.unitId, product.inventory_unit_id, item.productId);
     }

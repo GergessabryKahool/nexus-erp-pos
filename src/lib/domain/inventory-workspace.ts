@@ -1,3 +1,4 @@
+import { assertStockQuantityForUnit } from '@/lib/domain/units';
 import { query,transaction } from '@/lib/server/db';
 import { assertActorBranch,AuthorizationError,type Actor } from '@/lib/server/auth';
 import { requiredString,requiredUuid } from '@/lib/server/http';
@@ -38,7 +39,7 @@ export async function changeInventory(raw:unknown,actor:Actor){
   return transaction(client=>idempotentOperation(client,actor.id,key,'inventory-workspace',body,async()=>{
     const warehouse=(await client.query('SELECT branch_id FROM warehouses WHERE id=$1 AND active FOR KEY SHARE',[warehouseId])).rows[0];if(!warehouse)throw new Error('VALIDATION:المخزن غير موجود.');assertActorBranch(actor,warehouse.branch_id);
     const productId=requiredUuid(body.productId,'الصنف');
-    const product=(await client.query('SELECT * FROM products WHERE id=$1 AND archived_at IS NULL AND track_inventory FOR KEY SHARE',[productId])).rows[0];if(!product)throw new Error('VALIDATION:اختر صنف مخزون نشطًا.');
+    const product=(await client.query('SELECT p.*,u.dimension,u.decimal_precision AS "decimalPrecision" FROM products p JOIN units u ON u.id=p.inventory_unit_id WHERE p.id=$1 AND p.archived_at IS NULL AND p.track_inventory FOR KEY SHARE OF p',[productId])).rows[0];if(!product)throw new Error('VALIDATION:اختر صنف مخزون نشطًا.');
     const quantity=(value:unknown,label:string)=>{const n=nonNegativeNumber(value,label);if(n>1e9||Math.abs(n-Number(n.toFixed(6)))>1e-10)throw new Error('VALIDATION:قيمة الكمية غير صحيحة.');return n;};
     if(action==='THRESHOLDS'){
       const min=quantity(body.minStock,'الحد الأدنى'),reorder=quantity(body.reorderLevel,'حد الطلب');
@@ -57,8 +58,9 @@ export async function changeInventory(raw:unknown,actor:Actor){
     await client.query('INSERT INTO inventory_balances(warehouse_id,product_id) VALUES($1,$2) ON CONFLICT(warehouse_id,location_id,product_id,variant_id) DO NOTHING',[warehouseId,productId]);
     const balance=(await client.query('SELECT * FROM inventory_balances WHERE warehouse_id=$1 AND product_id=$2 AND location_id IS NULL AND variant_id IS NULL FOR UPDATE',[warehouseId,productId])).rows[0];
     let qty=quantity(body.quantity,'الكمية'),direction:'IN'|'OUT'=['ISSUE','WASTE'].includes(action)?'OUT':'IN';let countId:string|undefined;
+    assertStockQuantityForUnit(qty,product);
     if(['COUNT','ADJUSTMENT'].includes(action)){
-      const expected=quantity(body.expectedQuantity,'الرصيد المتوقع');if(Math.abs(expected-Number(balance.quantity))>0.000001)throw new Error('VALIDATION:تغير الرصيد؛ حدّث الشاشة قبل ترحيل التعديل.');
+      const expected=quantity(body.expectedQuantity,'الرصيد المتوقع');if(expected!==Number(balance.quantity))throw new Error('VALIDATION:تغير الرصيد؛ حدّث الشاشة قبل ترحيل التعديل.');
       if(action==='COUNT'){
         if(qty<Number(balance.reserved_quantity))throw new Error('VALIDATION:الرصيد المعدود أقل من الكمية المحجوزة.');
         const variance=Number((qty-expected).toFixed(6));
@@ -67,7 +69,8 @@ export async function changeInventory(raw:unknown,actor:Actor){
       }else{if(!['IN','OUT'].includes(body.direction))throw new Error('VALIDATION:حدد زيادة أم نقص.');direction=body.direction;}
     }
     if(qty===0&&action!=='COUNT')throw new Error('VALIDATION:أدخل كمية أكبر من صفر.');
-    const unitCost=body.unitCost===undefined||body.unitCost===''?undefined:quantity(body.unitCost,'تكلفة الوحدة');
+    const unitCost=body.unitCost===undefined||body.unitCost===''?undefined:nonNegativeNumber(body.unitCost,'تكلفة الوحدة');
+    if(unitCost!==undefined&&(unitCost!==Number(unitCost.toFixed(4))||unitCost>=1e14||qty*unitCost>=1e14))throw new Error('VALIDATION:قيمة تكلفة الوحدة تتجاوز أربع خانات عشرية أو الحد المسموح.');
     const result=qty>0?await postInventoryMovement(client,{warehouseId,productId,unitId:product.inventory_unit_id,quantity:qty,direction,movementType:action==='COUNT'?'CYCLE_COUNT':action as 'RECEIPT'|'ISSUE'|'WASTE'|'ADJUSTMENT',ledgerOffset:action==='RECEIPT'?'SYS-STOCK-VAR':undefined,unitCost,notes,actorId:actor.id,batchId:body.batchId?requiredUuid(body.batchId,'التشغيلة'):null,lotCode:typeof body.lotCode==='string'?body.lotCode.trim().slice(0,100):undefined,expiresOn:body.expiresOn||null,referenceType:countId?'stock_count':'manual_inventory',referenceId:countId}):{balance:Number(balance.quantity)};
     if(countId)await client.query("INSERT INTO audit_logs(user_id,action,entity_type,entity_id,after_data) VALUES($1,'STOCK_COUNT_POSTED','stock_count',$2,$3)",[actor.id,countId,JSON.stringify({notes,balance:result.balance})]);
     return{id:countId,...result};

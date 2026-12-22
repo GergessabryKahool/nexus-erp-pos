@@ -42,5 +42,5 @@ export async function allocateBatches(client:PoolClient,input:{warehouseId:strin
     AND ($4::boolean OR expires_on IS NULL OR expires_on >= (now() AT TIME ZONE 'Africa/Cairo')::date) ORDER BY expires_on NULLS LAST,created_at,id FOR UPDATE`,[input.warehouseId,input.productId,input.batchId||null,allowExpired])).rows;
   let remaining=input.quantity;const result:BatchAllocation[]=[];
   for(const row of rows){if(remaining<=0)break;const qty=Math.min(remaining,Number(row.quantity));await client.query('UPDATE inventory_batches SET quantity=quantity-$2 WHERE id=$1',[row.id,qty]);result.push({batchId:row.id,lotCode:row.lot_code,expiresOn:row.expires_on,quantity:qty});remaining=Number((remaining-qty).toFixed(6));}
-  if(remaining>0.000001)throw new Error('VALIDATION:Insufficient eligible batch stock; expired lots cannot be sold or transferred.');return result;
+  if(remaining>0)throw new Error('VALIDATION:Insufficient eligible batch stock; expired lots cannot be sold or transferred.');return result;
 }

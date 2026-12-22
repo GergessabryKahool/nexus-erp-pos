@@ -6,13 +6,20 @@ import { boundedText, enumValue, optionalUuid } from '@/lib/domain/request-valid
 
 export async function getBootstrapData(actor: Actor, params: URLSearchParams) {
   if(!actor.permissions.length)throw new AuthorizationError('Your account is awaiting administrator approval.');
-  const allowed=['branchId','branchName','catalog','customerId'];
+  const allowed=['branchId','branchName','catalog','customerId','productSearch','cartProductIds'];
   for(const key of params.keys())if(!allowed.includes(key)||params.getAll(key).length!==1)throw new Error('VALIDATION:Unknown or duplicate bootstrap query field.');
   optionalUuid(params.get('branchId'),'Branch');
   optionalUuid(params.get('customerId'),'Customer');
   boundedText(params.get('branchName'),'Branch name',200);
   if(params.has('catalog'))enumValue(params.get('catalog'),['full','summary'],'Catalog mode');
 
+    // Pages are bounded. Give the active cart priority when refreshing its
+    // branch or customer prices, without relaxing archive or access filters.
+    const cartIds=params.has('cartProductIds') ? params.get('cartProductIds')!.split(',') : [];
+    if(cartIds.length>100 || cartIds.some(id=>!optionalUuid(id,'Cart product'))) {
+      throw new Error('VALIDATION:Invalid cart product list.');
+    }
+    const productSearch=boundedText(params.get('productSearch'),'Product search',120) || '';
     const branchName = params.get('branchName');
     const includeCatalog = params.get('catalog') !== 'summary' || params.has('customerId');
     const requestedBranch = params.get('branchId') || (branchName && branchName !== 'كل الفروع' ? (await query<{id:string}>('SELECT id FROM branches WHERE name=$1 AND active=true AND ($2::uuid IS NULL OR id=$2) LIMIT 1', [branchName, actor.branchId])).rows[0]?.id : null);
@@ -40,8 +47,14 @@ export async function getBootstrapData(actor: Actor, params: URLSearchParams) {
         pp.price IS NOT NULL AS "hasPrice", CASE WHEN bundle.enabled THEN COALESCE(bundle.stock,0) ELSE COALESCE(stock.quantity,0) END AS stock,
         COALESCE((SELECT jsonb_agg(code) FROM product_barcodes b WHERE b.product_id=p.id AND (b.unit_id IS NULL OR b.unit_id=p.sales_unit_id)),'[]') AS barcodes,
         COALESCE(c.name, 'المنتجات') AS "categoryName",
-        p.device_details AS "deviceDetails" FROM products p
-        JOIN units su ON su.id = p.sales_unit_id
+        p.device_details AS "deviceDetails" FROM (
+          SELECT p.* FROM products p
+          WHERE p.archived_at IS NULL AND p.sales_unit_id IS NOT NULL
+            AND ($3 = '' OR strpos(lower(concat_ws(' ',p.name,p.sku,p.device_details::text)),lower($3)) > 0
+              OR EXISTS (SELECT 1 FROM product_barcodes b WHERE b.product_id=p.id
+                AND (b.unit_id IS NULL OR b.unit_id=p.sales_unit_id) AND strpos(lower(b.code),lower($3)) > 0))
+          ORDER BY (p.id=ANY($4::uuid[])) DESC,p.name,p.id LIMIT 500
+        ) p JOIN units su ON su.id = p.sales_unit_id
         LEFT JOIN product_categories c ON c.id = p.category_id
         LEFT JOIN LATERAL (
           SELECT price, cost FROM product_prices
@@ -74,7 +87,7 @@ export async function getBootstrapData(actor: Actor, params: URLSearchParams) {
               AND ($1::uuid IS NULL OR cw.id=(SELECT id FROM warehouses WHERE active AND branch_id=$1 ORDER BY name LIMIT 1))) component_stock ON true
           WHERE r.product_id=p.id AND r.active AND r.kind='BUNDLE' GROUP BY r.id
         ) bundle ON true
-        WHERE p.archived_at IS NULL ORDER BY p.name LIMIT 500`, [branchId,customer?.group_code||null]) : Promise.resolve({ rows: [] as Record<string, any>[] }),
+        ORDER BY p.name,p.id`, [branchId,customer?.group_code||null,productSearch,cartIds]) : Promise.resolve({ rows: [] as Record<string, any>[] }),
       query(
         `SELECT s.id, s.cash_register_id AS "cashRegisterId", s.status,
            r.branch_id AS "branchId", b.name AS "branchName", r.name AS "registerName"

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowLeft, Boxes, Check, ClipboardCheck, ClipboardList, PackagePlus, RefreshCw, Search, Snowflake, Scale, Tag, Trash2, RotateCcw, ImagePlus, X, Sliders, Smartphone } from 'lucide-react';
-import { serverApi } from '@/lib/client-api';
+import { serverApi, ServerApiError } from '@/lib/client-api';
 import { useRequestController } from '@/lib/client/use-request-controller';
 import ProductLifecycleDialog, { type ProductLifecycleResult } from '@/components/product-lifecycle-dialog';
 import type { DeviceDetails } from '@/lib/domain/device-details';
@@ -120,7 +120,13 @@ export default function ServerProducts({lang,bootstrap,initialCreate=false,initi
   async function save(event:FormEvent){
     event.preventDefault();if(!draft||busy)return;setBusy(true);setError('');
     try {await serverApi('/api/products',{method:draft.id?'PATCH':'POST',body:JSON.stringify({...draft,bundleEnabled:Boolean(draft.bundleEnabled),bundleItems:bundleItems.map(item=>({productId:item.productId,quantity:Number(item.quantity)})),deviceDetails:device,...(imageDataUrl!==undefined?{imageDataUrl}: {})})});setDraft(null);setBundleItems([]);setImageDataUrl(undefined);setNotice(t('تم حفظ المنتج وصورته ومواصفاته ووحداته.','Product, photo, specifications, and units saved.'));await load();window.dispatchEvent(new Event('gerges-bootstrap-refresh'));}
-    catch(cause){setError(cause instanceof Error?cause.message:'Save failed.');}finally{setBusy(false);}
+    catch(cause){
+      if(cause instanceof ServerApiError && cause.status===409 && draft.id){
+        // Keep unsaved input visible and refresh the list behind the editor.
+        await load(true);
+        setError(cause.message+' '+t('ارجع إلى قائمة المنتجات وحدّثها لمراجعة القيم الحالية قبل إعادة التعديل.','Refresh the product list and review the latest values before editing again.'));
+      }else setError(cause instanceof Error?cause.message:'Save failed.');
+    }finally{setBusy(false);}
   }
   async function chooseProductImage(file:File|null){
     if(!file)return;
@@ -135,7 +141,25 @@ export default function ServerProducts({lang,bootstrap,initialCreate=false,initi
     void load();window.dispatchEvent(new Event('gerges-bootstrap-refresh'));
   }
   const active=products.filter(product=>!product.archivedAt);
-  const visible=products.filter(product=>filter==='archived'?Boolean(product.archivedAt):!product.archivedAt).filter(product=>filter!=='phones'||product.deviceDetails?.type==='PHONE').filter(product=>filter!=='expiry'||Number(product.expiredQuantity)>0||Number(product.expiringQuantity)>0).filter(product=>`${product.name} ${product.sku} ${product.barcode||''} ${product.cutName||''} ${product.meatType||''} ${Object.values(product.deviceDetails||{}).join(' ')}`.toLowerCase().includes(search.trim().toLowerCase()));
+  // Keep the base list for bundle editing. A full first page needs a server
+  // lookup as well, even if the local filter already has a partial match.
+  const [matches,setMatches]=useState<Product[]>([]);
+  useEffect(()=>{
+    setMatches([]);
+    const q=search.trim();
+    if(!q||products.length<500||draft)return;
+    const controller=new AbortController();
+    const timer=setTimeout(()=>{
+      const params=new URLSearchParams({q});
+      if(branchId)params.set('branchId',branchId);
+      serverApi<{products:Product[]}>('/api/products?'+params,{signal:controller.signal})
+        .then(data=>{if(!controller.signal.aborted)setMatches(data.products);})
+        .catch(cause=>{if(!controller.signal.aborted)setError(cause.message);});
+    },200);
+    return ()=>{clearTimeout(timer);controller.abort();};
+  },[search,products,branchId,Boolean(draft)]);
+  const catalogRows=matches.length ? Array.from(new Map([...products,...matches].map(row=>[row.id,row])).values()) : products;
+  const visible=catalogRows.filter(product=>filter==='archived'?Boolean(product.archivedAt):!product.archivedAt).filter(product=>filter!=='phones'||product.deviceDetails?.type==='PHONE').filter(product=>filter!=='expiry'||Number(product.expiredQuantity)>0||Number(product.expiringQuantity)>0).filter(product=>`${product.name} ${product.sku} ${product.barcode||''} ${product.cutName||''} ${product.meatType||''} ${Object.values(product.deviceDetails||{}).join(' ')}`.toLowerCase().includes(search.trim().toLowerCase()));
   const money=(amount:unknown)=>Number(amount||0).toLocaleString(ar?'ar-EG':'en-EG',{style:'currency',currency:'EGP',maximumFractionDigits:2});
   const goBatches=()=>window.dispatchEvent(new CustomEvent('gerges-go',{detail:'inventory-batches'}));
   const input=(key:string,type='text',extra:Record<string,unknown>={})=><input type={type} value={value(key)} onChange={event=>set(key,event.target.value)} {...extra}/>;

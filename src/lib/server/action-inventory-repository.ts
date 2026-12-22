@@ -1,3 +1,4 @@
+import { assertStockQuantityForUnit } from '@/lib/domain/units';
 import type { PoolClient } from 'pg';
 import type { ActionInput, ActionResult } from '@/lib/domain/action-input';
 import { assertActorBranch, type Actor } from '@/lib/server/auth';
@@ -18,24 +19,26 @@ export async function runInventoryAction(client: PoolClient, action: string, bod
         if (!warehouse)
             throw new Error(isRelease ? 'VALIDATION:Warehouse was not found.' : 'VALIDATION:Active warehouse was not found.');
         assertActorBranch(actor, warehouse.branch_id);
-        const product = (await client.query(`SELECT inventory_unit_id,device_details FROM products WHERE id=$1${isRelease ? '' : ' AND archived_at IS NULL AND track_inventory'}`, [body.string('productId')])).rows[0];
+        const product = (await client.query(`SELECT p.inventory_unit_id,p.device_details,u.dimension,u.decimal_precision AS "decimalPrecision" FROM products p JOIN units u ON u.id=p.inventory_unit_id WHERE p.id=$1${isRelease ? '' : ' AND archived_at IS NULL AND track_inventory'}`, [body.string('productId')])).rows[0];
         if (!product)
             throw new Error(isRelease ? 'VALIDATION:Product was not found.' : 'VALIDATION:Choose an active stocked product.');
         await lockDeviceInventory(client, body.string('productId'), product.device_details);
         await client.query('INSERT INTO inventory_balances (warehouse_id,product_id) VALUES ($1,$2) ON CONFLICT (warehouse_id,location_id,product_id,variant_id) DO NOTHING', [body.string('warehouseId'), body.string('productId')]);
         const balance = (await client.query('SELECT id,quantity,reserved_quantity FROM inventory_balances WHERE warehouse_id=$1 AND product_id=$2 AND location_id IS NULL AND variant_id IS NULL FOR UPDATE', [body.string('warehouseId'), body.string('productId')])).rows[0];
         if (action === 'stock-count') {
-            if (Math.abs(Number(balance.quantity) - body.number('expectedQuantity')) > 0.000001)
+            assertStockQuantityForUnit(body.number('countedQuantity'), product);
+            if (Number(balance.quantity) !== body.number('expectedQuantity'))
                 throw new Error('VALIDATION:Stock changed since the count started. Refresh the expected quantity.');
-            const variance = body.number('countedQuantity') - body.number('expectedQuantity');
+            const variance = Number((body.number('countedQuantity') - body.number('expectedQuantity')).toFixed(6));
             if (body.number('countedQuantity') < Number(balance.reserved_quantity))
                 throw new Error('VALIDATION:Counted stock is below reserved stock.');
             id = (await client.query('INSERT INTO stock_counts (warehouse_id,product_id,expected_quantity,counted_quantity,variance,notes,created_by) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id', [body.string('warehouseId'), body.string('productId'), body.number('expectedQuantity'), body.number('countedQuantity'), variance, body.optionalString('notes'), actor.id])).rows[0].id;
-            if (Math.abs(variance) > 0.000001)
+            if (variance !== 0)
                 await postInventoryMovement(client, { warehouseId: body.string('warehouseId'), productId: body.string('productId'), unitId: product.inventory_unit_id, quantity: Math.abs(variance), direction: variance > 0 ? 'IN' : 'OUT', movementType: 'CYCLE_COUNT', actorId: actor.id, referenceType: 'stock_count', referenceId: id, batchId: body.optionalString('batchId') });
         }
         else if (action === 'stock-reserve') {
-            if (Number(balance.quantity) - Number(balance.reserved_quantity) < body.number('quantity'))
+            assertStockQuantityForUnit(body.number('quantity'), product);
+            if (Number((Number(balance.quantity) - Number(balance.reserved_quantity)).toFixed(6)) < body.number('quantity'))
                 throw new Error('VALIDATION:Insufficient available stock to reserve.');
             await client.query('UPDATE inventory_balances SET reserved_quantity=reserved_quantity+$2,updated_at=now() WHERE id=$1', [balance.id, body.number('quantity')]);
             id = (await client.query('INSERT INTO inventory_reservations (warehouse_id,product_id,quantity,reference,created_by) VALUES ($1,$2,$3,$4,$5) RETURNING id', [body.string('warehouseId'), body.string('productId'), body.number('quantity'), body.string('reference'), actor.id])).rows[0].id;

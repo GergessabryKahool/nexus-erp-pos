@@ -147,7 +147,7 @@ export async function operationMutation(actor:Actor,body:Record<string,any>){
     const txn=(await client.query("SELECT * FROM online_courier_transactions WHERE id=$1 AND branch_id=$2 AND kind IN ('COLLECTION','EXPENSE','DEDUCTION') FOR UPDATE",[requiredUuid(body.transactionId,'التحصيل'),branchId])).rows[0];
     if(!txn||txn.courier_id!==order.courier_id)throw new Error('VALIDATION:اختر تسوية مسجلة لنفس المندوب.');
     const used=Number((await client.query('SELECT COALESCE(sum(amount),0) AS n FROM commission_collections WHERE transaction_id=$1',[txn.id])).rows[0].n),collected=Number((await client.query('SELECT COALESCE(sum(amount),0) AS n FROM commission_collections WHERE order_id=$1',[order.id])).rows[0].n);
-    const value=number(body.amount);if(value<=0||value>Number(txn.amount)-used+0.0001||value>Number(order.total)-collected+0.0001)throw new Error('VALIDATION:المبلغ يتجاوز المتبقي في الطلب أو التحصيل.');
+    const value=number(body.amount);if(value<=0||value>amount(Number(txn.amount)-used)||value>amount(Number(order.total)-collected))throw new Error('VALIDATION:المبلغ يتجاوز المتبقي في الطلب أو التحصيل.');
     await client.query('INSERT INTO commission_collections(transaction_id,order_id,amount,created_by) VALUES($1,$2,$3,$4) ON CONFLICT(transaction_id,order_id) DO UPDATE SET amount=commission_collections.amount+EXCLUDED.amount',[txn.id,order.id,value,actor.id]);
    }else{
     const prepaidWallet = Boolean((await client.query("SELECT 1 FROM wallet_transfers WHERE online_order_id=$1 AND status='CONFIRMED' LIMIT 1", [order.id])).rowCount);

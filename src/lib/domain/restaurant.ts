@@ -8,7 +8,7 @@ import { completeSale, type SaleInput } from '@/lib/domain/sales';
 import { assertActorBranch, type Actor } from '@/lib/server/auth';
 import { idempotentOperation } from '@/lib/domain/requests';
 import { boundedText, enumValue, finiteNumber, inputObject, optionalUuid, strictFields } from '@/lib/domain/request-validation';
-import { MAX_MONETARY_AMOUNT } from '@/lib/domain/units';
+import { assertQuantityForUnit, MAX_MONETARY_AMOUNT } from '@/lib/domain/units';
 
 const transitions: Record<string, string[]> = {
   NEW: ['CONFIRMED', 'CANCELLED'], CONFIRMED: ['PREPARING', 'CANCELLED'], PREPARING: ['READY', 'CANCELLED'],
@@ -57,8 +57,9 @@ export async function createRestaurantOrder(input: { requestKey:string;branchId:
     await client.query('UPDATE restaurant_orders SET warehouse_id=$2 WHERE id=$1',[order.rows[0].id,warehouse.id]);
     for (const item of input.items) {
       if (!Number.isFinite(item.quantity) || item.quantity <= 0) throw new Error('VALIDATION:Restaurant order quantities must be greater than zero.');
-      const unit = await client.query<{ sales_unit_id: string | null; inventory_unit_id: string;track_inventory:boolean }>('SELECT sales_unit_id, inventory_unit_id,track_inventory FROM products WHERE id = $1 AND archived_at IS NULL', [item.productId]);
+      const unit = await client.query<{ sales_unit_id: string | null; inventory_unit_id: string;track_inventory:boolean;dimension:string;decimal_precision:number }>('SELECT p.sales_unit_id, p.inventory_unit_id, p.track_inventory, u.dimension, u.decimal_precision FROM products p JOIN units u ON u.id = COALESCE(p.sales_unit_id, p.inventory_unit_id) WHERE p.id = $1 AND p.archived_at IS NULL', [item.productId]);
       if (!unit.rows[0]) throw new Error('VALIDATION:Restaurant item product was not found.');
+      assertQuantityForUnit(item.quantity, { dimension: unit.rows[0].dimension, decimalPrecision: Number(unit.rows[0].decimal_precision) }, 'Order quantity');
       if (item.variantId && !(await client.query('SELECT 1 FROM product_variants WHERE id=$1 AND product_id=$2 AND active=true', [item.variantId, item.productId])).rowCount) {
         throw new Error('VALIDATION:Variant does not belong to this product.');
       }
@@ -76,11 +77,12 @@ export async function createRestaurantOrder(input: { requestKey:string;branchId:
         if(ingredients.rowCount!==ingredientIds.length)throw new Error('VALIDATION:A recipe ingredient is unavailable. Refresh the menu.');
       }
       const price=amount(quote.unitPrice+modifiers.reduce((sum,modifier)=>sum+Number(modifier.price_delta),0));
-      subtotal=amount(subtotal+amount(price*item.quantity));taxTotal=amount(taxTotal+amount(price*item.quantity*quote.taxRate/100));
+      const lineGross=amount(price*item.quantity);
+      subtotal=amount(subtotal+lineGross);taxTotal=amount(taxTotal+amount(lineGross*quote.taxRate/100));
       await client.query(`INSERT INTO restaurant_order_items (restaurant_order_id, product_id, variant_id, quantity, unit_price,tax_rate,modifiers,recipe_snapshot,snapshot_version)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,1)`, [order.rows[0].id, item.productId, item.variantId ?? null, item.quantity, price,quote.taxRate,JSON.stringify(modifiers.map(modifier=>({id:modifier.id,name:modifier.name,price:Number(modifier.price_delta)}))),JSON.stringify(snapshot)]);
     }
-    await client.query('UPDATE restaurant_orders SET subtotal = $2, tax_total = $3, total = $4 WHERE id = $1', [order.rows[0].id, subtotal, taxTotal, subtotal + taxTotal]);
+    await client.query('UPDATE restaurant_orders SET subtotal = $2, tax_total = $3, total = $4 WHERE id = $1', [order.rows[0].id, subtotal, taxTotal, amount(subtotal + taxTotal)]);
     await client.query(`INSERT INTO kitchen_tickets (restaurant_order_id, ticket_number) VALUES ($1,'KDS-' || to_char(clock_timestamp(), 'YYYYMMDDHH24MISSMS') || '-' || substr(replace(gen_random_uuid()::text, '-', ''),1,8))`, [order.rows[0].id]);
     if (input.tableId) await client.query("UPDATE restaurant_tables SET status = 'OCCUPIED' WHERE id = $1", [input.tableId]);
     await client.query(`INSERT INTO restaurant_order_status_history (restaurant_order_id, next_status, changed_by) VALUES ($1,'NEW',$2)`, [order.rows[0].id, actorId]);

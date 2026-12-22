@@ -114,7 +114,7 @@ export async function GET(request: Request) {
           COUNT(*)::int AS "openCount",
           COALESCE(SUM(outstanding), 0)::text AS "totalOutstanding"
         FROM as_of
-        WHERE outstanding > 0.0001`,
+        WHERE outstanding > 0`,
         [branchId || null, to],
       ),
       query<AgingRow>(
@@ -152,7 +152,7 @@ export async function GET(request: Request) {
           COUNT(*)::int AS "openCount",
           COALESCE(SUM(outstanding), 0)::text AS "totalOutstanding"
         FROM as_of
-        WHERE outstanding > 0.0001`,
+        WHERE outstanding > 0`,
         [branchId || null, to],
       ),
       (accountId || params.get('includeLines') === 'true')
@@ -199,8 +199,8 @@ export async function GET(request: Request) {
       const closingDebit = Number(row.closingDebit);
       const closingCredit = Number(row.closingCredit);
       const normalDebit = row.accountType === 'ASSET' || row.accountType === 'EXPENSE';
-      const periodBalance = normalDebit ? periodDebit - periodCredit : periodCredit - periodDebit;
-      const closingBalance = normalDebit ? closingDebit - closingCredit : closingCredit - closingDebit;
+      const periodBalance = Number((normalDebit ? periodDebit - periodCredit : periodCredit - periodDebit).toFixed(4));
+      const closingBalance = Number((normalDebit ? closingDebit - closingCredit : closingCredit - closingDebit).toFixed(4));
       return {
         id: row.id,
         code: row.code,
@@ -257,7 +257,7 @@ export async function GET(request: Request) {
           periodCredit: Number(tbTotals.periodCredit.toFixed(4)),
           closingDebit: Number(tbTotals.closingDebit.toFixed(4)),
           closingCredit: Number(tbTotals.closingCredit.toFixed(4)),
-          balanced: Math.abs(tbTotals.closingDebit - tbTotals.closingCredit) <= 0.01,
+          balanced: Number(tbTotals.closingDebit.toFixed(4)) === Number(tbTotals.closingCredit.toFixed(4)),
         },
       },
       profitAndLoss: {
@@ -276,7 +276,7 @@ export async function GET(request: Request) {
         totalLiabilities,
         totalEquity,
         liabilitiesAndEquityTotal: Number((totalLiabilities + totalEquity).toFixed(4)),
-        balanced: Math.abs(totalAssets - (totalLiabilities + totalEquity)) <= 0.01,
+        balanced: totalAssets === Number((totalLiabilities + totalEquity).toFixed(4)),
       },
       aging: {
         receivables: {

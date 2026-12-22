@@ -25,6 +25,16 @@ export function assertQuantityPrecision(quantity: number, maxDecimals = 6, label
   }
 }
 
+/** Absolute counts may be zero and can exceed the single-sale quantity limit. */
+export function assertStockQuantityForUnit(quantity: number, unit: UnitPrecision): void {
+  const precision = unit.dimension === 'COUNT' ? 0 : Math.min(6, unit.decimalPrecision);
+  if (!Number.isFinite(quantity) || quantity < 0 || quantity !== Number(quantity.toFixed(precision))) {
+    throw new ValidationError(precision === 0
+      ? 'Stock in this unit must be a whole number.'
+      : `Stock in this unit cannot have more than ${precision} decimal places.`);
+  }
+}
+
 export function assertQuantityForUnit(quantity: number, unit: UnitPrecision, label = 'Quantity'): void {
   const precision = unit.dimension === 'COUNT' ? 0 : unit.decimalPrecision;
   assertQuantityPrecision(quantity, precision, label);

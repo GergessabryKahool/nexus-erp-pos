@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     const requestedBranchId = optionalUuid(params.get('branchId'), 'Branch');
     const branchId = requestedBranchId || actor.branchId;
     if (branchId) assertActorBranch(actor, branchId);
-    const result = await query(`SELECT p.id, p.sku, p.name, p.inventory_unit_id AS "inventoryUnitId", p.sales_unit_id AS "salesUnitId", p.tax_rate AS "taxRate",
+    const result = await query(`SELECT p.id, p.sku, p.name, EXTRACT(EPOCH FROM p.updated_at)::text AS "editVersion", p.inventory_unit_id AS "inventoryUnitId", p.sales_unit_id AS "salesUnitId", p.tax_rate AS "taxRate",
       p.min_stock AS "minStock", p.reorder_level AS "reorderLevel", p.archived_at AS "archivedAt", p.image_data IS NOT NULL AS "hasImage", pp.price, pp.cost,
       p.category_id AS "categoryId", p.track_inventory AS "trackInventory",
       p.purchase_unit_id AS "purchaseUnitId",p.description,p.weighted,p.track_batches AS "trackBatches",p.device_details AS "deviceDetails",
@@ -29,7 +29,12 @@ export async function GET(request: Request) {
       (SELECT factor FROM product_unit_conversions WHERE product_id=p.id AND unit_id=p.sales_unit_id) AS "salesFactor",
       (SELECT factor FROM product_unit_conversions WHERE product_id=p.id AND unit_id=p.purchase_unit_id) AS "purchaseFactor",
       COALESCE(expiry.expired,0) AS "expiredQuantity",COALESCE(expiry.soon,0) AS "expiringQuantity",expiry.next_date AS "nextExpiry"
-      FROM products p LEFT JOIN LATERAL (SELECT price, cost FROM product_prices WHERE product_id = p.id AND unit_id = p.sales_unit_id
+      FROM (
+        SELECT p.* FROM products p
+        WHERE $1 = '' OR strpos(lower(concat_ws(' ',p.name,p.sku,p.cut_name,p.meat_type,p.device_details::text)),lower($1)) > 0
+          OR EXISTS (SELECT 1 FROM product_barcodes b WHERE b.product_id=p.id AND b.primary_barcode AND strpos(lower(b.code),lower($1)) > 0)
+        ORDER BY p.archived_at NULLS FIRST,p.name,p.id LIMIT 500
+      ) p LEFT JOIN LATERAL (SELECT price, cost FROM product_prices WHERE product_id = p.id AND unit_id = p.sales_unit_id
         AND (branch_id = $2 OR branch_id IS NULL) AND effective_from <= now() AND (effective_to IS NULL OR effective_to > now())
         ORDER BY (branch_id IS NOT NULL) DESC, effective_from DESC LIMIT 1) pp ON true
       LEFT JOIN LATERAL (SELECT SUM(ib.quantity - ib.reserved_quantity) AS quantity FROM inventory_balances ib JOIN warehouses w ON w.id = ib.warehouse_id
@@ -52,8 +57,7 @@ export async function GET(request: Request) {
         MIN(b.expires_on)::text AS next_date
         FROM inventory_batches b JOIN warehouses w ON w.id=b.warehouse_id
         WHERE b.product_id=p.id AND b.quantity>0 AND ($2::uuid IS NULL OR w.branch_id=$2)) expiry ON true
-      WHERE ($1 = '' OR p.sku ILIKE '%' || $1 || '%' OR p.name ILIKE '%' || $1 || '%')
-      ORDER BY p.archived_at NULLS FIRST, p.name LIMIT 500`, [search, branchId]);
+      ORDER BY p.archived_at NULLS FIRST,p.name,p.id`, [search, branchId]);
     const [units,categories,suppliers,conversions] = await Promise.all([
       query('SELECT id,code,name,dimension,decimal_precision AS "decimalPrecision" FROM units WHERE active ORDER BY dimension,name'),
       query('SELECT id,name FROM product_categories WHERE active ORDER BY name'),

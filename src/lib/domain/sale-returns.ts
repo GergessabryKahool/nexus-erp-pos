@@ -2,7 +2,7 @@ import { transaction } from '@/lib/server/db';
 import type { PoolClient } from 'pg';
 import { assertActorBranch, type Actor } from '@/lib/server/auth';
 import { positiveNumber, requiredUuid } from '@/lib/server/http';
-import { calculateReturnAmount } from '@/lib/domain/returns';
+import { calculateReturnAmount, returnAllocation } from '@/lib/domain/returns';
 import { amount, moveDrawer, paymentAccount, postJournal } from '@/lib/domain/ledger';
 import { postInventoryMovement } from '@/lib/domain/inventory';
 import { convertQuantity, assertQuantityPrecision, assertQuantityForUnit } from '@/lib/domain/units';
@@ -42,8 +42,11 @@ export async function postSaleReturn(body:Record<string,any>,actor:Actor,existin
    }
    if(deviceIdentifiers(deviceIdentity).length&&!Number.isInteger(line.quantity))throw new ValidationError('Serialized device return quantity must be a whole number.');
    if(!existingClient&&deviceIdentifiers(deviceIdentity).length&&!matchDevice(deviceIdentity,body.deviceScans?.[line.id]))throw new Error('VALIDATION:امسح سيريال أو IMEI الجهاز الصحيح قبل اعتماد المرتجع.');
-   const returned=Number((await client.query("SELECT COALESCE(SUM(i.quantity),0) AS quantity FROM return_items i JOIN returns r ON r.id=i.return_id WHERE i.sale_item_id=$1 AND r.status='COMPLETED'",[item.id])).rows[0].quantity);
-   const value=calculateReturnAmount(Number(item.quantity),returned,line.quantity,Number(item.line_total));total=amount(total+value);tax=amount(tax+Number(item.tax_total)*line.quantity/Number(item.quantity));
+   const prior=(await client.query("SELECT COALESCE(SUM(i.quantity),0) AS quantity, COALESCE(SUM(i.amount),0) AS refunded FROM return_items i JOIN returns r ON r.id=i.return_id WHERE i.sale_item_id=$1 AND r.status='COMPLETED'",[item.id])).rows[0];
+   const sold=Number(item.quantity), returned=Number(prior.quantity);
+   const value=calculateReturnAmount(sold,returned,line.quantity,Number(item.line_total),Number(prior.refunded));
+   total=amount(total+value);
+   tax=amount(tax+returnAllocation(sold,returned,line.quantity,Number(item.tax_total)));
    if(line.condition==='RESELLABLE'&&!item.bundle_snapshot&&Array.isArray(item.recipe_snapshot)&&item.recipe_snapshot.length)throw new Error('VALIDATION:Prepared recipe returns cannot be restocked. Choose the non-resellable condition.');
    if(item.bundle_snapshot&&line.batchId)throw new Error('VALIDATION:Choose a bundle return without selecting a single batch.');
    calculated.push({line,item,value});
@@ -92,7 +95,7 @@ export async function postSaleReturn(body:Record<string,any>,actor:Actor,existin
   if(method==='CASH'&&refund>0)await moveDrawer(client,sale.branch_id,actor.id,-refund,'sale_return',record.id);
   if(method==='GIFT'&&refund>0){await client.query('UPDATE gift_cards SET balance=balance+$2 WHERE id=$1',[gift.gift_card_id,refund]);await client.query("INSERT INTO gift_card_movements(gift_card_id,amount,kind,reference_id) VALUES($1,$2,'RETURN',$3)",[gift.gift_card_id,refund,record.id]);}
   for(const itemCredit of invoiceCredits){
-   await client.query("UPDATE customer_invoices SET credit_total=credit_total+$2,status=CASE WHEN total-paid_total-credit_total-$2<=0.0001 THEN 'PAID' ELSE status END,updated_at=now() WHERE id=$1",[itemCredit.id,itemCredit.credit]);
+   await client.query("UPDATE customer_invoices SET credit_total=credit_total+$2,status=CASE WHEN total-paid_total-credit_total-$2=0 THEN 'PAID' ELSE 'PARTIAL' END,updated_at=now() WHERE id=$1",[itemCredit.id,itemCredit.credit]);
   }
   for(const {line,item,value} of calculated){
    await client.query('INSERT INTO return_items(return_id,sale_item_id,product_id,variant_id,unit_id,quantity,amount,condition) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[record.id,item.id,item.product_id,item.variant_id,item.unit_id,line.quantity,value,line.condition]);
@@ -113,14 +116,14 @@ export async function postSaleReturn(body:Record<string,any>,actor:Actor,existin
     const batches=(await client.query('SELECT sb.batch_id,sb.quantity-sb.returned_quantity AS available FROM sale_item_batches sb JOIN inventory_batches b ON b.id=sb.batch_id WHERE sb.sale_item_id=$1 AND sb.returned_quantity<sb.quantity AND ($2::uuid IS NULL OR sb.batch_id=$2) ORDER BY b.expires_on NULLS LAST,b.created_at,b.id FOR UPDATE OF sb',[item.id,line.batchId])).rows;
     let remaining=baseQty;
     for(const batch of batches){if(remaining<=0)break;const qty=Math.min(remaining,Number(batch.available));await postInventoryMovement(client,{warehouseId:sale.warehouse_id,productId:item.product_id,unitId:item.unit_id,quantity:qty/factor,unitCost:Number(item.unit_cost),direction:'IN',movementType:'SALE_RETURN',batchId:batch.batch_id,referenceType:'sale_return',referenceId:record.id,actorId:actor.id});await client.query('UPDATE sale_item_batches SET returned_quantity=returned_quantity+$3 WHERE sale_item_id=$1 AND batch_id=$2',[item.id,batch.batch_id,qty]);remaining=Number((remaining-qty).toFixed(6));}
-    if(remaining>0.000001)throw new Error('VALIDATION:Original batch allocation is unavailable; return as non-resellable or reconcile its lot before restocking.');
+    if(remaining>0)throw new Error('VALIDATION:Original batch allocation is unavailable; return as non-resellable or reconcile its lot before restocking.');
    }else await postInventoryMovement(client,{warehouseId:sale.warehouse_id,productId:item.product_id,variantId:item.variant_id,unitId:item.unit_id,quantity:line.quantity,unitCost:Number(item.unit_cost),direction:'IN',movementType:'SALE_RETURN',referenceType:'sale_return',referenceId:record.id,actorId:actor.id});
   }
   const remaining=Number((await client.query("SELECT SUM(si.quantity-COALESCE((SELECT SUM(ri.quantity) FROM return_items ri JOIN returns r ON r.id=ri.return_id WHERE ri.sale_item_id=si.id AND r.status='COMPLETED'),0)) AS quantity FROM sale_items si WHERE si.sale_id=$1",[saleId])).rows[0].quantity);
-  if(remaining<=0.000001)await client.query("UPDATE sales SET status='RETURNED' WHERE id=$1",[saleId]);
+  if(remaining===0)await client.query("UPDATE sales SET status='RETURNED' WHERE id=$1",[saleId]);
   // Restore any used reward coupon points BEFORE clawing back earned points so
   // restored points cannot escape reversal when balance was temporarily 0.
-  if(remaining<=0.000001){const coupon=(await client.query("SELECT * FROM reward_coupons WHERE sale_id=$1 AND status='USED' FOR UPDATE",[saleId])).rows[0];if(coupon){const account=await loyaltyAccount(client,coupon.branch_id,coupon.customer_id);await client.query('UPDATE loyalty_accounts SET balance=balance+$2 WHERE id=$1',[account.id,coupon.points_spent]);await client.query("UPDATE reward_coupons SET status='CANCELLED' WHERE id=$1",[coupon.id]);await client.query("INSERT INTO loyalty_movements(account_id,points,kind,reference_id) VALUES($1,$2,'REFUND_REWARD',$3)",[account.id,coupon.points_spent,coupon.id]);}}
+  if(remaining===0){const coupon=(await client.query("SELECT * FROM reward_coupons WHERE sale_id=$1 AND status='USED' FOR UPDATE",[saleId])).rows[0];if(coupon){const account=await loyaltyAccount(client,coupon.branch_id,coupon.customer_id);await client.query('UPDATE loyalty_accounts SET balance=balance+$2 WHERE id=$1',[account.id,coupon.points_spent]);await client.query("UPDATE reward_coupons SET status='CANCELLED' WHERE id=$1",[coupon.id]);await client.query("INSERT INTO loyalty_movements(account_id,points,kind,reference_id) VALUES($1,$2,'REFUND_REWARD',$3)",[account.id,coupon.points_spent,coupon.id]);}}
   await reversePoints(client,saleId,record.id);
   await postJournal(client,{branchId:sale.branch_id,actorId:actor.id,source:'sale_return',sourceId:record.id,memo:record.return_number,lines:[{code:'SYS-SALES',debit:amount(total-tax)},{code:'SYS-VAT',debit:tax},{code:'SYS-AR',credit:arCredited},{code:disputedAccountCode,credit:disputedCredited},{code:paymentAccount(method),credit:refund}]});
   await client.query("INSERT INTO audit_logs(user_id,action,entity_type,entity_id,after_data) VALUES($1,'SALE_RETURN_COMPLETED','sale_return',$2,$3)",[actor.id,record.id,JSON.stringify({saleId,total,credited,refund,method})]);

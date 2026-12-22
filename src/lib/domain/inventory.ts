@@ -75,7 +75,7 @@ export async function postInventoryMovement(client: PoolClient, input: Inventory
   if (!balance) throw new Error('Inventory balance lock could not be acquired.');
   const previousQuantity = Number(balance.quantity);
   const reservedQuantity = Number(balance.reserved_quantity);
-  const nextQuantity = previousQuantity + signedQuantity;
+  const nextQuantity = Number((previousQuantity + signedQuantity).toFixed(6));
   if (isIdentifiedDevice && (nextQuantity < 0 || nextQuantity > 1)) {
     throw new Error('VALIDATION:هذه الحركة ستجعل رصيد الجهاز المسجل في هذا المخزن أقل من صفر أو أكثر من قطعة واحدة.');
   }

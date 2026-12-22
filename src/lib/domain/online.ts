@@ -5,7 +5,7 @@ import { requiredString, requiredUuid } from '@/lib/server/http';
 import { nonNegativeNumber } from '@/lib/domain/validation';
 import { idempotentOperation } from '@/lib/domain/requests';
 import { calculatePrice } from '@/lib/domain/pricing';
-import { convertQuantity } from '@/lib/domain/units';
+import { assertQuantityForUnit, convertQuantity } from '@/lib/domain/units';
 import { lockDeviceInventory,postInventoryMovement } from '@/lib/domain/inventory';
 import { completeSale, type SaleInput } from '@/lib/domain/sales';
 import { postSaleReturn } from '@/lib/domain/sale-returns';
@@ -59,12 +59,12 @@ async function reserve(client: PoolClient, order: Row, items: Row[], direction: 
     if (direction===1) {
       const current = await convertQuantity(client,Number(item.quantity),item.unit_id,item.inventory_unit_id,item.product_id);
       if (Math.abs(current-quantity)>0.000001) throw new Error('VALIDATION:تغير معامل وحدة المنتج. عدل الطلب قبل تأكيده.');
-      if (Number(balance.quantity)-Number(balance.reserved_quantity)<quantity) throw new Error(`VALIDATION:المخزون المتاح لا يكفي للصنف ${item.product_name}.`);
+      if (Number((Number(balance.quantity)-Number(balance.reserved_quantity)).toFixed(6))<quantity) throw new Error(`VALIDATION:المخزون المتاح لا يكفي للصنف ${item.product_name}.`);
       if (item.track_batches) {
         const eligible = Number((await client.query("SELECT COALESCE(SUM(quantity),0) AS quantity FROM inventory_batches WHERE warehouse_id=$1 AND product_id=$2 AND (expires_on IS NULL OR expires_on >= (now() AT TIME ZONE 'Africa/Cairo')::date)", [order.warehouse_id,item.product_id])).rows[0].quantity);
-        if (eligible-Number(balance.reserved_quantity)<quantity) throw new Error(`VALIDATION:التشغيلات الصالحة لا تكفي للصنف ${item.product_name}.`);
+        if (Number((eligible-Number(balance.reserved_quantity)).toFixed(6))<quantity) throw new Error(`VALIDATION:التشغيلات الصالحة لا تكفي للصنف ${item.product_name}.`);
       }
-    } else if (Number(balance.reserved_quantity)+0.000001<quantity) throw new Error('VALIDATION:رصيد الحجز غير متسق؛ راجع المخزن.');
+    } else if (Number(balance.reserved_quantity)<quantity) throw new Error('VALIDATION:رصيد الحجز غير متسق؛ راجع المخزن.');
     await client.query('UPDATE inventory_balances SET reserved_quantity=reserved_quantity+$2,updated_at=now() WHERE id=$1', [balance.id,direction*quantity]);
   }
 }
@@ -110,10 +110,12 @@ export async function saveOnlineOrder(raw: unknown, actor: Actor, editingId?: st
     for(const rawItem of body.items){
       const item=inputRecord(rawItem),productId=requiredUuid(item.productId,'المنتج');
       if(seen.has(productId))throw new Error('VALIDATION:الصنف مكرر؛ اجمع الكمية في سطر واحد.');seen.add(productId);
-      const product=(await client.query('SELECT p.*,u.name AS unit_name FROM products p JOIN units u ON u.id=p.sales_unit_id WHERE p.id=$1 AND p.archived_at IS NULL AND p.track_inventory FOR KEY SHARE OF p',[productId])).rows[0];
+      const product=(await client.query('SELECT p.*,u.name AS unit_name,u.dimension AS unit_dimension,u.decimal_precision AS unit_decimal_precision FROM products p JOIN units u ON u.id=p.sales_unit_id WHERE p.id=$1 AND p.archived_at IS NULL AND p.track_inventory FOR KEY SHARE OF p',[productId])).rows[0];
       if(!product)throw new Error('VALIDATION:اختر صنف مخزون نشطًا.');
       if((await client.query('SELECT 1 FROM recipes WHERE product_id=$1 AND active',[productId])).rowCount)throw new Error('VALIDATION:الطلبات هنا للأصناف المخزنية المباشرة؛ استخدم نظام المطعم لمنتجات الوصفات.');
-      const quantity=number(item.quantity,'الكمية',true); const quote=await calculatePrice(client,productId,product.sales_unit_id,store.branch_id);
+      const quantity=number(item.quantity,'الكمية',true);
+      assertQuantityForUnit(quantity,{dimension:product.unit_dimension,decimalPrecision:Number(product.unit_decimal_precision)},'Order quantity');
+      const quote=await calculatePrice(client,productId,product.sales_unit_id,store.branch_id);
       const gross=amount(quantity*quote.unitPrice),tax=amount(gross*quote.taxRate/100);
       const baseQuantity=Number((await convertQuantity(client,quantity,product.sales_unit_id,product.inventory_unit_id,productId)).toFixed(6));
       if(baseQuantity<=0)throw new Error('VALIDATION:الكمية أصغر من دقة وحدة المخزون.');
@@ -180,7 +182,7 @@ export async function onlineOrderAction(orderId:string,raw:unknown,actor:Actor){
       if(pickup&&!['CASH','CARD','BANK','WALLET'].includes(requestedMethod))throw new Error('VALIDATION:طريقة تحصيل غير صحيحة.');
       const linkedTransfer=(await client.query<{id:string;status:string;amount:string}>("SELECT id,status,amount FROM wallet_transfers WHERE online_order_id=$1 AND status IN ('PENDING','CONFIRMED') ORDER BY created_at DESC LIMIT 1 FOR SHARE",[order.id])).rows[0];
       if(linkedTransfer&&linkedTransfer.status!=='CONFIRMED')throw new Error('VALIDATION:لا يمكن تسليم طلب أونلاين لم يُؤكَّد تحويل المحفظة المرتبط به بعد.');
-      if(linkedTransfer&&Math.abs(Number(linkedTransfer.amount)-Number(order.total))>0.0001)throw new Error('VALIDATION:قيمة تحويل المحفظة لا تطابق إجمالي الطلب.');
+      if(linkedTransfer&&amount(Number(linkedTransfer.amount))!==amount(Number(order.total)))throw new Error('VALIDATION:قيمة تحويل المحفظة لا تطابق إجمالي الطلب.');
       if(pickup&&requestedMethod==='WALLET'&&!linkedTransfer)throw new Error('VALIDATION:سجّل وأكّد تحويل المحفظة أولاً قبل تسليم الطلب بالمحفظة.');
       const method = linkedTransfer?.status === 'CONFIRMED' ? 'WALLET' : requestedMethod;
       if(pickup)await issueStock(client,order,items,actor,false);

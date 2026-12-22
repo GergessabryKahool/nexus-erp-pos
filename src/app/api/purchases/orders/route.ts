@@ -7,6 +7,7 @@ import { nonNegativeNumber } from '@/lib/domain/validation';
 import { enumValue, inputObject } from '@/lib/domain/request-validation';
 import { idempotentOperation } from '@/lib/domain/requests';
 import { convertQuantity } from '@/lib/domain/units';
+import { validatePurchaseLines } from '@/lib/domain/purchasing';
 
 export async function GET() {
   try {
@@ -33,13 +34,13 @@ export async function POST(request: Request) {
     const items = body.items.map((value: unknown) => { const item=inputObject(value,'Order item'); return { productId: requiredUuid(item.productId, 'Product'), unitId: requiredUuid(item.unitId, 'Unit'), quantity: positiveNumber(item.quantity, 'Quantity'), unitCost: nonNegativeNumber(item.unitCost, 'Unit cost') }; });
     if (new Set(items.map((item: { productId: string }) => item.productId)).size !== items.length) throw new Error('VALIDATION:Combine duplicate product lines.');
     const result = await transaction(client => idempotentOperation(client,actor.id,requestKey,'purchase_order',body,async()=>{
+      await validatePurchaseLines(client, items);
       if (!(await client.query('SELECT 1 FROM warehouses WHERE id=$1 AND branch_id=$2 AND active', [warehouseId, branchId])).rowCount) throw new Error('VALIDATION:Warehouse does not belong to this branch.');
       if (!(await client.query('SELECT 1 FROM suppliers WHERE id=$1 AND active', [supplierId])).rowCount) throw new Error('VALIDATION:Choose an active supplier.');
       const order = (await client.query(`INSERT INTO purchase_orders (order_number,supplier_id,branch_id,warehouse_id,notes,created_by) VALUES ('PO-'||gen_random_uuid(),$1,$2,$3,$4,$5) RETURNING id`, [supplierId, branchId, warehouseId, typeof body.notes === 'string' ? body.notes.slice(0, 1000) : null, actor.id])).rows[0];
       for (const item of items) {
         const product = (await client.query<{ inventory_unit_id: string; track_inventory: boolean }>('SELECT inventory_unit_id, track_inventory FROM products WHERE id=$1 AND archived_at IS NULL', [item.productId])).rows[0];
         if (!product || !product.track_inventory) throw new Error('VALIDATION:Choose an active stock-tracked product.');
-        if (!(await client.query('SELECT 1 FROM units WHERE id=$1 AND active', [item.unitId])).rowCount) throw new Error('VALIDATION:Choose an active unit.');
         await convertQuantity(client, item.quantity, item.unitId, product.inventory_unit_id, item.productId);
         await client.query('INSERT INTO purchase_order_items (purchase_order_id,product_id,unit_id,ordered_quantity,unit_cost) VALUES ($1,$2,$3,$4,$5)', [order.id, item.productId, item.unitId, item.quantity, item.unitCost]);
       }

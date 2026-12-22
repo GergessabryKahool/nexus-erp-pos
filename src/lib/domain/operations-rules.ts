@@ -18,7 +18,7 @@ export function commissionState(orderStatus:string,collected:number,total:number
  if(recovered)return 'RECOVERED';
  if(['RETURN_PENDING','RETURNED','CANCELLED'].includes(orderStatus))return paid?'RECOVERY_DUE':'CANCELLED';
  if(paid)return 'PAID';
- return orderStatus==='DELIVERED'&&collected+0.0001>=total?'DUE':'EXPECTED';
+ return orderStatus==='DELIVERED'&&amount(collected)>=amount(total)?'DUE':'EXPECTED';
 }
 export async function shippingQuote(client:PoolClient,branchId:string,government:unknown,area:unknown){
  const g=Number(government),a=Number(area);if(!Number.isInteger(g)||g<1||!Number.isInteger(a)||a<1)return null;
@@ -26,7 +26,7 @@ export async function shippingQuote(client:PoolClient,branchId:string,government
 }
 export async function orderCommercialSnapshot(client:PoolClient,order:Record<string,any>,creatorId:string,details:Record<string,any>,reason:unknown,oldReview?:Record<string,any>){
  const quote=await shippingQuote(client,order.branch_id,details.governmentId,details.areaId);
- const exception=!quote||Math.abs(Number(quote.amount)-Number(order.shipping_total))>0.0001;
+ const exception=!quote||amount(Number(quote.amount))!==amount(Number(order.shipping_total));
  const note=typeof reason==='string'?reason.trim().slice(0,1000):'';
  if(exception&&!note)throw new Error('VALIDATION:أدخل سبب سعر الشحن الاستثنائي أو عدم وجود تعريفة.');
  const review={rateId:quote?.id||null,rateVersion:quote?.version||null,listed:quote?Number(quote.amount):null,charged:Number(order.shipping_total),exception,reason:note};

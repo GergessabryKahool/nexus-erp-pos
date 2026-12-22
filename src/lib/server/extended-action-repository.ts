@@ -5,17 +5,22 @@ import { amount, moveDrawer, paymentAccount, postJournal } from '@/lib/domain/le
 import { issueGiftCard, redeemReward, loyaltyAccount } from '@/lib/domain/crm';
 import { enableBatchTracking } from '@/lib/domain/batches';
 import { postInventoryMovement } from '@/lib/domain/inventory';
+import { assertQuantityForUnit } from '@/lib/domain/units';
 export async function executeExtendedAction(client: PoolClient, action: string, body: ActionInput, actor: Actor): Promise<{
     id: string;
     [key: string]: unknown;
 }> {
     if (action === 'purchase-return') {
-        const line = (await client.query("SELECT i.*,r.supplier_id,r.warehouse_id,w.branch_id FROM goods_receipt_items i JOIN goods_receipts r ON r.id=i.goods_receipt_id JOIN warehouses w ON w.id=r.warehouse_id WHERE i.id=$1 AND r.status='POSTED' FOR UPDATE OF i", [body.string('receiptItemId')])).rows[0];
+        const line = (await client.query("SELECT i.*,r.supplier_id,r.warehouse_id,w.branch_id,u.dimension,u.decimal_precision FROM goods_receipt_items i JOIN goods_receipts r ON r.id=i.goods_receipt_id JOIN warehouses w ON w.id=r.warehouse_id JOIN units u ON u.id=i.unit_id WHERE i.id=$1 AND r.status='POSTED' FOR UPDATE OF i", [body.string('receiptItemId')])).rows[0];
         if (!line)
             throw new Error('VALIDATION:Posted receipt line was not found.');
         assertActorBranch(actor, line.branch_id);
-        const returned = Number((await client.query('SELECT COALESCE(SUM(quantity),0) AS quantity FROM purchase_returns WHERE receipt_item_id=$1', [line.id])).rows[0].quantity);
-        if (body.number('quantity') > Number(line.quantity) - returned + 0.000001)
+        assertQuantityForUnit(body.number('quantity'), { dimension: line.dimension, decimalPrecision: line.decimal_precision }, 'Supplier return quantity');
+        const { exceeds } = (await client.query(
+            'SELECT COALESCE(SUM(quantity),0) + $2::numeric > $3::numeric AS exceeds FROM purchase_returns WHERE receipt_item_id=$1',
+            [line.id, body.number('quantity'), line.quantity]
+        )).rows[0];
+        if (exceeds)
             throw new Error('VALIDATION:Return exceeds the received quantity remaining.');
         const id = (await client.query("INSERT INTO purchase_returns(return_number,receipt_item_id,supplier_id,warehouse_id,branch_id,quantity,inventory_value,credit_amount,notes,created_by) VALUES('PR-'||gen_random_uuid(),$1,$2,$3,$4,$5,0,$6,$7,$8) RETURNING id", [line.id, line.supplier_id, line.warehouse_id, line.branch_id, body.number('quantity'), body.number('creditAmount'), body.string('notes'), actor.id])).rows[0].id;
         const movement = await postInventoryMovement(client, { warehouseId: line.warehouse_id, productId: line.product_id, variantId: line.variant_id, unitId: line.unit_id, quantity: body.number('quantity'), movementType: 'ISSUE', direction: 'OUT', actorId: actor.id, batchId: line.batch_id, referenceType: 'purchase_return', referenceId: id, ledgerOffset: 'SYS-SUPPLIER-CREDIT' });
@@ -27,7 +32,7 @@ export async function executeExtendedAction(client: PoolClient, action: string, 
                 throw new Error('VALIDATION:Open invoice does not match this supplier and branch.');
             const openBalance = Math.max(0, amount(Number(invoice.total) - Number(invoice.paid_total) - Number(invoice.credit_total)));
             applied = Math.max(0, amount(Math.min(body.number('creditAmount'), openBalance)));
-            await client.query("UPDATE supplier_invoices SET credit_total=credit_total+$2,status=CASE WHEN total-paid_total-credit_total-$2<=0.0001 THEN 'PAID' WHEN $2>0 THEN 'PARTIAL' ELSE status END,updated_at=now() WHERE id=$1", [invoice.id, applied]);
+            await client.query("UPDATE supplier_invoices SET credit_total=credit_total+$2,status=CASE WHEN total-paid_total-credit_total-$2=0 THEN 'PAID' WHEN $2>0 THEN 'PARTIAL' ELSE status END,updated_at=now() WHERE id=$1", [invoice.id, applied]);
         }
         const credit = (await client.query('INSERT INTO supplier_credit_notes(supplier_id,branch_id,purchase_return_id,invoice_id,amount,applied_amount) VALUES($1,$2,$3,$4,$5,$6) RETURNING id', [line.supplier_id, line.branch_id, id, body.optionalString('invoiceId') || null, body.number('creditAmount'), applied])).rows[0];
         const delta = amount(body.number('creditAmount') - movement.value);
@@ -102,9 +107,10 @@ export async function executeExtendedAction(client: PoolClient, action: string, 
         if (!warehouse)
             throw new Error('VALIDATION:Warehouse not found.');
         assertActorBranch(actor, warehouse.branch_id);
-        const product = (await client.query('SELECT inventory_unit_id,track_batches FROM products WHERE id=$1', [body.string('productId')])).rows[0];
+        const product = (await client.query('SELECT p.inventory_unit_id,p.track_batches,u.dimension,u.decimal_precision FROM products p JOIN units u ON u.id=p.inventory_unit_id WHERE p.id=$1', [body.string('productId')])).rows[0];
         if (!product?.track_batches)
             throw new Error('VALIDATION:Enable batch tracking for this product first.');
+        assertQuantityForUnit(body.number('quantity'), { dimension: product.dimension, decimalPrecision: Number(product.decimal_precision) }, 'Batch quantity');
         const result = await postInventoryMovement(client, { warehouseId: body.string('warehouseId'), productId: body.string('productId'), unitId: product.inventory_unit_id, quantity: body.number('quantity'), unitCost: body.number('unitCost'), lotCode: body.string('lotCode'), expiresOn: body.optionalString('expiresOn'), direction: 'IN', movementType: 'RECEIPT', ledgerOffset: 'SYS-STOCK-VAR', actorId: actor.id });
         return { id: result.movementId! };
     }

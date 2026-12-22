@@ -1,6 +1,6 @@
 import { query, transaction } from '@/lib/server/db';
 import { assertActorBranch, type Actor } from '@/lib/server/auth';
-import { requiredString, requiredUuid } from '@/lib/server/http';
+import { ConflictError, requiredString, requiredUuid } from '@/lib/server/http';
 import { nonNegativeNumber } from '@/lib/domain/validation';
 import { convertQuantity } from '@/lib/domain/units';
 import { enableBatchTracking } from '@/lib/domain/batches';
@@ -27,8 +27,13 @@ export async function saveProduct(body: Record<string, unknown>, actor: Actor, e
   const imageInput = body.imageDataUrl;
   const image = !imageChanged || imageInput === null || imageInput === '' ? null : await normalizeImageDataUrl(imageInput);
   return transaction(async client => {
-    const old = editing ? (await client.query('SELECT * FROM products WHERE id=$1 FOR UPDATE', [requiredUuid(body.id, 'Product')])).rows[0] : null;
+    const old = editing ? (await client.query('SELECT *,EXTRACT(EPOCH FROM updated_at)::text AS "editVersion" FROM products WHERE id=$1 FOR UPDATE', [requiredUuid(body.id, 'Product')])).rows[0] : null;
     if (editing && !old) throw new Error('VALIDATION:Product was not found.');
+    // Catalog drafts retain the full PostgreSQL timestamp precision. Compare
+    // under the row lock so two writers cannot both accept the same version.
+    if (old && body.editVersion !== undefined && body.editVersion !== old.editVersion) {
+      throw new ConflictError('This product changed during editing.');
+    }
     const device = deviceDetails(body.deviceDetails ?? old?.device_details ?? {});
     const identifiers = deviceIdentifiers(device);
     const oldBundle = old ? Boolean((await client.query("SELECT 1 FROM recipes WHERE product_id=$1 AND active AND kind='BUNDLE'",[old.id])).rowCount) : false;
@@ -146,13 +151,13 @@ export async function saveProduct(body: Record<string, unknown>, actor: Actor, e
     const columns = Object.keys(fields), values = Object.values(fields);
     let id = old?.id as string | undefined;
     if (id) {
-      await client.query(`UPDATE products SET ${columns.map((column,i) => `${column}=$${i+2}`).join(',')},updated_at=now() WHERE id=$1`, [id,...values]);
+      await client.query(`UPDATE products SET ${columns.map((column,i) => `${column}=$${i+2}`).join(',')},updated_at=GREATEST(now(),updated_at+interval '1 microsecond') WHERE id=$1`, [id,...values]);
       await client.query('UPDATE product_prices SET effective_to=now() WHERE product_id=$1 AND unit_id=$2 AND branch_id IS NOT DISTINCT FROM $3::uuid AND effective_to IS NULL', [id,salesUnitId,branchId]);
     } else {
       id = (await client.query<{id:string}>(`INSERT INTO products (${columns.join(',')},created_by) VALUES (${values.map((_,i)=>`$${i+1}`).join(',')},$${values.length+1}) RETURNING id`, [...values,actor.id])).rows[0].id;
     }
     if (imageChanged) await client.query(
-      'UPDATE products SET image_data=$2,image_content_type=$3,image_updated_at=CASE WHEN $2::bytea IS NULL THEN NULL ELSE now() END,updated_at=now() WHERE id=$1',
+      'UPDATE products SET image_data=$2,image_content_type=$3,image_updated_at=CASE WHEN $2::bytea IS NULL THEN NULL ELSE now() END WHERE id=$1',
       [id,image?.data??null,image?.contentType??null]
     );
     for (const [unitId,factor] of conversions) if (unitId !== inventoryUnitId) await client.query('INSERT INTO product_unit_conversions(product_id,unit_id,factor) VALUES($1,$2,$3) ON CONFLICT(product_id,unit_id) DO UPDATE SET factor=EXCLUDED.factor', [id,unitId,factor]);

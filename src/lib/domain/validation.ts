@@ -24,7 +24,7 @@ export function validateSaleInput(input: {
     if (item.discount !== undefined && (!Number.isFinite(item.discount) || item.discount < 0 || item.discount > MAX_MONETARY_AMOUNT)) throw new Error('VALIDATION:Discount must be zero or greater.');
   }
   for (const payment of input.payments) {
-    if (!payment || (!['CASH', 'CARD', 'BANK', 'WALLET', 'CREDIT','GIFT'].includes(payment.method) && !(payment.method==='COURIER' && input.onlineOrderId)) || !Number.isFinite(payment.amount) || payment.amount < 0.0001 || payment.amount > MAX_MONETARY_AMOUNT) throw new Error('VALIDATION:Payment method or amount is invalid.');
+    if (!payment || (!['CASH', 'CARD', 'BANK', 'WALLET', 'CREDIT','GIFT'].includes(payment.method) && !(payment.method==='COURIER' && input.onlineOrderId)) || !Number.isFinite(payment.amount) || payment.amount < 0.0001 || payment.amount > MAX_MONETARY_AMOUNT || Math.abs(payment.amount - Number(payment.amount.toFixed(4))) > 1e-9) throw new Error('VALIDATION:Payment method or amount is invalid.');
   }
   if (input.payments.some(payment => payment.method === 'CASH') && !input.shiftId) throw new Error('VALIDATION:Open a shift before accepting cash.');
   if (input.payments.some(payment => payment.method === 'CREDIT') && !input.customerId) throw new Error('VALIDATION:Credit sales require a registered customer.');

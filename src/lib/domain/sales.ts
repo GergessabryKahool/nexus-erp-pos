@@ -45,7 +45,7 @@ export async function completeSale(input:SaleInput,actorId:string,existingClient
       const customer=(await client.query('SELECT group_code,credit_limit FROM customers WHERE id=$1 AND active FOR UPDATE',[input.customerId])).rows[0];
       if(!customer)throw new Error('VALIDATION:Active customer was not found.');group=customer.group_code;
       const credit=input.payments.filter(payment=>payment.method==='CREDIT').reduce((sum,payment)=>sum+payment.amount,0);
-      if(credit>0){const outstanding=Number((await client.query("SELECT COALESCE(SUM(total-paid_total-credit_total),0) AS amount FROM customer_invoices WHERE customer_id=$1 AND status IN ('UNPAID','PARTIAL')",[input.customerId])).rows[0].amount);if(outstanding+credit>Number(customer.credit_limit)+0.0001)throw new Error('VALIDATION:Customer credit limit exceeded.');}
+      if(credit>0){const outstanding=Number((await client.query("SELECT COALESCE(SUM(total-paid_total-credit_total),0) AS amount FROM customer_invoices WHERE customer_id=$1 AND status IN ('UNPAID','PARTIAL')",[input.customerId])).rows[0].amount);if(amount(outstanding+credit)>Number(customer.credit_limit))throw new Error('VALIDATION:Customer credit limit exceeded.');}
     }
     const coupon=input.couponId?(await client.query("SELECT * FROM reward_coupons WHERE id=$1 AND branch_id=$2 AND customer_id=$3 AND status='AVAILABLE' FOR UPDATE",[input.couponId,input.branchId,input.customerId||null])).rows[0]:null;
     if(input.couponId&&!coupon)throw new Error('VALIDATION:Reward coupon is unavailable for this customer and branch.');
@@ -91,7 +91,7 @@ export async function completeSale(input:SaleInput,actorId:string,existingClient
     const total=amount(calculated.reduce((sum,item)=>sum+item.total,0)+tipTotal+shippingTotal);
     if(input.expectedTotal!==undefined&&(!Number.isFinite(input.expectedTotal)||Math.abs(input.expectedTotal-total)>0.01))throw new Error('VALIDATION:Ticket total does not match server prices and taxes.');
     const paid=amount(input.payments.reduce((sum,payment)=>sum+amount(payment.amount),0));
-    if(Math.abs(paid-total)>0.0001)throw new Error('VALIDATION:Payment total must equal the sale total.');
+    if(paid!==total)throw new Error('VALIDATION:Payment total must equal the sale total.');
     const sale=(await client.query<{id:string;sale_number:string}>("INSERT INTO sales(sale_number,branch_id,warehouse_id,customer_id,shift_id,channel,external_platform,external_order_reference,subtotal,discount_total,tax_total,tip_total,total,notes,completed_at,created_by,restaurant_order_id,receipt_settings) VALUES('SAL-'||gen_random_uuid(),$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,now(),$14,$15,$16) RETURNING id,sale_number",[input.branchId,input.warehouseId,input.customerId||null,input.shiftId||null,input.channel||'POS',input.externalPlatform||null,input.externalOrderReference||null,subtotal,discountTotal,taxTotal,tipTotal,total,input.notes||null,actorId,input.restaurantOrderId||null,JSON.stringify({company:policy.company||'Nexus POS',receiptFooter:policy.receiptFooter||''})])).rows[0];
     for(const item of calculated){
       const sourceItemId=crypto.randomUUID();

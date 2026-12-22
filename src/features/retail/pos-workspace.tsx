@@ -85,9 +85,54 @@ export function POSPage({ lang, products: sourceProducts, onDone, settings, serv
     const [pricingBusy, setPricingBusy] = useState(false);
     const [pricingError, setPricingError] = useState('');
     const [pricingRetry, setPricingRetry] = useState(0);
-    const catalog = customerCatalog || serverBootstrap;
+    const baseCatalog = customerCatalog || serverBootstrap;
+    // Search beyond the initial page using the regular branch/customer pricing
+    // pipeline. Only retain earlier hits that are still needed by the cart.
+    const [extra,setExtra] = useState<{source:ServerBootstrap;term:string;rows:ServerBootstrap['products']}>();
+    const currentExtra = extra?.source === baseCatalog ? extra : undefined;
+    const catalog = baseCatalog && currentExtra
+        ? {...baseCatalog,products:Array.from(new Map([...baseCatalog.products,...currentExtra.rows].map(p=>[p.id,p])).values())}
+        : baseCatalog;
+    useEffect(()=>{
+        const term=search.trim();
+        if(!baseCatalog || baseCatalog.products.length<500 || !term || pricingBusy || pricingError || isCheckoutLocked())return;
+        const controller=new AbortController();
+        const timer=setTimeout(async()=>{
+            const params=new URLSearchParams({branchId:baseCatalog.selectedBranchId || '',productSearch:term});
+            if(customer)params.set('customerId',customer);
+            try {
+                const response=await fetch('/api/bootstrap?'+params,{cache:'no-store',signal:controller.signal});
+                const data=await response.json();
+                if(!response.ok)throw new Error(data.error||'Product search failed.');
+                if(controller.signal.aborted||isCheckoutLocked())return;
+                const retained=currentExtra?.rows.filter(p=>cart.some(line=>line.sku===p.sku))||[];
+                setExtra({source:baseCatalog,term,rows:[...retained,...data.products]});
+            }catch(cause){if(!controller.signal.aborted)setError(cause instanceof Error?cause.message:'Product search failed.');}
+        },200);
+        return ()=>{clearTimeout(timer);controller.abort();};
+    },[search,baseCatalog,customer,pricingBusy,pricingError]);
     const saleBranch = serverBootstrap?.branches.find(item => item.id === (branchId || serverBootstrap.selectedBranchId));
     const saleWarehouse = serverBootstrap?.warehouses.find(item => item.branchId === saleBranch?.id);
+    // Keep request URLs bounded, including when a held cart spans several
+    // catalog pages. The server recalculates prices for the selected customer.
+    const loadCartPricing = async (items: CartItem[], signal?: AbortSignal) => {
+        const ids = [...new Set(items.map(line=>String(line.id)))];
+        const params = new URLSearchParams({branchId:serverBootstrap?.selectedBranchId || ''});
+        if(customer)params.set('customerId',customer);
+        const products = new Map<string,ServerBootstrap['products'][number]>();
+        let data:ServerBootstrap;
+        let i=0;
+        do {
+            if(ids.length)params.set('cartProductIds',ids.slice(i,i+100).join(','));
+            const response=await fetch('/api/bootstrap?'+params,{cache:'no-store',signal});
+            const result=await response.json();
+            if(!response.ok)throw new Error(result.error||'Pricing failed');
+            data=result;
+            for(const row of data.products)products.set(row.id,row);
+            i+=100;
+        } while(i<ids.length);
+        return {...data,products:Array.from(products.values())};
+    };
     const branchPending = Boolean(branchId && branchId !== serverBootstrap?.selectedBranchId);
     useEffect(() => {
         if (isCheckoutLocked()) return;
@@ -96,13 +141,14 @@ export function POSPage({ lang, products: sourceProducts, onDone, settings, serv
         setPricingError('');
         setCustomerCatalog(null);
         const apply = (data: ServerBootstrap) => { if (!alive || isCheckoutLocked())
-            return; setCustomerCatalog(customer ? data : null); setCart(current => { try {
+            return; setCustomerCatalog(data===serverBootstrap ? null : data); setCart(current => { try {
             return repriceCart(current, data.products);
         }
         catch {
             return current;
         } }); };
-        if (!customer) {
+        const missing = cart.some(item=>!serverBootstrap?.products.some(row=>row.sku===item.sku));
+        if (!customer && !missing) {
             if (serverBootstrap)
                 apply(serverBootstrap);
             setPricingBusy(false);
@@ -110,8 +156,7 @@ export function POSPage({ lang, products: sourceProducts, onDone, settings, serv
         }
         const controller = new AbortController();
         setPricingBusy(true);
-        fetch('/api/bootstrap?branchId=' + encodeURIComponent(serverBootstrap?.selectedBranchId || '') + '&customerId=' + encodeURIComponent(customer), { cache: 'no-store', signal: controller.signal }).then(async (response) => { const data = await response.json(); if (!response.ok)
-            throw new Error(data.error || 'Pricing failed'); return data as ServerBootstrap; }).then(apply).catch(cause => { if (alive && !(cause instanceof DOMException && cause.name === 'AbortError'))
+        loadCartPricing(cart,controller.signal).then(apply).catch(cause => { if (alive && !(cause instanceof DOMException && cause.name === 'AbortError'))
             setPricingError(cause.message); }).finally(() => { if (alive)
             setPricingBusy(false); });
         return () => { alive = false; controller.abort(); };
@@ -201,6 +246,13 @@ export function POSPage({ lang, products: sourceProducts, onDone, settings, serv
             setSearch('');
         }
     } };
+    // Local matches clear the field synchronously. Run the same scan logic
+    // once when the requested remote result arrives, never on cart renders.
+    useEffect(()=>{
+        if(currentExtra && currentExtra.term===search.trim() && search.length>=12 && !isCheckoutLocked()){
+            handleBarcodeSearchChange(search);
+        }
+    },[currentExtra]);
     const handleScaleRead = async () => { if (isCheckoutLocked()) return;
         const scaleTarget = cart[cart.length - 1];
         if (scaleTarget && quantityRules(scaleTarget).maximum === 1) {
@@ -335,13 +387,17 @@ export function POSPage({ lang, products: sourceProducts, onDone, settings, serv
     const resume = async (i: number) => { if (busy || isCheckoutLocked())
         return; if (cart.length && !window.confirm(lang === 'ar' ? 'استبدال السلة الحالية؟' : 'Replace the current cart?'))
         return; setBusy(true); try {
-        const restored = repriceCart(held[i] || [], catalog?.products || []);
+        const lines=held[i] || [];
+        const prices=lines.some(item=>!catalog?.products.some(p=>p.sku===item.sku))
+            ? await loadCartPricing(lines) : catalog;
+        const restored = repriceCart(lines, prices?.products || []);
         if (restored.some(item => !Number.isFinite(item.qty) || item.qty <= 0))
             throw new Error('Invalid held cart quantities.');
         const next = held.filter((_, index) => index !== i);
         const response = await fetch('/api/preferences', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ heldSales: next }) });
         if (!response.ok)
             throw new Error('تعذر استئناف السلة');
+        if(prices && prices!==catalog)setCustomerCatalog(prices);
         setCart(restored);
         setHeld(next);
         setDiscount(0);
