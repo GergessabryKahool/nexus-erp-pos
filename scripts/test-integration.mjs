@@ -33,6 +33,7 @@ const apiRegressionsOnly=process.argv.includes('--api-regressions-only');
 const licenseOnly=process.argv.includes('--license-only');
 const checkoutOnly=process.argv.includes('--checkout-only');
 const turboPermissionBindingsOnly=process.argv.includes('--turbo-permission-bindings-only');
+if (turboPermissionBindingsOnly) process.env.TURBO_PERMISSION_TRANSPORT_LOG = join(process.cwd(), 'docs/audit/phase-closure-20261025/permission-turbo-provider.jsonl');
 const googleAuthBindingsOnly=process.argv.includes('--google-auth-bindings-only');
 const licenseKeyPair=licenseOnly?generateKeyPairSync('ed25519'):null;
 const googleTestKeys=googleAuthBindingsOnly?generateKeyPairSync('rsa',{modulusLength:2048}):null;
@@ -153,7 +154,10 @@ try {
     const firstPage = await request('/api/resources/branches?page=0');
     assert.ok(Array.isArray(firstPage.data.rows));
   });
-  if (process.argv.includes('--resources-only')) {
+  if (process.argv.includes('--qa-reconciliation-only')) {
+    const { testReconciliation } = await import('./test-qa-reconciliation.mjs');
+    await testReconciliation({ request, check, database, main, warehouse, unit, product });
+  } else if (process.argv.includes('--resources-only')) {
     await testResourceLifecycles({request,check,database,main,unit});
   } else if (process.argv.includes('--resource-scope-bindings-only')) {
     const { testResourceScopeBindings } = await import('./test-resource-scope-bindings.mjs');
@@ -187,6 +191,15 @@ try {
     await testOnlineOptInEdit({request,check,database,boot,main,other,warehouse,unit});
   } else if (process.argv.includes('--return-drafts-only')) {
     await testReturnDrafts({request,check,database,main,warehouse,unit,base,adminCookie:cookie});
+  } else if (process.argv.includes('--qa-concurrency-only')) {
+    const { testQaConcurrency } = await import('./test-qa-concurrency.mjs');
+    await testQaConcurrency({request,check,database,main,otherWarehouse,warehouse,unit,base,password});
+  } else if (process.argv.includes('--qa-integrity-only')) {
+    const { testQaIntegrity } = await import('./test-qa-integrity.mjs');
+    await testQaIntegrity({database,request,check,main,warehouse,unit});
+  } else if (process.argv.includes('--qa-scale-only')) {
+    const { testQaScale } = await import('./test-qa-scale.mjs');
+    await testQaScale({database,request,check,main,warehouse,unit,base,adminCookie:cookie});
   } else if (checkoutOnly) {
     await testCheckoutIntegrity({request,check,database,main,other,warehouse,unit});
   } else if (licenseOnly) {
@@ -201,6 +214,9 @@ try {
     await testApiRegressions({request,check,database,boot,main,other,warehouse,unit,base});
   } else if (process.argv.includes('--commerce-only')) {
     await testCommerce({request,check,database,boot,main,other,warehouse,otherWarehouse,unit,webhookSecret:env.TURBO_WEBHOOK_SECRET});
+  } else if (process.argv.includes('--qa-lifecycle-only')) {
+    const { testQaLifecycle } = await import('./test-qa-lifecycle.mjs');
+    await testQaLifecycle({request,check,database,boot,main,warehouse,unit});
   } else if (process.argv.includes('--shifts-only')) {
     await testShifts({ request, check, database, boot, main, other, warehouse, unit });
   } else if (process.argv.includes('--transfers-only')) {
@@ -818,7 +834,7 @@ try {
     const body={requestKey:randomUUID(),action:'cash',shiftId:shift.id,movementType:'DEPOSIT',amount:25.5,notes:'Review vault transfer'};
     const first=(await request('/api/shifts',body,201)).data;const retry=(await request('/api/shifts',body,201)).data;assert.equal(first.id,retry.id);assert.equal(await ledgerCash(),before+25.5);
     await request('/api/shifts',{action:'close',shiftId:shift.id,actualCash:before+23},200);assert.equal(await ledgerCash(),0);
-    const unbalanced=(await database.query("SELECT j.id FROM journal_entries j JOIN journal_lines l ON l.journal_entry_id=j.id WHERE j.status='POSTED' GROUP BY j.id HAVING ABS(SUM(l.debit-l.credit))>0.0001")).rows;assert.equal(unbalanced.length,0);
+    const unbalanced=(await database.query("SELECT j.id FROM journal_entries j LEFT JOIN journal_lines l ON l.journal_entry_id=j.id WHERE j.status='POSTED' GROUP BY j.id HAVING COUNT(l.id)<2 OR SUM(l.debit)<>SUM(l.credit)")).rows;assert.equal(unbalanced.length,0);
   });
   await check('PostgreSQL backup exports a real archive from the isolated database',async()=>{
     const response=await fetch(base+'/api/admin/backup',{method:'POST',headers:{Origin:base,Cookie:cookie,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(60000)});
@@ -919,7 +935,7 @@ try {
   }
   }
   await check('all posted journals remain balanced after the completed workflows',async()=>{
-    const unbalanced=(await database.query("SELECT j.id FROM journal_entries j JOIN journal_lines l ON l.journal_entry_id=j.id WHERE j.status='POSTED' GROUP BY j.id HAVING ABS(SUM(l.debit-l.credit))>0.0001")).rows;
+    const unbalanced=(await database.query("SELECT j.id FROM journal_entries j LEFT JOIN journal_lines l ON l.journal_entry_id=j.id WHERE j.status='POSTED' GROUP BY j.id HAVING COUNT(l.id)<2 OR SUM(l.debit)<>SUM(l.credit)")).rows;
     assert.equal(unbalanced.length,0);
   });
   console.log(`${results.length} integration checks passed.`);
@@ -931,6 +947,7 @@ try {
   if (created) { await adminPool.query('SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname=$1 AND pid<>pg_backend_pid()', [testName]); await adminPool.query(`DROP DATABASE "${testName}"`); console.log('Isolated test database removed.'); }
   await adminPool.end();
   await mkdir('review-results', { recursive: true });
-  const report = process.argv.includes('--resource-scope-bindings-only') ? 'resource-scope-bindings-integration' : process.argv.includes('--device-api-boundaries-only') ? 'device-api-boundaries-integration' : googleAuthBindingsOnly ? 'google-auth-bindings-integration' : turboPermissionBindingsOnly ? 'turbo-permission-bindings-integration' : process.argv.includes('--posting-permission-bindings-only') ? 'posting-permission-bindings-integration' : process.argv.includes('--operations-permission-bindings-only') ? 'ops-permissions-integration' : process.argv.includes('--report-summaries-only') ? 'report-summaries-integration' : process.argv.includes('--resource-permission-bindings-only') ? 'resource-permission-bindings' : process.argv.includes('--permission-bindings-only') ? 'permission-bindings-integration' : process.argv.includes('--online-optin-edit-only') ? 'online-optin-edit-integration' : process.argv.includes('--resources-only') ? 'resources-integration' : process.argv.includes('--return-drafts-only') ? 'return-drafts-integration' : checkoutOnly ? 'checkout-integrity' : licenseOnly ? 'license-integration' : process.argv.includes('--reset-fixture-only') ? 'phone-shop-fixture' : apiRegressionsOnly ? 'api-regressions-integration' : process.argv.includes('--inventory-only') ? 'inventory-integration' : process.argv.includes('--operations-only') ? 'operations-integration' : process.argv.includes('--commerce-only') ? 'commerce-integration' : process.argv.includes('--products-account-only') ? 'products-account-integration' : process.argv.includes('--customer-only') ? 'customer-integration' : process.argv.includes('--support-only') ? 'support-integration' : process.argv.includes('--transfers-only') ? 'transfer-integration' : process.argv.includes('--shifts-only') ? 'shift-integration' : 'integration';
+  const qaFlag = process.argv.find(flag => /^--qa-(reconciliation|concurrency|lifecycle|integrity|scale)-only$/.test(flag));
+  const report = qaFlag ? qaFlag.slice(2,-5) : process.argv.includes('--resource-scope-bindings-only') ? 'resource-scope-bindings-integration' : process.argv.includes('--device-api-boundaries-only') ? 'device-api-boundaries-integration' : googleAuthBindingsOnly ? 'google-auth-bindings-integration' : turboPermissionBindingsOnly ? 'turbo-permission-bindings-integration' : process.argv.includes('--posting-permission-bindings-only') ? 'posting-permission-bindings-integration' : process.argv.includes('--operations-permission-bindings-only') ? 'ops-permissions-integration' : process.argv.includes('--report-summaries-only') ? 'report-summaries-integration' : process.argv.includes('--resource-permission-bindings-only') ? 'resource-permission-bindings' : process.argv.includes('--permission-bindings-only') ? 'permission-bindings-integration' : process.argv.includes('--online-optin-edit-only') ? 'online-optin-edit-integration' : process.argv.includes('--resources-only') ? 'resources-integration' : process.argv.includes('--return-drafts-only') ? 'return-drafts-integration' : checkoutOnly ? 'checkout-integrity' : licenseOnly ? 'license-integration' : process.argv.includes('--reset-fixture-only') ? 'phone-shop-fixture' : apiRegressionsOnly ? 'api-regressions-integration' : process.argv.includes('--inventory-only') ? 'inventory-integration' : process.argv.includes('--operations-only') ? 'operations-integration' : process.argv.includes('--commerce-only') ? 'commerce-integration' : process.argv.includes('--products-account-only') ? 'products-account-integration' : process.argv.includes('--customer-only') ? 'customer-integration' : process.argv.includes('--support-only') ? 'support-integration' : process.argv.includes('--transfers-only') ? 'transfer-integration' : process.argv.includes('--shifts-only') ? 'shift-integration' : 'integration';
   await writeFile(`review-results/${report}.json`, JSON.stringify({ at: new Date().toISOString(), databaseIsolated: true, results }, null, 2));
 }

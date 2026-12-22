@@ -14,13 +14,27 @@ const journeysOnly=process.argv.includes('--journeys-only');
 const evidenceFile=journeysOnly?'browser-playwright-journeys.json':'browser-playwright-results.json';
 await mkdir(`${out}/screenshots`,{recursive:true});
 let fixture, browser, db;
-const result={at:new Date().toISOString(),realApiAndDatabase:true,applicationApisMocked:false,syntheticDataOnly:true,providerCalls:false,checks:[],menu:[],pages:[],responsive:[],jsErrors:[]};
+const result={at:new Date().toISOString(),realApiAndDatabase:true,applicationApisMocked:false,syntheticDataOnly:true,providerCalls:false,checks:[],menu:[],pages:[],responsive:[],jsErrors:[],consoleErrors:[],networkErrors:[],httpErrors:[],observedApis:{}};
 const password='Browser-fixture-only-2026!';
 async function check(name,fn){try{await fn();result.checks.push({name,status:'pass'});console.log('PASS '+name);}catch(error){result.checks.push({name,status:'fail',error:error.message.slice(0,1200)});console.log('FAIL '+name+': '+error.message.slice(0,400));}}
 async function save(){await writeFile(`${out}/${evidenceFile}`,JSON.stringify(result,null,2)+'\n');}
 async function context(){
  const context=await browser.newContext({viewport:{width:1280,height:900},locale:'ar-EG',timezoneId:'Africa/Cairo',acceptDownloads:true});
  await context.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===base||['data:','blob:','about:'].includes(url.protocol)?route.continue():route.abort();});
+ context.on('response',response=>{
+  const {pathname,origin}=new URL(response.url());
+  if(origin!==base)return;
+  if(response.status()>=400)result.httpErrors.push({path:pathname,status:response.status()});
+  if(pathname.startsWith('/api/')&&response.ok()){
+   const key=response.request().method()+' '+pathname;
+   result.observedApis[key]=(result.observedApis[key]||0)+1;
+  }
+ });
+ context.on('requestfailed',req=>{
+  const {origin,pathname}=new URL(req.url());
+  if(origin===base&&req.failure()?.errorText!=='net::ERR_ABORTED')result.networkErrors.push({path:pathname,error:req.failure()?.errorText});
+ });
+ context.on('console',msg=>{if(msg.type()==='error')result.consoleErrors.push({type:msg.type(),source:new URL(msg.page()?.url()||base).pathname});});
  return context;
 }
 async function pageFor(context){const page=await context.newPage();page.on('pageerror',error=>result.jsErrors.push({url:page.url(),message:error.message}));page.on('dialog',async dialog=>{if(dialog.type()==='confirm'&&/إقفال الوردية|Close this shift/.test(dialog.message()))await dialog.accept();else await dialog.dismiss();});return page;}
@@ -28,7 +42,7 @@ async function login(page,username){await page.goto(base+'/login');await page.ge
 async function workspace(page,path){
  await page.goto(base+path);
  await page.locator('.workspace').waitFor({state:'visible',timeout:15000});
- await page.waitForFunction(()=>{const root=document.querySelector('.workspace');return root&&root.innerText.trim().length>10&&!/جارٍ (?:تحميل|التحميل|تجهيز)|Loading…/.test(root.innerText)&&!Array.from(root.querySelectorAll('[aria-busy="true"]')).some(el=>el.getBoundingClientRect().height>0);},{timeout:15000});
+ await page.waitForFunction(()=>{const root=document.querySelector('.workspace');return root&&root.innerText.trim().length>10&&!/جارٍ (?:تحميل|التحميل|تجهيز)|Loading…/.test(root.innerText)&&!Array.from(root.querySelectorAll('[aria-busy="true"]')).some(el=>el.getBoundingClientRect().height>0);},undefined,{timeout:15000});
 }
 async function closeOwnShift(page){
  const active=(await db.query("SELECT s.id,s.expected_cash FROM shifts s JOIN users u ON u.id=s.user_id WHERE u.username='qa_cashier' AND s.status='OPEN'")).rows[0];
@@ -106,13 +120,22 @@ try{
   if(result.menu.length%20===0){console.log(`MENU ${result.menu.length}/${inventory.menuLeaves.length}`);await save();}
  }
  await check('all 196 discovered menu leaves load without application errors',async()=>{assert.equal(result.menu.length,196);assert.deepEqual(result.menu.filter(row=>row.status!=='loaded'),[]);});
- for(const width of [320,768,1280]){
-  await admin.setViewportSize({width,height:900});
+ await layoutChecks(admin,'rtl');
+ }
+ async function layoutChecks(admin,dir){
+ for(const [width,height] of [[320,900],[1280,900],[1920,1080],[1440,900],[1366,768],[1024,768],[768,1024],[390,844],[360,800]]){
+  await admin.setViewportSize({width,height});
   for(const id of ['dashboard','pos-new','customer-list','stock-balance','report-margin','settings-account']){
-   try{await workspace(admin,'/?tab='+id);const dimensions=await admin.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth}));result.responsive.push({id,...dimensions,status:dimensions.width<=dimensions.viewport?'pass':'overflow'});}catch(error){result.responsive.push({id,width,status:'failed',error:error.message.slice(0,200)});}
+   try{
+    await workspace(admin,'/?tab='+id);
+    const dimensions=await admin.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,direction:document.documentElement.dir}));
+    const ok=dimensions.width<=dimensions.viewport&&dimensions.direction===dir;
+    result.responsive.push({id,dir,height,...dimensions,status:ok?'pass':'layout-error'});
+    if(!ok)await admin.screenshot({path:`${out}/screenshots/${id}-${dir}-${width}.png`});
+   }catch(error){result.responsive.push({id,dir,width,height,status:'failed',error:error.message.slice(0,200)});}
   }
  }
- await check('desktop, tablet and mobile workspaces have no page-level horizontal overflow',async()=>assert.deepEqual(result.responsive.filter(row=>row.status!=='pass'),[]));
+ await check(dir+' desktop, tablet and mobile workspaces have correct direction and no page overflow',async()=>assert.deepEqual(result.responsive.filter(row=>row.dir===dir&&row.status!=='pass'),[]));
  }
  await admin.setViewportSize({width:1280,height:900});await workspace(admin,'/?tab=finance-pnl');await expect(admin.getByRole('heading',{name:'أرصدة الإيرادات والمصروفات من القيود المرحّلة',exact:true})).toBeVisible();
  await check('profit-and-loss navigation requests only revenue/expense balances',async()=>{const rows=await admin.locator('.workspace tbody tr').allTextContents();assert.ok(rows.every(row=>!row.includes('ASSET')&&!row.includes('LIABILITY')));});
@@ -121,6 +144,7 @@ try{
   await admin.getByRole('button',{name:'التبديل إلى الإنجليزية',exact:true}).click();await expect(admin.getByRole('button',{name:'Switch to Arabic',exact:true})).toBeVisible();await saved;await admin.reload();await expect(admin.getByRole('button',{name:'Switch to Arabic',exact:true})).toBeVisible();assert.equal(await admin.locator('html').getAttribute('dir'),'ltr');
  });
  await admin.screenshot({path:`${out}/screenshots/final-report-desktop.png`});
+ if(!journeysOnly)await layoutChecks(admin,'ltr');
  const publicContext=await context(),publicPage=await pageFor(publicContext);
  for(const entry of inventory.pages){
   const path=entry.route.replace('[token]','00000000-0000-4000-8000-000000000000').replace('[id]','00000000-0000-4000-8000-000000000000');
@@ -141,6 +165,7 @@ try{
   await publicPage.goto(base+'/reviews');await expect(publicPage.getByText('تقييم اختبار آلي محفوظ',{exact:true})).toHaveCount(0);
   await admin.goto(base+'/manage/customer-reviews');const review=admin.locator('article').filter({hasText:'تقييم اختبار آلي محفوظ'});await review.getByRole('button',{name:'موافقة ونشر',exact:true}).click();await expect(admin.getByText('تمت الموافقة على التقييم ونشره.',{exact:true})).toBeVisible();assert.equal((await db.query('SELECT status FROM customer_reviews WHERE sale_id=$1',[sale.id])).rows[0].status,'APPROVED');await publicPage.goto(base+'/reviews');await expect(publicPage.getByText('تقييم اختبار آلي محفوظ',{exact:true})).toBeVisible();
  });
+ await check('no HTTP 5xx in browser journeys',async()=>assert.deepEqual(result.httpErrors.filter(row=>row.status>=500),[]));
  await check('no uncaught JavaScript errors occurred in tested browser journeys',async()=>assert.deepEqual(result.jsErrors,[]));
 }catch(error){result.checks.push({name:'browser audit setup/run',status:'fail',error:error.message.slice(0,1500)});console.error(error.message);}
 finally{

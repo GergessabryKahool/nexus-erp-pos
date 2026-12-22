@@ -88,7 +88,7 @@ export async function testUserGrantBoundaries({ request, check, database, main }
     }
   });
 
-  await check('profile and password session rotation retains the approved device binding and later device blocking revokes access', async () => {
+  await check('profile edit and password session rotation retain the approved device binding and later device blocking revokes access', async () => {
     const target = await makeUser('device_profile', ['dashboard.view', 'backend.view']);
     const fingerprint = `profile-device-${suffix}`;
     const previous = (await database.query('SELECT device_enforcement FROM app_license_state WHERE singleton=true')).rows[0].device_enforcement;
@@ -104,7 +104,9 @@ export async function testUserGrantBoundaries({ request, check, database, main }
       const liveCodes = async () => Number((await database.query('SELECT count(*)::int AS n FROM password_reset_codes WHERE user_id=$1 AND used_at IS NULL AND expires_at>now()', [target.id])).rows[0].n);
       assert.equal(await liveCodes(), 1);
       const profile = await request('/api/account', { displayName: 'Changed profile', email, currentPassword: password }, 200, 'PATCH', originalCookie);
-      const profileCookie = userCookie(profile.response);
+      // A display name change leaves credentials and the browser session intact.
+      assert.equal(profile.response.headers.get('set-cookie'), null);
+      const profileCookie = originalCookie;
       await request('/api/me', undefined, 200, 'GET', profileCookie);
       assert.equal((await request('/api/account', undefined, 200, 'GET', profileCookie)).data.displayName, 'Changed profile');
       assert.equal(await liveCodes(), 1, 'A display-name-only edit does not change recovery credentials.');

@@ -1,0 +1,22 @@
+# TEST PLAN — Nexus ERP POS
+
+Run exclusively from an isolated build (`.local-backups/qa-final`) against a dedicated local PostgreSQL 18 maintenance cluster (`127.0.0.1:55473/postgres`), headless Chrome, project dependencies, and synthetic accounts only. Apply all migrations (`001`–`038`) from scratch in each disposable child database and drop each database on teardown. Never target an operational company database. External providers (email, SMS, Google OAuth, Turbo carrier, AI) are disabled or replaced with local synthetic transports. No production deployments or physical hardware actions.
+
+## Execution Phases
+
+| Phase | Scope | Status |
+|---|---|---|
+| **1. Static & Schema Discovery** | Enumerate routes (`15`), API modules/handlers (`90`/`142`), menu leaves (`196`), workflow families (`26`), controls (`1,148`), resource policies (`50`), actions (`29`), permissions (`84`), and applied PostgreSQL schema (`140` tables, `306` FKs, `0` invalid constraints). Track source inventory separately from runtime checks in `qa/INVENTORY.md` and `qa/SCHEMA.md`. | **VERIFIED** |
+| **2. Unit, Build, Deployment & API/RBAC Verification** | Run `tsc --noEmit`, `266` Node unit + live PostgreSQL Cairo DST tests, production `next build`, production env validation, isolated production bootstrap + preflight, real `pg_dump`/`pg_restore` backup round-trip, `test-security-history.mjs` (`7/7`), migrations `035`–`038` upgrade/idempotency/rollback audit, all `23` API/domain/security suites, all `8` permission/scope/OAuth/Turbo binding suites, live SSE HTTP bindings, HTTP fault boundaries, and slow-stream ingress deadline checks. | **VERIFIED** |
+| **3. Real Browser E2E, Controls, Reports & Responsive** | Execute real Chrome journeys for staff roles, guests, and authenticated customers across `11` control suites, `12` UI/business suites, quantitative UI/CSV/AI bindings, and `14` report export/print suites (`22` report APIs). Verify direct menu loads (`196/196`), click navigation (`196/196`), all `15` page routes, and `108` responsive checks (`9` viewports × `6` workspaces × Arabic `RTL` & English `LTR`). | **VERIFIED** |
+| **4. Financial Reconciliation & Boundary Integrity** | Independently reconcile the no-tax, no-discount 100-unit scenario (`REC-0` through `REC-6`) across dashboard, reports, shift drawer, ledgers, Trial Balance, P&L, Balance Sheet, AR/AP aging, and stock movements. Verify VAT split refunds, minimum `0.0001` AR/AP balances, late SQL trigger rollback + idempotent retry, exact journal trigger (`037`), decimal stock `0.3 - 0.1 = 0.2` precision, `COUNT`-unit guards across all workflows, and 4-decimal cost guards. | **VERIFIED** |
+| **5. Multi-User Concurrency & 5-Day Business Lifecycle** | Validate `13` concurrent multi-user scenarios (`A`–`M`) across `3` full rounds (`39` race executions) in separate signed-in Chromium contexts with deterministic PostgreSQL lock barriers (`pg_blocking_pids` observing 2 waiting backends before release). Run the 5-day multi-branch purchasing/sales/return/reprice/transfer/count lifecycle and verify historical invoice & cost snapshots. | **VERIFIED** |
+| **6. Volume & Scale Testing** | Load synthetic catalogs (`1,000` → `10,000` products & customers) plus a separate `50,000` credit sales / `100,000` stock movements fixture. Measure loopback request and SQL timings and verify in real Chrome that POS barcode scan, customer repricing, and Product Catalog locate `QAS-10000` / `QA-EAN-10000` beyond the initial 500-row page. | **VERIFIED** |
+| **7. Final Clean Rebuild & Regression Replay** | Rebuild `.local-backups/qa-final` after all code and migration fixes, re-run typecheck, all `266` unit/DST tests, all `5` QA suites (`qa-integrity`, `qa-reconciliation`, `qa-lifecycle`, `qa-concurrency` A–M, `qa-scale`), core API/security/permission suites, report exports, live SSE, and affected browser suites from fresh databases, and finalize all `qa/` documentation. | **VERIFIED** |
+
+## Counting & Honesty Rules
+
+- Count named assertions once per suite; never inflate totals by conflating route smoke checks with business assertions.
+- Allowed statuses: `NOT TESTED`, `IN PROGRESS`, `PASSED`, `FAILED`, `FIXED`, `VERIFIED`, `BLOCKED`, `NOT APPLICABLE`.
+- A loaded page or menu destination does not certify business correctness for every individual button state inside it.
+- Preserve every unresolved gap, blocked suite, and pre-release prerequisite explicitly in `qa/FINAL_REPORT.md`.

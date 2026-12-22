@@ -10,6 +10,7 @@ globalThis.fetch=async(input,init)=>{
  const path=url.pathname.slice('/external-api/'.length),log=process.env.TURBO_PERMISSION_TRANSPORT_LOG;
  if(log)await appendFile(log,JSON.stringify({path,method:init?.method||'GET'})+'\n');
  const body=JSON.parse(init?.body||'{}');
+ if(path!=='get-government' && (body.authentication_key || url.searchParams.get('authentication_key'))!=='synthetic-permission-key')throw new Error('Expected the saved fixture key in the test carrier request.');
  if(path==='get-government')return Response.json({success:true,data:[{id:1,name:'Permission fixture governorate'}]});
  if(path==='get-area/1')return Response.json({success:true,data:[{id:10,name:'Permission fixture area'}]});
  if(path==='add-order')return Response.json({success:true,order_number:'990502'});

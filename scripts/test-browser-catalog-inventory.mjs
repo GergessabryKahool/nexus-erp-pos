@@ -130,13 +130,14 @@ try {
     const batch = await posted('/api/labels', page.getByRole('button', { name: 'تجهيز المعاينة', exact: true })); assert.equal(batch.count, 2); assert.equal(Number((await db.query('SELECT label_count FROM label_batches WHERE id=$1', [batch.id])).rows[0].label_count), 2); await expect(page.locator('.prepared-label')).toHaveCount(2);
     await page.getByLabel(/^عدد الملصقات/).fill('3'); await expect(page.locator('.label-print')).toHaveCount(0); await page.getByLabel(/^التنسيق/).selectOption('QR');
     const next = await posted('/api/labels', page.getByRole('button', { name: 'تجهيز المعاينة', exact: true })); assert.equal(next.count, 3); await expect(page.locator('.prepared-label svg')).toHaveCount(3);
-    await page.evaluate(() => { window.__catalogPrintEvents = 0; window.addEventListener('beforeprint', () => window.__catalogPrintEvents++); }); await page.getByRole('button', { name: 'طباعة المعاينة الجاهزة', exact: true }).click(); assert.ok(await page.evaluate(() => window.__catalogPrintEvents > 0));
+    // Capture PDF before invoking native print. Chrome allows one print operation per page.
     await page.emulateMedia({ media: 'print' });
     try {
       result.labelPrintMetrics = await page.evaluate(() => ({ sidebar: getComputedStyle(document.querySelector('.desco-sidebar')).display, labelBackground: getComputedStyle(document.querySelector('.label-print')).backgroundColor, visibleForm: getComputedStyle(document.querySelector('form')).display }));
       await page.pdf({ path: `${out}/screenshots/labels-paper.pdf`, format: 'A4', printBackground: true });
       assert.equal(result.labelPrintMetrics.sidebar, 'none'); assert.equal(result.labelPrintMetrics.labelBackground, 'rgb(255, 255, 255)'); assert.equal(result.labelPrintMetrics.visibleForm, 'none');
     } finally { await page.emulateMedia({ media: 'screen' }); }
+    await page.evaluate(() => { window.__catalogPrintEvents = 0; window.addEventListener('beforeprint', () => window.__catalogPrintEvents++); }); await page.getByRole('button', { name: 'طباعة المعاينة الجاهزة', exact: true }).click(); assert.ok(await page.evaluate(() => window.__catalogPrintEvents > 0));
     await page.reload(); assert.ok((await context.request.get(base + '/api/resources/label-batches')).ok()); assert.ok((await db.query('SELECT id FROM label_batches WHERE id=$1', [next.id])).rowCount);
   });
   await check('catalog and inventory journeys have no uncaught JS errors', async () => { assert.deepEqual(result.jsErrors, []); await page.screenshot({ path: `${out}/screenshots/catalog-final.png` }); });
