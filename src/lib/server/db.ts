@@ -6,11 +6,36 @@ declare global {
 }
 
 function createPool() {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) {
+  const rawConnectionString = process.env.DATABASE_URL;
+  if (!rawConnectionString) {
     throw new Error('DATABASE_URL is required for server data access.');
   }
-  return new Pool({ connectionString, max: 12, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 5000, statement_timeout: 30_000 });
+
+  let connectionString = rawConnectionString;
+  let useRelaxedSsl = process.env.DATABASE_SSL_REJECT_UNAUTHORIZED === 'false';
+  try {
+    const parsed = new URL(rawConnectionString);
+    const sslMode = parsed.searchParams.get('sslmode')?.toLowerCase();
+    const isSupabaseHost = /(?:^|\.)supabase\.(?:co|com)$/i.test(parsed.hostname);
+    if (isSupabaseHost && sslMode !== 'verify-full' && sslMode !== 'disable') {
+      useRelaxedSsl = true;
+    }
+    if (useRelaxedSsl && sslMode && sslMode !== 'verify-full' && sslMode !== 'disable') {
+      parsed.searchParams.delete('sslmode');
+      connectionString = parsed.toString();
+    }
+  } catch {
+    // Let pg handle malformed URLs consistently.
+  }
+
+  return new Pool({
+    connectionString,
+    ...(useRelaxedSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+    max: process.env.VERCEL ? 5 : 12,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: process.env.VERCEL ? 10_000 : 5_000,
+    statement_timeout: 30_000,
+  });
 }
 
 export function getDb(): Pool {
