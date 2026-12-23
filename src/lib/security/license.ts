@@ -168,6 +168,7 @@ export async function currentLicenseState() {
 
     return {
       enforcement: enforced ? ('required' as const) : ('off' as const),
+      enforcementLockedByEnv: Boolean(envEnforce),
       status,
       installationId: row.installationId,
       fingerprint,
@@ -177,7 +178,7 @@ export async function currentLicenseState() {
       canIssue: hasPrivateKey,
       license: claims ? { licenseId: claims.licenseId, issuedAt: claims.issuedAt, expiresAt: claims.expiresAt } : null,
     };
-  }, 30_000, 'license');
+  }, process.env.VERCEL ? 2_000 : 30_000, 'license');
 }
 
 export async function issueLicenseCode(fingerprint: string, durationDays: number): Promise<string> {

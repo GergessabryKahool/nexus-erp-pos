@@ -28,6 +28,7 @@ import {
 
 type State = {
   enforcement: 'off' | 'required';
+  enforcementLockedByEnv?: boolean;
   status: 'configuration_required' | 'not_activated' | 'active' | 'expired' | 'invalid' | 'wrong_instance';
   installationId: string;
   fingerprint: string | null;
@@ -384,7 +385,7 @@ export default function AdminLicensePanel() {
                 <button
                   type="button"
                   onClick={handleToggleEnforcement}
-                  disabled={saving}
+                  disabled={saving || Boolean(state.enforcementLockedByEnv)}
                   style={{
                     fontSize: '0.78rem',
                     padding: '0.35rem 0.65rem',
@@ -392,12 +393,18 @@ export default function AdminLicensePanel() {
                     border: '1px solid var(--border, rgba(148, 163, 184, 0.3))',
                     backgroundColor: state.enforcement === 'required' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
                     color: 'var(--text, inherit)',
-                    cursor: 'pointer',
+                    cursor: state.enforcementLockedByEnv ? 'not-allowed' : 'pointer',
+                    opacity: state.enforcementLockedByEnv ? 0.65 : 1,
                   }}
-                  title="التحكم في إلزامية الترخيص لمنع أو السماح بالدخول"
+                  title={state.enforcementLockedByEnv ? 'تم تثبيت وضع الفرض عبر متغير البيئة LICENSE_ENFORCEMENT على الخادم' : 'التحكم في إلزامية الترخيص لمنع أو السماح بالدخول'}
                 >
                   {state.enforcement === 'required' ? '🔒 فرض الترخيص: مفعل (انقر للتعطيل)' : '🔓 فرض الترخيص: معطل (انقر للفرض)'}
                 </button>
+                {state.enforcementLockedByEnv && (
+                  <small style={{ color: '#f59e0b', fontSize: '0.75rem' }}>
+                    مقفل عبر متغير البيئة LICENSE_ENFORCEMENT على الخادم
+                  </small>
+                )}
                 {state.license && (
                   <button
                     type="button"
@@ -540,13 +547,19 @@ export default function AdminLicensePanel() {
                 يقوم الخادم بتوليد ترخيص رقمي موقّع وتفعيله فوراً على قاعدة البيانات الحالية دون الحاجة لأي أوامر طرفية أو ملفات.
               </p>
 
+              {state.canIssue === false && (
+                <div className="backend-inline-error" role="alert" style={{ marginBottom: '1rem' }}>
+                  <AlertTriangle size={16} /> التفعيل السريع غير مهيأ بعد: يلزم ضبط المفتاح الخاص <code>LICENSE_PRIVATE_KEY_PEM</code> على الخادم، أو استخدام تبويب «إدخال كود يدوي».
+                </div>
+              )}
+
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', fontWeight: 600 }}>
                   مدة التفعيل:
                   <select
                     value={quickDuration}
                     onChange={e => setQuickDuration(Number(e.target.value))}
-                    disabled={saving}
+                    disabled={saving || state.canIssue === false}
                     className="device-select"
                     style={{ padding: '0.45rem 0.85rem', fontWeight: 600 }}
                   >
@@ -565,7 +578,7 @@ export default function AdminLicensePanel() {
                   type="button"
                   className="backend-primary"
                   onClick={() => void handleQuickActivate()}
-                  disabled={saving}
+                  disabled={saving || state.canIssue === false}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -595,6 +608,12 @@ export default function AdminLicensePanel() {
               <p style={{ margin: '0 0 1rem 0', color: 'var(--muted, #94a3b8)', fontSize: '0.88rem' }}>
                 استخدم هذا القسم إذا أرسل لك عميل بصمة تثبيته، وتريد إصدار كود تفعيل موقّع له لإرساله عبر واتساب.
               </p>
+
+              {state.canIssue === false && (
+                <div className="backend-inline-error" role="alert" style={{ marginBottom: '1rem' }}>
+                  <AlertTriangle size={16} /> مولّد الأكواد يتطلب ضبط المفتاح الخاص <code>LICENSE_PRIVATE_KEY_PEM</code> على الخادم.
+                </div>
+              )}
 
               <form onSubmit={handleGenerateCode} style={{ display: 'grid', gap: '1rem', maxWidth: '640px' }}>
                 <div>
@@ -644,7 +663,7 @@ export default function AdminLicensePanel() {
 
                   <button
                     type="submit"
-                    disabled={saving || !genFingerprint.trim()}
+                    disabled={saving || state.canIssue === false || !genFingerprint.trim()}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',

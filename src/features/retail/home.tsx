@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import dynamic from 'next/dynamic';
 import PreLoginLicense, { type PreLoginLicenseState, type DeviceLicenseState } from '@/components/prelogin-license';
-import { getDeviceIdentity } from '@/lib/client/device-fingerprint';
+import { checkPreLoginAccess } from '@/lib/client/prelogin-gate';
 import LoadingScreen from '@/components/loading-screen';
 import type { ServerActor, ServerBootstrap, Lang } from '@/features/retail/models';
 import { readJSON } from '@/features/retail/utilities';
@@ -91,52 +91,24 @@ export default function Home() {
     useEffect(() => {
         let alive = true;
         const check = async () => {
-            let license: PreLoginLicenseState;
-            try {
-                const response = await fetch('/api/license', { cache: 'no-store' });
-                const payload = await response.json().catch(() => ({}));
-                if (!response.ok)
-                    throw new Error(payload.error || 'تعذر التحقق من ترخيص الموقع.');
-                license = payload as PreLoginLicenseState;
-                if (alive) {
-                    setLicenseState(license);
-                    setLicenseCheckError('');
-                }
-            }
-            catch (error) {
-                if (alive) {
-                    setActor(null);
-                    setBootstrap(null);
-                    setLicenseCheckError(error instanceof Error ? error.message : 'تعذر التحقق من ترخيص الموقع.');
-                    setChecking(false);
-                }
+            const gate = await checkPreLoginAccess();
+            if (!alive) return;
+            if (!gate.ok) {
+                setActor(null);
+                setBootstrap(null);
+                setLicenseCheckError(gate.error);
+                setChecking(false);
                 return;
             }
-            if (license.enforcement === 'required' && license.status !== 'active') {
-                if (alive) {
-                    setActor(null);
-                    setBootstrap(null);
-                    setMaintenance(false);
-                    setChecking(false);
-                }
+            setLicenseState(gate.license);
+            setDeviceState(gate.device);
+            setLicenseCheckError('');
+            if (gate.blockedBy) {
+                setActor(null);
+                setBootstrap(null);
+                setMaintenance(false);
+                setChecking(false);
                 return;
-            }
-            // Check per-device / per-browser authorization
-            try {
-                const devIdent = getDeviceIdentity();
-                const devRes = await fetch('/api/device/status', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(devIdent),
-                });
-                if (devRes.ok) {
-                    const devData = (await devRes.json()) as DeviceLicenseState;
-                    if (alive)
-                        setDeviceState(devData);
-                }
-            }
-            catch (devErr) {
-                console.error('Device status check failed:', devErr);
             }
             try {
                 const [status, me] = await Promise.all([

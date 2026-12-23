@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import Interactive3DCard from '@/components/interactive-3d-card';
+import { getDeviceIdentity } from '@/lib/client/device-fingerprint';
 
 export type PreLoginLicenseState = {
   enforcement: 'off' | 'required';
@@ -30,7 +31,7 @@ export type DeviceLicenseState = {
   status: 'pending' | 'active' | 'blocked' | 'expired';
   enforcement: 'off' | 'required';
   device: {
-    id: string;
+    id?: string;
     deviceFingerprint: string;
     deviceName: string;
     expiresAt: string | null;
@@ -100,13 +101,21 @@ export default function PreLoginLicense({
     setError('');
     setNotice('');
     try {
+      const localIdent = getDeviceIdentity();
+      const resolvedName = (deviceState.device.deviceName || localIdent.deviceName || '').trim();
+      const payloadBody: Record<string, string> = {
+        fingerprint: deviceState.device.deviceFingerprint,
+        browser: localIdent.browser,
+        os: localIdent.os,
+      };
+      if (resolvedName) payloadBody.deviceName = resolvedName;
+
       const response = await fetch('/api/device/status', {
         method: 'POST',
+        credentials: 'include',
+        cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fingerprint: deviceState.device.deviceFingerprint,
-          deviceName: deviceState.device.deviceName,
-        }),
+        body: JSON.stringify(payloadBody),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'تعذر فحص حالة الجهاز.');
@@ -119,7 +128,9 @@ export default function PreLoginLicense({
         setError(
           data.status === 'blocked'
             ? 'هذا الجهاز محظور من قبل مسؤول النظام.'
-            : 'لا يزال هذا الجهاز بانتظار الاعتماد. تواصل مع مسؤول النظام لتفعيله من لوحة الإدارة.'
+            : data.status === 'expired'
+              ? 'انتهت صلاحية اعتماد هذا الجهاز. تواصل مع مسؤول النظام لتجديده من لوحة الإدارة.'
+              : 'لا يزال هذا الجهاز بانتظار الاعتماد. تواصل مع مسؤول النظام لتفعيله من لوحة الإدارة.'
         );
       }
     } catch (cause) {
@@ -202,9 +213,15 @@ export default function PreLoginLicense({
 
                 {/* Cyber Status Pill */}
                 <div className="flex justify-center">
-                  <div className={`cyber-status-pill ${deviceState.status === 'blocked' ? 'blocked' : 'pending'}`}>
+                  <div className={`cyber-status-pill ${deviceState.status === 'blocked' || deviceState.status === 'expired' ? 'blocked' : 'pending'}`}>
                     <span className="badge-dot" />
-                    <span>{deviceState.status === 'blocked' ? '🚫 هذا الجهاز محظور من الإدارة' : '⏳ بانتظار موافقة مسؤول النظام'}</span>
+                    <span>
+                      {deviceState.status === 'blocked'
+                        ? '🚫 هذا الجهاز محظور من الإدارة'
+                        : deviceState.status === 'expired'
+                          ? '⏰ انتهت صلاحية اعتماد هذا الجهاز'
+                          : '⏳ بانتظار موافقة مسؤول النظام'}
+                    </span>
                   </div>
                 </div>
 
@@ -223,7 +240,9 @@ export default function PreLoginLicense({
                 {/* Device Terminal Box with Fixed Spacing */}
                 {(() => {
                   const dev = deviceState.device;
-                  const whatsappMsg = `طلب اعتماد وتفعيل جهاز في نظام Nexus POS:\n📱 اسم الجهاز: ${dev.deviceName}\n🔑 بصمة الجهاز: ${dev.deviceFingerprint}\n📧 البريد: girges.sabry@gmail.com`;
+                  const localIdent = getDeviceIdentity();
+                  const displayDeviceName = dev.deviceName || localIdent.deviceName || 'متصفح غير محدد';
+                  const whatsappMsg = `طلب اعتماد وتفعيل جهاز في نظام Nexus POS:\n📱 اسم الجهاز: ${displayDeviceName}\n🔑 بصمة الجهاز: ${dev.deviceFingerprint}\n📧 البريد: girges.sabry@gmail.com`;
                   const whatsappUrl = `https://api.whatsapp.com/send?phone=201017667799&text=${encodeURIComponent(whatsappMsg)}`;
 
                   return (
@@ -246,7 +265,7 @@ export default function PreLoginLicense({
                         </div>
 
                         <div className="cyber-terminal-footer">
-                          <span>الجهاز: <strong className="device-name">{dev.deviceName}</strong></span>
+                          <span>الجهاز: <strong className="device-name">{displayDeviceName}</strong></span>
                           <span className="hash-badge">SHA-256 HASH</span>
                         </div>
                       </div>
