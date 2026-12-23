@@ -132,3 +132,17 @@ test('unauthenticated device checks do not insert when enforcement is off or ove
   assert.equal(authExisting.device.deviceName, 'Main Register');
   assert.equal(statements.some(sql => sql.includes('UPDATE authorized_devices')), true);
 }));
+
+test('quoted PEM env vars with escaped CRLF or LF newlines load cleanly for issuance and verification', async () => isolatedConfig(async () => {
+  const pair = generateKeyPairSync('ed25519');
+  const pubPem = pair.publicKey.export({ type: 'spki', format: 'pem' }).toString().replace(/\n/g, '\\r\\n');
+  const privPem = pair.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString().replace(/\n/g, '\\n');
+  process.env.LICENSE_PUBLIC_KEY_PEM = `"${pubPem}"`;
+  process.env.LICENSE_PRIVATE_KEY_PEM = `'${privPem}'`;
+  const loadedPub = await readLicensePublicKey();
+  const loadedPriv = await readLicensePrivateKey();
+  assert.equal(loadedPub?.asymmetricKeyType, 'ed25519');
+  assert.equal(loadedPriv?.asymmetricKeyType, 'ed25519');
+  const code = await issueLicenseCode('c'.repeat(64), 30);
+  assert.equal(verifyLicenseCode(code, loadedPub!, 'c'.repeat(64)).status, 'active');
+}));

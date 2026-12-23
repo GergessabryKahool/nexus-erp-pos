@@ -1,8 +1,8 @@
 'use client';
 import { MIN_PASSWORD_LENGTH } from '@/lib/security/password-policy';
 import ServerSettings from '@/components/server-settings';
-import AdminLicensePanel from '@/components/admin-license';
-import PreLoginLicense, { type PreLoginLicenseState } from '@/components/prelogin-license';
+import AdminLicensePanel, { type AdminLicenseState, type AdminLicenseTab } from '@/components/admin-license';
+import { type PreLoginLicenseState } from '@/components/prelogin-license';
 import LoadingScreen from '@/components/loading-screen';
 import GlassyAuthForm from '@/components/glassy-auth-form';
 import Interactive3DCard from '@/components/interactive-3d-card';
@@ -70,6 +70,10 @@ export default function BackendPage() {
   const [data, setData] = useState<Overview | null>(null);
   const [access, setAccess] = useState<BackendAccess | null>(null);
   const [licenseState, setLicenseState] = useState<PreLoginLicenseState | null>(null);
+  const [quickActivating, setQuickActivating] = useState(false);
+  const [licenseBannerNotice, setLicenseBannerNotice] = useState('');
+  const [licenseRefreshSignal, setLicenseRefreshSignal] = useState(0);
+  const [requestedLicenseTab, setRequestedLicenseTab] = useState<{ tab: AdminLicenseTab; seq: number } | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [savingAccess, setSavingAccess] = useState(false);
@@ -414,6 +418,50 @@ export default function BackendPage() {
     }
   }
 
+  function syncLicenseState(next: AdminLicenseState) {
+    setLicenseState({
+      enforcement: next.enforcement,
+      status: next.status,
+      fingerprint: next.status === 'active' ? null : next.fingerprint,
+      publicKeyConfigured: next.publicKeyConfigured,
+      instanceSecretConfigured: next.instanceSecretConfigured,
+      expiresAt: next.license?.expiresAt ?? null,
+    });
+    if (next.status !== 'active') {
+      setLicenseBannerNotice('');
+    }
+  }
+
+  async function quickActivateFromBanner() {
+    if (quickActivating) return;
+    setQuickActivating(true);
+    setError('');
+    setLicenseBannerNotice('');
+    try {
+      const response = await fetch('/api/admin/license', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'quick_activate', durationDays: 365 }),
+      });
+      const payload = await response.json().catch(() => ({})) as Partial<AdminLicenseState> & { error?: string };
+      if (!response.ok) {
+        throw new Error(payload.error || 'تعذر تفعيل نسخة النظام.');
+      }
+      if (payload.status) {
+        syncLicenseState(payload as AdminLicenseState);
+      }
+      setLicenseRefreshSignal(n => n + 1);
+      setLicenseBannerNotice('تم تفعيل نسخة النظام بنجاح لمدة سنة كاملة! النظام جاهز للعمل الآن.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'تعذر تفعيل نسخة النظام.');
+      setRequestedLicenseTab(current => ({ tab: 'manual', seq: (current?.seq ?? 0) + 1 }));
+      document.getElementById('license')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } finally {
+      setQuickActivating(false);
+    }
+  }
+
   async function downloadBackup() { if (downloadingBackup) return; setDownloadingBackup(true);
     setError('');
     try {
@@ -606,8 +654,56 @@ export default function BackendPage() {
           <span style={{ fontSize: '1.3rem' }}>⚠️</span>
           <span>تنبيه أمان: نسخة النظام غير مفعّلة حالياً وتتطلب تفعيل الترخيص لبدء العمل.</span>
         </div>
-        <a href="#license" style={{ backgroundColor: '#d97706', color: '#fff', padding: '0.45rem 1rem', borderRadius: '8px', fontSize: '0.85rem', fontWeight: 700, textDecoration: 'none' }}>
-          تفعيل النسخة بنقرة واحدة الآن ↓
+        {data.capabilities.license ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => void quickActivateFromBanner()}
+              disabled={quickActivating}
+              style={{
+                backgroundColor: '#d97706',
+                color: '#fff',
+                padding: '0.5rem 1.1rem',
+                borderRadius: '8px',
+                fontSize: '0.88rem',
+                fontWeight: 700,
+                border: 'none',
+                cursor: quickActivating ? 'wait' : 'pointer',
+              }}
+            >
+              {quickActivating ? 'جارٍ تفعيل النسخة الآن…' : 'تفعيل النسخة بنقرة واحدة الآن'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setRequestedLicenseTab(current => ({ tab: 'quick', seq: (current?.seq ?? 0) + 1 }));
+                document.getElementById('license')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              style={{
+                backgroundColor: 'transparent',
+                color: 'inherit',
+                padding: '0.45rem 0.8rem',
+                borderRadius: '8px',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                border: '1px solid currentColor',
+                cursor: 'pointer',
+              }}
+            >
+              خيارات التفعيل
+            </button>
+          </div>
+        ) : (
+          <span style={{ fontSize: '0.85rem', opacity: 0.9 }}>يتطلب التفعيل صلاحية مسؤول النظام.</span>
+        )}
+      </div>
+    )}
+
+    {licenseBannerNotice && licenseState?.status === 'active' && (
+      <div className="backend-inline-success" role="status" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.25rem' }}>
+        <span style={{ fontWeight: 700 }}>✅ {licenseBannerNotice}</span>
+        <a href="/" className="backend-primary" style={{ textDecoration: 'none', padding: '0.45rem 1rem', borderRadius: '8px', fontSize: '0.85rem', fontWeight: 700 }}>
+          فتح النظام الآن
         </a>
       </div>
     )}
@@ -617,7 +713,13 @@ export default function BackendPage() {
       <dl><div><dt>اسم القاعدة</dt><dd>{data.database.name}</dd></div><div><dt>إصدار PostgreSQL</dt><dd>{data.database.version}</dd></div><div><dt>الحجم</dt><dd>{data.database.size}</dd></div><div><dt>الترميز</dt><dd>{data.database.encoding}</dd></div></dl>
     </section>
 
-    {data.capabilities.license && <AdminLicensePanel />}
+    {data.capabilities.license && (
+      <AdminLicensePanel
+        onStateChange={syncLicenseState}
+        refreshSignal={licenseRefreshSignal}
+        requestedTab={requestedLicenseTab}
+      />
+    )}
 
     {data.capabilities.manage && <section className="backend-card">
       <div className="backend-section-head"><div><span className="backend-eyebrow">تحكم أمني</span><h2>كلمة مرور وصلاحيات لوحة الباك إند</h2><p>حماية إضافية بكلمة مرور منفصلة وجلسة قصيرة. كلمة المرور محفوظة بصيغة تجزئة آمنة.</p></div><span className={access?.enabled ? 'backend-active' : 'backend-inactive'}>{access?.enabled ? 'الحماية مفعلة' : 'الحماية غير مفعلة'}</span></div>

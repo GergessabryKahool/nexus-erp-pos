@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import DeviceManagement, { DeviceSummary } from '@/features/admin-license/device-management';
 import { useDeviceManagement } from '@/features/admin-license/use-device-management';
 import {
@@ -26,7 +26,9 @@ import {
   Zap,
 } from 'lucide-react';
 
-type State = {
+export type AdminLicenseTab = 'devices' | 'quick' | 'manual' | 'generator';
+
+export type AdminLicenseState = {
   enforcement: 'off' | 'required';
   enforcementLockedByEnv?: boolean;
   status: 'configuration_required' | 'not_activated' | 'active' | 'expired' | 'invalid' | 'wrong_instance';
@@ -38,6 +40,8 @@ type State = {
   canIssue?: boolean;
   license: null | { licenseId: string; issuedAt: number; expiresAt: number };
 };
+
+type State = AdminLicenseState;
 
 const labels: Record<State['status'], { title: string; color: string; desc: string }> = {
   configuration_required: {
@@ -72,7 +76,15 @@ const labels: Record<State['status'], { title: string; color: string; desc: stri
   },
 };
 
-export default function AdminLicensePanel() {
+export default function AdminLicensePanel({
+  onStateChange,
+  refreshSignal = 0,
+  requestedTab = null,
+}: {
+  onStateChange?: (state: AdminLicenseState) => void;
+  refreshSignal?: number;
+  requestedTab?: { tab: AdminLicenseTab; seq: number } | null;
+} = {}) {
   const [state, setState] = useState<State | null>(null);
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(true);
@@ -93,26 +105,31 @@ export default function AdminLicensePanel() {
   const deviceManager = useDeviceManagement();
 
   // Active tab inside license panel
-  const [activeTab, setActiveTab] = useState<'devices' | 'quick' | 'manual' | 'generator'>('devices');
+  const [activeTab, setActiveTab] = useState<AdminLicenseTab>('devices');
+  const onStateChangeRef = useRef(onStateChange);
+  onStateChangeRef.current = onStateChange;
 
-  async function load() {
-    setLoading(true);
+  function applyState(next: State) {
+    setState(next);
+    if (next.fingerprint) {
+      setGenFingerprint(current => current || next.fingerprint || '');
+    }
+    onStateChangeRef.current?.(next);
+  }
+
+  async function load(silent = false) {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const licRes = await fetch('/api/admin/license', { credentials: 'include', cache: 'no-store' });
 
       const payload = await licRes.json().catch(() => ({}));
       if (!licRes.ok) throw new Error(payload.error || 'تعذر تحميل حالة الترخيص.');
-      setState(payload as State);
-
-      if (payload.fingerprint && !genFingerprint) {
-        setGenFingerprint(payload.fingerprint);
-      }
-
+      applyState(payload as State);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'تعذر تحميل حالة الترخيص.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }
 
@@ -120,7 +137,20 @@ export default function AdminLicensePanel() {
     void load();
   }, []);
 
-  async function handleQuickActivate() {
+  useEffect(() => {
+    if (refreshSignal > 0) {
+      void load(true);
+    }
+  }, [refreshSignal]);
+
+  useEffect(() => {
+    if (requestedTab) {
+      setActiveTab(requestedTab.tab);
+    }
+  }, [requestedTab]);
+
+  async function handleQuickActivate(durationOverride?: number) {
+    const durationDays = typeof durationOverride === 'number' ? durationOverride : quickDuration;
     setSaving(true);
     setError('');
     setNotice('');
@@ -129,11 +159,11 @@ export default function AdminLicensePanel() {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'quick_activate', durationDays: quickDuration }),
+        body: JSON.stringify({ action: 'quick_activate', durationDays }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || 'تعذر تفعيل الترخيص.');
-      setState(payload as State);
+      applyState(payload as State);
       setNotice('🎉 تم تفعيل نسخة النظام بنجاح وبشكل فوري!');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'حدث خطأ أثناء التفعيل السريع.');
@@ -191,7 +221,7 @@ export default function AdminLicensePanel() {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || 'تعذر تحديث إعداد فرض الترخيص.');
-      setState(payload as State);
+      applyState(payload as State);
       setNotice(nextMode === 'required' ? 'تم تفعيل فرض الترخيص بنجاح.' : 'تم إيقاف فرض الترخيص.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'حدث خطأ أثناء تغيير وضع الفرض.');
@@ -215,7 +245,7 @@ export default function AdminLicensePanel() {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || 'تعذر التحقق من كود التفعيل.');
-      setState(payload as State);
+      applyState(payload as State);
       setCode('');
       setNotice('تم التحقق من كود التفعيل وتسجيله بنجاح!');
     } catch (cause) {
@@ -244,7 +274,7 @@ export default function AdminLicensePanel() {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || 'تعذر مسح التفعيل.');
-      setState(payload as State);
+      applyState(payload as State);
       setNotice('تم مسح كود التفعيل بنجاح.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'تعذر مسح التفعيل.');
@@ -382,6 +412,50 @@ export default function AdminLicensePanel() {
                 </div>
               )}
               <div style={{ marginTop: '0.85rem', display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
+                {state.status !== 'active' && state.canIssue !== false && (
+                  <button
+                    type="button"
+                    onClick={() => void handleQuickActivate(365)}
+                    disabled={saving}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      padding: '0.42rem 0.9rem',
+                      borderRadius: '8px',
+                      border: 'none',
+                      backgroundColor: '#d97706',
+                      color: '#ffffff',
+                      cursor: saving ? 'wait' : 'pointer',
+                    }}
+                  >
+                    <Zap size={14} /> {saving ? 'جارٍ التفعيل…' : 'تفعيل فوري الآن (سنة)'}
+                  </button>
+                )}
+                {state.status !== 'active' && state.canIssue === false && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('manual')}
+                    disabled={saving}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      padding: '0.42rem 0.9rem',
+                      borderRadius: '8px',
+                      border: 'none',
+                      backgroundColor: '#d97706',
+                      color: '#ffffff',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <KeyRound size={14} /> إدخال كود التفعيل يدوياً
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleToggleEnforcement}

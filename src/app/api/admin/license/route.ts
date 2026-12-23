@@ -66,8 +66,18 @@ export async function POST(request: Request) {
 
       const days = typeof body.durationDays === 'number' && body.durationDays > 0 ? body.durationDays : 365;
       const code = await issueLicenseCode(state.fingerprint, days);
-      const updated = await activateLicenseCode(code, actor.id, 'admin');
-      return NextResponse.json(updated, { headers: { 'Cache-Control': 'no-store' } });
+      try {
+        const updated = await activateLicenseCode(code, actor.id, 'admin');
+        return NextResponse.json(updated, { headers: { 'Cache-Control': 'no-store' } });
+      } catch (cause) {
+        if (cause instanceof Error && cause.message.startsWith('VALIDATION:')) {
+          return NextResponse.json(
+            { error: 'تعذر التحقق من الكود المولّد تلقائياً: المفتاح الخاص LICENSE_PRIVATE_KEY_PEM لا يطابق المفتاح العام LICENSE_PUBLIC_KEY_PEM على الخادم.' },
+            { status: 500, headers: { 'Cache-Control': 'no-store' } }
+          );
+        }
+        throw cause;
+      }
     }
 
     // 2. Generate a License Code for a Fingerprint

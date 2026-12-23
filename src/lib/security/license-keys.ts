@@ -6,11 +6,19 @@ export class LicenseConfigurationError extends Error {
   constructor() { super('إعداد التفعيل على الخادم غير مكتمل. تواصل مع مسؤول النظام.'); }
 }
 
+function normalizePem(raw: string): string {
+  let text = raw.trim();
+  if ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'"))) {
+    text = text.slice(1, -1).trim();
+  }
+  return text.replaceAll('\\r\\n', '\n').replaceAll('\\n', '\n').replaceAll('\r\n', '\n');
+}
+
 async function configuredPem(kind: 'PUBLIC' | 'PRIVATE'): Promise<string | null> {
   const inline = process.env[`LICENSE_${kind}_KEY_PEM`]?.trim();
   const path = process.env[`LICENSE_${kind}_KEY_PATH`]?.trim();
   if (!inline && !path) return null;
-  try { return path ? await readFile(path, 'utf8') : inline!.replaceAll('\\n', '\n'); }
+  try { return normalizePem(path ? await readFile(path, 'utf8') : inline!); }
   catch { throw new LicenseConfigurationError(); }
 }
 
