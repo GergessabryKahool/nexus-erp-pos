@@ -3,8 +3,8 @@
 A full-stack, server-backed **Enterprise Retail, Restaurant, Inventory, Online Orders & Financial Accounting Suite** built with **Next.js 15**, **React 19**, **TypeScript**, and **PostgreSQL**.
 
 > **Live Web Application:**
-> **[https://gergessabrykahool.github.io/nexus-erp-pos/](https://gergessabrykahool.github.io/nexus-erp-pos/)**
-> *(Full interactive Nexus ERP & POS workspace in the browser; clone and run with PostgreSQL below for multi-terminal server deployment.)*
+> **[https://nexus-erp-pos.vercel.app/](https://nexus-erp-pos.vercel.app/)**
+> *(Full-stack Next.js + PostgreSQL production deployment, auto-synced with this GitHub repository.)*
 
 ---
 
@@ -25,7 +25,7 @@ A full-stack, server-backed **Enterprise Retail, Restaurant, Inventory, Online O
 ## Tech Stack
 
 - **Framework:** Next.js 15.5 (App Router) + React 19 + TypeScript 5.8
-- **Database:** PostgreSQL 16+ (`pg`) with 36 versioned SQL migrations (`db/migrations/`)
+- **Database:** PostgreSQL 16+ (`pg`) with 38 versioned SQL migrations (`db/migrations/`)
 - **Testing:** Node.js Test Runner (`tsx --test`) + isolated PostgreSQL integration/security/report suites + Playwright E2E
 
 ---
