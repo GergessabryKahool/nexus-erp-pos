@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next';
-import { Cairo } from 'next/font/google';
 import { headers } from 'next/headers';
 import { siteBaseUrl } from '@/lib/seo';
 import { getPublicBrandingSafe } from '@/lib/server/branding';
@@ -23,13 +22,6 @@ import AppOverlays from '@/components/app-overlays';
 import { CspNonceProvider } from '@/components/csp-nonce';
 
 export const dynamic = 'force-dynamic';
-
-const cairo = Cairo({
-  subsets: ['arabic', 'latin'],
-  weight: ['400', '600', '700', '800'],
-  variable: '--font-cairo',
-  display: 'swap',
-});
 
 export async function generateViewport(): Promise<Viewport> {
   const branding = await getPublicBrandingSafe();
@@ -85,7 +77,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const nonce = (await headers()).get('x-nonce') || undefined;
   return (
-    <html lang="ar" dir="rtl" data-theme="dark" className={cairo.variable} suppressHydrationWarning>
+    <html lang="ar" dir="rtl" data-theme="dark" suppressHydrationWarning>
       <head>
         <script
           nonce={nonce}
