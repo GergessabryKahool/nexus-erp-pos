@@ -31,8 +31,8 @@ function createPool() {
   return new Pool({
     connectionString,
     ...(useRelaxedSsl ? { ssl: { rejectUnauthorized: false } } : {}),
-    max: process.env.VERCEL ? 5 : 12,
-    idleTimeoutMillis: 30_000,
+    max: process.env.VERCEL ? 3 : 12,
+    idleTimeoutMillis: process.env.VERCEL ? 10_000 : 30_000,
     connectionTimeoutMillis: process.env.VERCEL ? 10_000 : 5_000,
     statement_timeout: 30_000,
   });
